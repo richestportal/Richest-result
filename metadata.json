@@ -1,0 +1,6 @@
+{
+  "name": "Richest Gerawa College of Health Science and Technology Kano (RIGCHEST)",
+  "description": "Official portal and Student Information Management System (SIMS) for Richest Gerawa College of Health Science and Technology Kano. Motto: Knowledge For Serving Humanity.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

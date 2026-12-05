@@ -1,0 +1,189 @@
+{
+  "entities": {
+    "newsletter_subscriber": {
+      "title": "Newsletter Subscriber",
+      "description": "Email addresses submitted through the footer newsletter signup form for college circulars",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "subscribedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "source": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "unsubscribed"] },
+        "institution": { "type": "string", "maxLength": 160 },
+        "academicSession": { "type": "string", "maxLength": 32 }
+      },
+      "required": ["email", "subscribedAt", "source", "status"]
+    },
+    "password_reset": {
+      "title": "Password Reset Request",
+      "description": "Recovery requests and audit trails across student, applicant, and staff portals",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "verified", "completed", "expired"] },
+        "requestedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "firebaseAuthDispatched": { "type": "boolean" },
+        "source": { "type": "string", "maxLength": 80 },
+        "institution": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["email", "status", "requestedAt", "firebaseAuthDispatched"]
+    },
+    "ict_helpdesk_ticket": {
+      "title": "ICT Helpdesk Ticket",
+      "description": "Technical assistance tickets logged to the ICT Directorate",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 64 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "matricOrStaffNo": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 80 },
+        "priority": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "department": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["ticketId", "fullName", "matricOrStaffNo", "description", "status", "createdAt"]
+    },
+    "ict_officer_appointment": {
+      "title": "ICT Officer Appointment",
+      "description": "Consultation bookings with the Chief ICT Officer",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "affiliation": { "type": "string", "enum": ["Student", "Faculty", "Administrative Staff", "External Visitor"] },
+        "preferredDate": { "type": "string", "maxLength": 32 },
+        "timeSlot": { "type": "string", "maxLength": 64 },
+        "purpose": { "type": "string", "maxLength": 1000 },
+        "bookedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "officer": { "type": "string", "maxLength": 160 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["name", "email", "preferredDate", "bookedAt", "status"]
+    },
+    "provost_executive_appointment": {
+      "title": "Provost Executive Appointment",
+      "description": "Official audience bookings with the School Provost & CEO",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "organizationOrDept": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "delegationType": { "type": "string", "maxLength": 80 },
+        "preferredDate": { "type": "string", "maxLength": 32 },
+        "timeSlot": { "type": "string", "maxLength": 64 },
+        "agendaSummary": { "type": "string", "maxLength": 2000 },
+        "priorityLevel": { "type": "string", "enum": ["Standard", "Urgent", "Statutory Accreditation"] },
+        "bookedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "recipientOfficer": { "type": "string", "maxLength": 160 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["name", "email", "preferredDate", "agendaSummary", "bookedAt", "status"]
+    },
+    "provost_official_memorandum": {
+      "title": "Provost Official Memorandum",
+      "description": "Formal executive memorandums dispatched to the Provost Secretariat",
+      "type": "object",
+      "properties": {
+        "memorandumRef": { "type": "string", "maxLength": 64 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderDesignation": { "type": "string", "maxLength": 160 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "senderPhone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 100 },
+        "confidentiality": { "type": "string", "enum": ["Routine", "Confidential", "Strictly Secret / Executive Only"] },
+        "content": { "type": "string", "maxLength": 5000 },
+        "dispatchedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "recipient": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["memorandumRef", "senderName", "senderEmail", "subject", "content", "dispatchedAt", "status"]
+    },
+    "director_consultation": {
+      "title": "School Director Consultation",
+      "description": "Executive consultation bookings with School Director Eng. Nuhu Bala",
+      "type": "object",
+      "properties": {
+        "consultationRef": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 120 },
+        "organizationOrUnit": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "stakeholderType": { "type": "string", "enum": ["Student / Class Rep", "Academic Faculty", "Engineering & Works Partner", "Accreditation / Regulatory Body", "Parent / Community Stakeholder"] },
+        "preferredDate": { "type": "string", "maxLength": 32 },
+        "timeSlot": { "type": "string", "maxLength": 64 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "bookedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "recipientOfficer": { "type": "string", "maxLength": 160 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["consultationRef", "name", "email", "preferredDate", "topic", "bookedAt", "status"]
+    },
+    "director_proposal": {
+      "title": "School Director Institutional Proposal",
+      "description": "Campus development, laboratory engineering, and academic infrastructure proposals submitted to Eng. Nuhu Bala",
+      "type": "object",
+      "properties": {
+        "proposalRef": { "type": "string", "maxLength": 64 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 240 },
+        "domain": { "type": "string", "enum": ["Campus Infrastructure & Works", "Laboratory & Clinical Equipment", "Academic Quality & NBTE Compliance", "Solar Power & Digital Utilities", "Strategic Institutional Partnership"] },
+        "estimatedScope": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "dispatchedAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "recipient": { "type": "string", "maxLength": 160 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["proposalRef", "senderName", "email", "title", "domain", "summary", "dispatchedAt", "status"]
+    }
+  },
+  "firestore": {
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/newsletter_subscriber" },
+      "description": "Public newsletter subscriber registry"
+    },
+    "/password_resets/{resetId}": {
+      "schema": { "$ref": "#/entities/password_reset" },
+      "description": "Password reset audit records"
+    },
+    "/ict_helpdesk_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/ict_helpdesk_ticket" },
+      "description": "ICT helpdesk support tickets"
+    },
+    "/ict_officer_appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/ict_officer_appointment" },
+      "description": "Consultations booked with the Chief ICT Officer"
+    },
+    "/provost_executive_appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/provost_executive_appointment" },
+      "description": "Executive audience appointments with the School Provost & CEO"
+    },
+    "/provost_official_memorandums/{memoId}": {
+      "schema": { "$ref": "#/entities/provost_official_memorandum" },
+      "description": "Formal memorandums routed to the Provost Secretariat"
+    },
+    "/director_consultations/{consultationId}": {
+      "schema": { "$ref": "#/entities/director_consultation" },
+      "description": "Official consultation schedules with School Director Eng. Nuhu Bala"
+    },
+    "/director_proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/director_proposal" },
+      "description": "Infrastructure, laboratory engineering, and institutional proposals for the School Director"
+    }
+  }
+}

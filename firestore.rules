@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable validation primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Newsletter subscriptions collection
+    match /newsletter_subscribers/{subscriberId} {
+      allow get, list: if true;
+      allow create: if isValidId(subscriberId)
+        && incoming().keys().hasAll(['email', 'subscribedAt', 'timestamp', 'source', 'status', 'institution', 'academicSession'])
+        && incoming().keys().hasOnly(['email', 'subscribedAt', 'timestamp', 'source', 'status', 'institution', 'academicSession'])
+        && isStr(incoming().email, 5, 160)
+        && isStr(incoming().subscribedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().source, 1, 64)
+        && incoming().status in ['active', 'unsubscribed']
+        && isStr(incoming().institution, 1, 160)
+        && isStr(incoming().academicSession, 1, 32);
+      allow update, delete: if false;
+    }
+
+    // Password resets audit collection
+    match /password_resets/{resetId} {
+      allow read: if false;
+      allow create: if isValidId(resetId)
+        && incoming().keys().hasAll(['email', 'status', 'requestedAt', 'timestamp', 'firebaseAuthDispatched', 'source', 'institution'])
+        && incoming().keys().hasOnly(['email', 'status', 'requestedAt', 'timestamp', 'firebaseAuthDispatched', 'source', 'institution'])
+        && isStr(incoming().email, 5, 160)
+        && incoming().status in ['pending', 'verified', 'completed', 'expired']
+        && isStr(incoming().requestedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && incoming().firebaseAuthDispatched is bool
+        && isStr(incoming().source, 1, 80)
+        && isStr(incoming().institution, 1, 160);
+      allow update, delete: if false;
+    }
+
+    // ICT Helpdesk support tickets
+    match /ict_helpdesk_tickets/{ticketId} {
+      allow get, list: if true;
+      allow create: if isValidId(ticketId)
+        && incoming().keys().hasAll(['ticketId', 'fullName', 'matricOrStaffNo', 'email', 'phone', 'category', 'priority', 'description', 'status', 'createdAt', 'timestamp', 'institution', 'department'])
+        && incoming().keys().hasOnly(['ticketId', 'fullName', 'matricOrStaffNo', 'email', 'phone', 'category', 'priority', 'description', 'status', 'createdAt', 'timestamp', 'institution', 'department'])
+        && isStr(incoming().ticketId, 3, 64)
+        && isStr(incoming().fullName, 2, 120)
+        && isStr(incoming().matricOrStaffNo, 2, 64)
+        && isStr(incoming().email, 3, 160)
+        && isStr(incoming().phone, 1, 40)
+        && isStr(incoming().category, 2, 80)
+        && isStr(incoming().priority, 2, 40)
+        && isStr(incoming().description, 3, 2000)
+        && incoming().status in ['Open', 'In Progress', 'Resolved']
+        && isStr(incoming().createdAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().institution, 2, 160)
+        && isStr(incoming().department, 2, 160);
+      allow update, delete: if false;
+    }
+
+    // ICT Officer consultation appointments
+    match /ict_officer_appointments/{appointmentId} {
+      allow get, list: if true;
+      allow create: if isValidId(appointmentId)
+        && incoming().keys().hasAll(['name', 'email', 'phone', 'affiliation', 'preferredDate', 'timeSlot', 'purpose', 'bookedAt', 'timestamp', 'officer', 'institution', 'status'])
+        && incoming().keys().hasOnly(['name', 'email', 'phone', 'affiliation', 'preferredDate', 'timeSlot', 'purpose', 'bookedAt', 'timestamp', 'officer', 'institution', 'status'])
+        && isStr(incoming().name, 2, 120)
+        && isStr(incoming().email, 5, 160)
+        && isStr(incoming().phone, 1, 40)
+        && incoming().affiliation in ['Student', 'Faculty', 'Administrative Staff', 'External Visitor']
+        && isStr(incoming().preferredDate, 4, 32)
+        && isStr(incoming().timeSlot, 2, 64)
+        && isStr(incoming().purpose, 0, 1000)
+        && isStr(incoming().bookedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().officer, 2, 160)
+        && isStr(incoming().institution, 2, 160)
+        && isStr(incoming().status, 2, 64);
+      allow update, delete: if false;
+    }
+
+    // Provost Executive Appointments
+    match /provost_executive_appointments/{appointmentId} {
+      allow get, list: if true;
+      allow create: if isValidId(appointmentId)
+        && incoming().keys().hasAll(['name', 'organizationOrDept', 'email', 'phone', 'delegationType', 'preferredDate', 'timeSlot', 'agendaSummary', 'priorityLevel', 'bookedAt', 'timestamp', 'recipientOfficer', 'institution', 'status'])
+        && incoming().keys().hasOnly(['name', 'organizationOrDept', 'email', 'phone', 'delegationType', 'preferredDate', 'timeSlot', 'agendaSummary', 'priorityLevel', 'bookedAt', 'timestamp', 'recipientOfficer', 'institution', 'status'])
+        && isStr(incoming().name, 2, 120)
+        && isStr(incoming().organizationOrDept, 2, 160)
+        && isStr(incoming().email, 5, 160)
+        && isStr(incoming().phone, 3, 40)
+        && isStr(incoming().delegationType, 2, 80)
+        && isStr(incoming().preferredDate, 4, 32)
+        && isStr(incoming().timeSlot, 2, 64)
+        && isStr(incoming().agendaSummary, 3, 2000)
+        && incoming().priorityLevel in ['Standard', 'Urgent', 'Statutory Accreditation']
+        && isStr(incoming().bookedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().recipientOfficer, 2, 160)
+        && isStr(incoming().institution, 2, 160)
+        && isStr(incoming().status, 2, 80);
+      allow update, delete: if false;
+    }
+
+    // Provost Official Memorandums
+    match /provost_official_memorandums/{memoId} {
+      allow get, list: if true;
+      allow create: if isValidId(memoId)
+        && incoming().keys().hasAll(['memorandumRef', 'senderName', 'senderDesignation', 'senderEmail', 'senderPhone', 'subject', 'category', 'confidentiality', 'content', 'dispatchedAt', 'timestamp', 'recipient', 'status'])
+        && incoming().keys().hasOnly(['memorandumRef', 'senderName', 'senderDesignation', 'senderEmail', 'senderPhone', 'subject', 'category', 'confidentiality', 'content', 'dispatchedAt', 'timestamp', 'recipient', 'status'])
+        && isStr(incoming().memorandumRef, 3, 64)
+        && isStr(incoming().senderName, 2, 120)
+        && isStr(incoming().senderDesignation, 0, 160)
+        && isStr(incoming().senderEmail, 5, 160)
+        && isStr(incoming().senderPhone, 0, 40)
+        && isStr(incoming().subject, 3, 240)
+        && isStr(incoming().category, 2, 100)
+        && incoming().confidentiality in ['Routine', 'Confidential', 'Strictly Secret / Executive Only']
+        && isStr(incoming().content, 5, 5000)
+        && isStr(incoming().dispatchedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().recipient, 2, 160)
+        && isStr(incoming().status, 2, 80);
+      allow update, delete: if false;
+    }
+
+    // School Director Consultations (Eng. Nuhu Bala)
+    match /director_consultations/{consultationId} {
+      allow get, list: if true;
+      allow create: if isValidId(consultationId)
+        && incoming().keys().hasAll(['consultationRef', 'name', 'organizationOrUnit', 'email', 'phone', 'stakeholderType', 'preferredDate', 'timeSlot', 'topic', 'details', 'bookedAt', 'timestamp', 'recipientOfficer', 'institution', 'status'])
+        && incoming().keys().hasOnly(['consultationRef', 'name', 'organizationOrUnit', 'email', 'phone', 'stakeholderType', 'preferredDate', 'timeSlot', 'topic', 'details', 'bookedAt', 'timestamp', 'recipientOfficer', 'institution', 'status'])
+        && isStr(incoming().consultationRef, 3, 64)
+        && isStr(incoming().name, 2, 120)
+        && isStr(incoming().organizationOrUnit, 2, 160)
+        && isStr(incoming().email, 5, 160)
+        && isStr(incoming().phone, 3, 40)
+        && incoming().stakeholderType in ['Student / Class Rep', 'Academic Faculty', 'Engineering & Works Partner', 'Accreditation / Regulatory Body', 'Parent / Community Stakeholder']
+        && isStr(incoming().preferredDate, 4, 32)
+        && isStr(incoming().timeSlot, 2, 64)
+        && isStr(incoming().topic, 3, 200)
+        && isStr(incoming().details, 0, 2000)
+        && isStr(incoming().bookedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().recipientOfficer, 2, 160)
+        && isStr(incoming().institution, 2, 160)
+        && isStr(incoming().status, 2, 80);
+      allow update, delete: if false;
+    }
+
+    // School Director Institutional Proposals (Eng. Nuhu Bala)
+    match /director_proposals/{proposalId} {
+      allow get, list: if true;
+      allow create: if isValidId(proposalId)
+        && incoming().keys().hasAll(['proposalRef', 'senderName', 'designation', 'email', 'phone', 'title', 'domain', 'estimatedScope', 'summary', 'dispatchedAt', 'timestamp', 'recipient', 'institution', 'status'])
+        && incoming().keys().hasOnly(['proposalRef', 'senderName', 'designation', 'email', 'phone', 'title', 'domain', 'estimatedScope', 'summary', 'dispatchedAt', 'timestamp', 'recipient', 'institution', 'status'])
+        && isStr(incoming().proposalRef, 3, 64)
+        && isStr(incoming().senderName, 2, 120)
+        && isStr(incoming().designation, 0, 160)
+        && isStr(incoming().email, 5, 160)
+        && isStr(incoming().phone, 0, 40)
+        && isStr(incoming().title, 3, 240)
+        && incoming().domain in ['Campus Infrastructure & Works', 'Laboratory & Clinical Equipment', 'Academic Quality & NBTE Compliance', 'Solar Power & Digital Utilities', 'Strategic Institutional Partnership']
+        && isStr(incoming().estimatedScope, 0, 160)
+        && isStr(incoming().summary, 5, 4000)
+        && isStr(incoming().dispatchedAt, 10, 64)
+        && incoming().timestamp == request.time
+        && isStr(incoming().recipient, 2, 160)
+        && isStr(incoming().institution, 2, 160)
+        && isStr(incoming().status, 2, 80);
+      allow update, delete: if false;
+    }
+  }
+}
