@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Shield,
   Activity,
@@ -77,6 +77,17 @@ export const SecurityRBACView: React.FC<SecurityRBACViewProps> = ({
   const [saving, setSaving] = useState(false);
   const [logSearch, setLogSearch] = useState('');
   const [moduleFilter, setModuleFilter] = useState('ALL');
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
+    if (propRbac && propRbac.length > 0) {
+      setRbacList(normalizedInitialList);
+    }
+  }, [propRbac]);
 
   const handleTogglePerm = (role: string, permKey: keyof RBACRoleItem['permissions']) => {
     setRbacList(
@@ -102,11 +113,14 @@ export const SecurityRBACView: React.FC<SecurityRBACViewProps> = ({
         body: JSON.stringify({ rolePermissions: rbacList })
       });
       if (res.ok) {
-        alert('RBAC Permissions matrix successfully updated!');
+        setNotice({ type: 'success', text: 'RBAC Permissions matrix successfully updated!' });
+        setTimeout(() => setNotice(null), 5000);
         onRefresh();
+      } else {
+        setNotice({ type: 'error', text: 'Failed to save RBAC Permissions.' });
       }
     } catch (e: any) {
-      alert(e.message);
+      setNotice({ type: 'error', text: e.message || 'Save error' });
     } finally {
       setSaving(false);
     }
@@ -125,6 +139,26 @@ export const SecurityRBACView: React.FC<SecurityRBACViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {notice && (
+        <div
+          className={`p-4 rounded-xl flex items-center justify-between text-xs font-semibold ${
+            notice.type === 'success'
+              ? 'bg-emerald-950 text-emerald-200 border border-emerald-800'
+              : 'bg-rose-950 text-rose-200 border border-rose-800'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {notice.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            ) : (
+              <XCircle className="w-4 h-4 text-rose-400" />
+            )}
+            <span>{notice.text}</span>
+          </div>
+          <button onClick={() => setNotice(null)}>✕</button>
+        </div>
+      )}
+
       {/* Tab Switcher */}
       <div className="flex items-center justify-between border-b border-slate-800 pb-3">
         <div className="flex items-center gap-2">

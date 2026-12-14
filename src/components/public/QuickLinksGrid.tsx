@@ -7,29 +7,67 @@ import {
   ShieldCheck,
   Download,
   ArrowRight,
-  ExternalLink,
   ChevronRight,
   Sparkles,
-  Stethoscope,
-  Building2,
-  Lock,
-  Layers
+  Layers,
+  MonitorCheck
 } from 'lucide-react';
 
 interface QuickLinksGridProps {
   onNavigate: (view: string) => void;
   onOpenLogin: () => void;
+  featureFlags?: Record<string, any>;
 }
 
-export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOpenLogin }) => {
-  const quickLinks = [
+interface QuickLinkItem {
+  id: string;
+  flagKey?: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  bgLight: string;
+  borderLight: string;
+  textColor: string;
+  badgeBg: string;
+  badgeText: string;
+  actionText: string;
+  href?: string;
+  action?: () => void;
+  secondaryActionText?: string;
+  secondaryAction?: () => void;
+}
+
+export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({
+  onNavigate,
+  onOpenLogin,
+  featureFlags
+}) => {
+  const isFlagOn = (key?: string) => (!key ? true : featureFlags?.[key] !== false);
+
+  const quickLinks: QuickLinkItem[] = [
+    {
+      id: 'quick-link-cbt-portal',
+      flagKey: 'cbtExaminations',
+      title: 'CBT EXAMINATION PORTAL',
+      subtitle: 'Computer-Based Testing System',
+      description: 'Direct access to the official RICHEST CBT Examination Portal for scheduled semester assessments, quizzes, and entrance exams.',
+      icon: MonitorCheck,
+      bgLight: 'bg-amber-50 dark:bg-amber-950/60',
+      borderLight: 'border-amber-200 dark:border-amber-800/80',
+      textColor: 'text-amber-700 dark:text-amber-400',
+      badgeBg: 'bg-amber-100 dark:bg-amber-900/80 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700',
+      badgeText: 'Official CBT Gateway',
+      actionText: 'CBT EXAMINATION PORTAL',
+      href: 'https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/'
+    },
     {
       id: 'quick-link-admission',
+      flagKey: 'admissionsPortal',
       title: 'Online Admission & Application',
       subtitle: 'Apply for 2025/2026 Session',
       description: 'Start or continue your online application for ND, HND & Certificate health programmes. Instant admission letter and tracking.',
       icon: GraduationCap,
-      color: 'emerald',
       bgLight: 'bg-emerald-50 dark:bg-emerald-950/60',
       borderLight: 'border-emerald-200 dark:border-emerald-800/80',
       textColor: 'text-emerald-700 dark:text-emerald-400',
@@ -41,29 +79,12 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
       secondaryAction: () => onNavigate('admission_portal')
     },
     {
-      id: 'quick-link-student-portal',
-      title: 'Student & Staff Portal (SIMS)',
-      subtitle: 'Central SIMS 3.0 Dashboard',
-      description: 'Direct student login for course registration, CBT exam timetables, semester results, online fee payments & digital student ID.',
-      icon: Users,
-      color: 'blue',
-      bgLight: 'bg-blue-50 dark:bg-blue-950/60',
-      borderLight: 'border-blue-200 dark:border-blue-800/80',
-      textColor: 'text-blue-700 dark:text-blue-400',
-      badgeBg: 'bg-blue-100 dark:bg-blue-900/80 text-blue-800 dark:text-blue-300 border-blue-300 dark:border-blue-700',
-      badgeText: 'SIMS Login & Access',
-      actionText: 'Access Portal',
-      action: () => onOpenLogin(),
-      secondaryActionText: 'Direct SIMS',
-      secondaryAction: () => onNavigate('student_portal')
-    },
-    {
       id: 'quick-link-digital-library',
+      flagKey: 'digitalLibrary',
       title: 'Digital E-Library & Research',
       subtitle: 'Medical & Clinical Database',
       description: 'Access 12,000+ peer-reviewed healthcare journals, PubMed citations, anatomical atlases, pharmacology textbooks & nursing archives.',
       icon: BookOpen,
-      color: 'amber',
       bgLight: 'bg-amber-50 dark:bg-amber-950/60',
       borderLight: 'border-amber-200 dark:border-amber-800/80',
       textColor: 'text-amber-700 dark:text-amber-400',
@@ -76,11 +97,11 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
     },
     {
       id: 'quick-link-level100',
+      flagKey: 'level100StudentsList',
       title: '100 Level Students Registry',
       subtitle: 'Matriculation & Posting Roster',
       description: 'Explore the official cohort list of registered 100 level candidates, registration numbers, student slips, and clinical postings.',
       icon: FileCheck,
-      color: 'teal',
       bgLight: 'bg-teal-50 dark:bg-teal-950/60',
       borderLight: 'border-teal-200 dark:border-teal-800/80',
       textColor: 'text-teal-700 dark:text-teal-400',
@@ -93,11 +114,11 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
     },
     {
       id: 'quick-link-verify',
+      flagKey: 'documentVerification',
       title: 'Result & Credential Verification',
       subtitle: 'Instant Institutional Seal Check',
       description: 'Online verification engine for student transcripts, diplomas, and statements of result for employers and licensing boards.',
       icon: ShieldCheck,
-      color: 'indigo',
       bgLight: 'bg-indigo-50 dark:bg-indigo-950/60',
       borderLight: 'border-indigo-200 dark:border-indigo-800/80',
       textColor: 'text-indigo-700 dark:text-indigo-400',
@@ -110,11 +131,11 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
     },
     {
       id: 'quick-link-download-center',
+      flagKey: 'downloadCenter',
       title: 'Download Center & Forms',
       subtitle: 'Official Documents & Syllabus',
       description: 'Download college prospectus, student handbook, clinical rotation logbooks, academic calendar, and statutory clearance forms.',
       icon: Download,
-      color: 'rose',
       bgLight: 'bg-rose-50 dark:bg-rose-950/60',
       borderLight: 'border-rose-200 dark:border-rose-800/80',
       textColor: 'text-rose-700 dark:text-rose-400',
@@ -126,6 +147,9 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
       secondaryAction: () => onNavigate('download_center')
     }
   ];
+
+  const visibleLinks = quickLinks.filter(item => isFlagOn(item.flagKey));
+  if (visibleLinks.length === 0) return null;
 
   return (
     <section id="section-quick-links" className="w-full py-12 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-colors">
@@ -141,7 +165,7 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
               Quick Links & Direct Access
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-              Instant shortcuts to essential campus gateways — admissions, digital library, SIMS portal, official rosters, and credential verification.
+              Instant shortcuts to essential campus gateways — CBT Examination Portal, admissions, digital library, official rosters, downloads, and credential verification.
             </p>
           </div>
 
@@ -153,17 +177,12 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
           </div>
         </div>
 
-        {/* 6-Card Grid */}
+        {/* Responsive Card Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {quickLinks.map((item) => {
+          {visibleLinks.map((item) => {
             const Icon = item.icon;
-            return (
-              <div
-                key={item.id}
-                id={item.id}
-                onClick={item.action}
-                className="group relative bg-slate-50/70 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-lg hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-300 flex flex-col justify-between cursor-pointer"
-              >
+            const cardBody = (
+              <>
                 <div className="space-y-4">
                   {/* Top Icon & Badge Row */}
                   <div className="flex items-center justify-between">
@@ -203,7 +222,7 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        item.secondaryAction();
+                        item.secondaryAction?.();
                       }}
                       className="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white font-medium text-[11px] px-2 py-1 rounded-md hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition-colors"
                     >
@@ -211,6 +230,30 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
                     </button>
                   )}
                 </div>
+              </>
+            );
+
+            if (item.href) {
+              return (
+                <a
+                  key={item.id}
+                  id={item.id}
+                  href={item.href}
+                  className="group relative bg-slate-50/70 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-lg hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                >
+                  {cardBody}
+                </a>
+              );
+            }
+
+            return (
+              <div
+                key={item.id}
+                id={item.id}
+                onClick={item.action}
+                className="group relative bg-slate-50/70 dark:bg-slate-800/60 hover:bg-white dark:hover:bg-slate-800 rounded-2xl p-6 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-lg hover:border-emerald-400 dark:hover:border-emerald-500 transition-all duration-300 flex flex-col justify-between cursor-pointer"
+              >
+                {cardBody}
               </div>
             );
           })}
@@ -219,3 +262,4 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({ onNavigate, onOp
     </section>
   );
 };
+

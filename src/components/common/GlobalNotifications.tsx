@@ -48,7 +48,7 @@ const INSTITUTIONAL_NOTIFICATIONS: NotificationItem[] = [
     priority: 'urgent',
     targetRole: 'students',
     actionLabel: 'View Exam Schedule',
-    actionView: 'student_portal'
+    actionView: 'academic_calendar'
   },
   {
     id: 'notif-fee-1',
@@ -62,8 +62,8 @@ const INSTITUTIONAL_NOTIFICATIONS: NotificationItem[] = [
     isRead: false,
     priority: 'high',
     targetRole: 'students',
-    actionLabel: 'Open Fee Ledger & Pay',
-    actionView: 'student_portal'
+    actionLabel: 'View Tuition & Fees Info',
+    actionView: 'admission_portal'
   },
   {
     id: 'notif-reg-1',
@@ -77,8 +77,8 @@ const INSTITUTIONAL_NOTIFICATIONS: NotificationItem[] = [
     isRead: false,
     priority: 'urgent',
     targetRole: 'students',
-    actionLabel: 'Complete Course Registration',
-    actionView: 'student_portal'
+    actionLabel: 'View Academic Calendar',
+    actionView: 'academic_calendar'
   },
   {
     id: 'notif-adm-1',
@@ -105,8 +105,8 @@ const INSTITUTIONAL_NOTIFICATIONS: NotificationItem[] = [
     isRead: true,
     priority: 'normal',
     targetRole: 'students',
-    actionLabel: 'Open Clinical Logbook',
-    actionView: 'student_portal'
+    actionLabel: 'Download Posting Guidelines',
+    actionView: 'download_center'
   },
   {
     id: 'notif-transcript-1',
@@ -119,8 +119,8 @@ const INSTITUTIONAL_NOTIFICATIONS: NotificationItem[] = [
     isRead: true,
     priority: 'normal',
     targetRole: 'all',
-    actionLabel: 'Request Official Transcript',
-    actionView: 'student_portal'
+    actionLabel: 'Verify Official Credential',
+    actionView: 'verify_portal'
   },
   {
     id: 'notif-fac-1',

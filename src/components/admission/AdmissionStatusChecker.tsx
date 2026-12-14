@@ -237,10 +237,10 @@ export const AdmissionStatusChecker: React.FC<AdmissionStatusCheckerProps> = ({
                     </button>
 
                     <button
-                      onClick={() => onNavigate('applicant_portal')}
+                      onClick={() => onNavigate('level100_students')}
                       className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <span>Proceed to Student Portal</span>
+                      <span>View 100L Matriculation Roster</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -274,10 +274,10 @@ export const AdmissionStatusChecker: React.FC<AdmissionStatusCheckerProps> = ({
 
                 <div className="pt-2 flex flex-wrap items-center gap-3 text-xs">
                   <button
-                    onClick={() => onNavigate('applicant_portal')}
+                    onClick={() => onNavigate('admission_portal')}
                     className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg cursor-pointer"
                   >
-                    Open Application Dashboard
+                    View Admissions Guidelines
                   </button>
                   <button
                     onClick={() => onNavigate('contact_us')}

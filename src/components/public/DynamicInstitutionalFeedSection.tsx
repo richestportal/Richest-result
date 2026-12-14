@@ -97,7 +97,7 @@ export const DynamicInstitutionalFeedSection: React.FC<DynamicInstitutionalFeedS
           priority: broadcastPriority,
           targetAudience: broadcastAudience,
           actionLabel: broadcastActionLabel || undefined,
-          actionUrl: broadcastCategory === 'Admission' ? 'admission_wizard' : 'student_portal'
+          actionUrl: broadcastCategory === 'Admission' ? 'admission_wizard' : 'news_events'
         })
       });
 

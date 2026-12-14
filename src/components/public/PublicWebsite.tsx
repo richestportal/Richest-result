@@ -17,7 +17,8 @@ import {
   FileCheck,
   MapPin,
   Clock,
-  Sparkles
+  Sparkles,
+  MonitorCheck
 } from 'lucide-react';
 import { Programme, NewsArticle, EventItem, AnnouncementItem } from '../../types';
 import { InteractiveFAQ } from './InteractiveFAQ';
@@ -45,41 +46,72 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
     homepageConfig?: any;
     websiteButtons?: any[];
     faqs?: any[];
+    featureFlags?: Record<string, any>;
+    settings?: Record<string, any>;
     stats: any;
   } | null>(null);
 
-  useEffect(() => {
+  const loadPublicData = () => {
     fetch('/api/public/data')
       .then(res => (res.ok && res.headers.get('content-type')?.includes('application/json') ? res.json() : null))
       .then(d => {
         if (d) setData(d);
       })
       .catch(err => console.error('Error loading public data:', err));
+  };
+
+  useEffect(() => {
+    loadPublicData();
+    const onUpdated = () => loadPublicData();
+    window.addEventListener('rigchest:cpanel-updated', onUpdated);
+    return () => window.removeEventListener('rigchest:cpanel-updated', onUpdated);
   }, []);
+
+  const flags = data?.featureFlags || {};
+  const vis = data?.homepageConfig?.sectionVisibility || {};
+  const heroCfg = data?.homepageConfig?.hero || {};
+  const welcomeCfg = data?.homepageConfig?.welcome || {};
+  const settings = data?.settings || {};
+
+  const isFlagOn = (k: string) => flags[k] !== false;
+  const isSectionOn = (k: string) => vis[k] !== false;
 
   return (
     <div className="w-full bg-slate-50 min-h-screen">
       {/* Real-time Live Institutional Announcements Ticker Bar */}
-      <LiveInstitutionalNewsTicker
-        initialAnnouncements={data?.announcements}
-        onNavigate={onNavigate}
-      />
+      {isSectionOn('ticker') && isFlagOn('newsAndEvents') && heroCfg.announcementTickerActive !== false && (
+        <LiveInstitutionalNewsTicker
+          initialAnnouncements={data?.announcements}
+          onNavigate={onNavigate}
+        />
+      )}
 
       {/* Hero Section */}
+      {isSectionOn('hero') && (
       <section className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 text-white overflow-hidden py-16 lg:py-24 border-b border-slate-800">
         <div className="absolute inset-0 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:24px_24px] opacity-10"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Hero Content */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-xs">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                {data?.homepageConfig?.badgeText || 'NMCN & Government Accredited Higher Institution'}
-              </div>
+              {(heroCfg.badgeActive !== false) && (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-900/60 border border-emerald-500/40 text-emerald-300 text-xs font-semibold uppercase tracking-wider backdrop-blur-xs">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  {heroCfg.badgeText || data?.homepageConfig?.badgeText || 'NMCN & Government Accredited Higher Institution'}
+                </div>
+              )}
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
                 {data?.homepageConfig?.heroTitle ? (
                   data.homepageConfig.heroTitle
+                ) : heroCfg.titlePrefix ? (
+                  <>
+                    {heroCfg.titlePrefix}{' '}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200">
+                      {heroCfg.titleHighlight || 'Health Science & Technology'}
+                    </span>
+                    {heroCfg.titleSuffix ? `, ${heroCfg.titleSuffix}` : ''}
+                  </>
                 ) : (
                   <>
                     Richest Gerawa College of <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-200">Health Science & Technology</span>, Kano (RIGCHEST)
@@ -88,44 +120,63 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
               </h1>
 
               <p className="text-base sm:text-lg text-slate-300 font-normal leading-relaxed max-w-2xl">
-                {data?.homepageConfig?.heroSubtitle || 'Knowledge For Serving Humanity. Nurturing certified healthcare champions in Community Health (CHEW/JCHEW), Pharmacy Technology, Medical Laboratory, Environmental Health, Public Health, Nursing, and Midwifery.'}
+                {heroCfg.description || data?.homepageConfig?.heroSubtitle || 'Knowledge For Serving Humanity. Nurturing certified healthcare champions in Community Health (CHEW/JCHEW), Pharmacy Technology, Medical Laboratory, Environmental Health, Public Health, Nursing, and Midwifery.'}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  id="btn-hero-apply"
-                  onClick={() => onNavigate(data?.homepageConfig?.primaryCtaLink || 'admission_wizard')}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-emerald-900/40 flex items-center gap-2 text-sm transition-all transform hover:-translate-y-0.5"
-                >
-                  <GraduationCap className="w-5 h-5" />
-                  <span>{data?.homepageConfig?.primaryCtaText || 'Apply for 2025/2026 Admission'}</span>
-                </button>
+                {heroCfg.cta1Active !== false && isFlagOn('admissionsPortal') && (
+                  <button
+                    id="btn-hero-apply"
+                    onClick={() => onNavigate(heroCfg.cta1TargetView || data?.homepageConfig?.primaryCtaLink || 'admission_wizard')}
+                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg shadow-emerald-900/40 flex items-center gap-2 text-sm transition-all transform hover:-translate-y-0.5"
+                  >
+                    <GraduationCap className="w-5 h-5" />
+                    <span>{heroCfg.cta1Label || data?.homepageConfig?.primaryCtaText || `Apply for ${settings.currentSession || '2025/2026'} Admission`}</span>
+                  </button>
+                )}
 
-                <button
-                  id="btn-hero-portal"
-                  onClick={onOpenLogin}
-                  className="bg-slate-800/90 hover:bg-slate-700/90 text-white font-semibold px-5 py-3.5 rounded-xl border border-slate-700 backdrop-blur-xs flex items-center gap-2 text-sm transition-all"
-                >
-                  <Users className="w-5 h-5 text-emerald-400" />
-                  <span>{data?.homepageConfig?.secondaryCtaText || 'Student & Staff Portal'}</span>
-                </button>
+                {heroCfg.cta2Active !== false && (
+                  <button
+                    id="btn-hero-portal"
+                    onClick={onOpenLogin}
+                    className="bg-slate-800/90 hover:bg-slate-700/90 text-white font-semibold px-5 py-3.5 rounded-xl border border-slate-700 backdrop-blur-xs flex items-center gap-2 text-sm transition-all cursor-pointer"
+                  >
+                    <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                    <span>Super Admin CPanel</span>
+                  </button>
+                )}
 
-                <button
-                  id="btn-hero-100l"
-                  onClick={() => onNavigate('level100_students')}
-                  className="bg-emerald-800/90 hover:bg-emerald-700/90 text-emerald-100 font-bold px-4 py-3.5 rounded-xl border border-emerald-500/40 backdrop-blur-xs flex items-center gap-2 text-sm transition-all"
-                >
-                  <Users className="w-5 h-5 text-emerald-300" />
-                  <span>100L Students List</span>
-                </button>
+                {isFlagOn('cbtExaminations') && (
+                  <a
+                    id="btn-hero-cbt-portal"
+                    href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-3.5 rounded-xl shadow-lg shadow-amber-950/30 border border-amber-300 flex items-center gap-2 text-sm transition-all transform hover:-translate-y-0.5 whitespace-nowrap"
+                  >
+                    <MonitorCheck className="w-5 h-5 text-slate-950 shrink-0" />
+                    <span>CBT EXAMINATION PORTAL</span>
+                  </a>
+                )}
 
-                <button
-                  onClick={() => onNavigate('programmes')}
-                  className="text-slate-300 hover:text-white font-medium px-4 py-3.5 flex items-center gap-1.5 text-sm transition-colors"
-                >
-                  <span>Explore Programmes</span>
-                  <ChevronRight className="w-4 h-4 text-emerald-400" />
-                </button>
+                {isFlagOn('level100StudentsList') && (
+                  <button
+                    id="btn-hero-100l"
+                    onClick={() => onNavigate('level100_students')}
+                    className="bg-emerald-800/90 hover:bg-emerald-700/90 text-emerald-100 font-bold px-4 py-3.5 rounded-xl border border-emerald-500/40 backdrop-blur-xs flex items-center gap-2 text-sm transition-all"
+                  >
+                    <Users className="w-5 h-5 text-emerald-300" />
+                    <span>100L Students List</span>
+                  </button>
+                )}
+
+                {isFlagOn('programmesDirectory') && (
+                  <button
+                    onClick={() => onNavigate('programmes')}
+                    className="text-slate-300 hover:text-white font-medium px-4 py-3.5 flex items-center gap-1.5 text-sm transition-colors"
+                  >
+                    <span>Explore Programmes</span>
+                    <ChevronRight className="w-4 h-4 text-emerald-400" />
+                  </button>
+                )}
               </div>
 
               {/* Accreditation Seals Row */}
@@ -186,6 +237,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
           </div>
         </div>
       </section>
+      )}
 
       {/* Key Institutional Pillars */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20">
@@ -226,20 +278,61 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
             </div>
           </div>
         </div>
+
+        {/* Dedicated RICHEST CBT Examination Portal Gateway */}
+        {isFlagOn('cbtExaminations') && (
+          <div
+            id="home-cbt-gateway-banner"
+            className="mt-6 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 border border-emerald-700/50 p-5 sm:p-6 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+          >
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                <MonitorCheck className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-900/60 border border-emerald-600/40 px-2.5 py-0.5 rounded-full">
+                  Official Computer-Based Assessment Gateway
+                </span>
+                <h3 className="text-base sm:text-lg font-black text-white leading-snug">
+                  Richest Gerawa College Computer-Based Test (CBT) System
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
+                  Launch the official RICHEST CBT Examination Portal for scheduled semester tests, continuous assessments, and entrance examinations.
+                </p>
+              </div>
+            </div>
+            <a
+              id="btn-home-cbt-portal"
+              href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
+              className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-400/60 shadow-md flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0"
+            >
+              <MonitorCheck className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>CBT EXAMINATION PORTAL</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </a>
+          </div>
+        )}
       </section>
 
       {/* Quick Links Grid Section for Direct Access */}
-      <QuickLinksGrid onNavigate={onNavigate} onOpenLogin={onOpenLogin} />
+      {isSectionOn('quickLinks') && (
+        <QuickLinksGrid onNavigate={onNavigate} onOpenLogin={onOpenLogin} featureFlags={flags} />
+      )}
 
       {/* Dynamic Real-Time Statistics Counter & Data Visualization */}
-      <DynamicStatsCounter initialStats={data?.stats} onNavigate={onNavigate} />
+      {isSectionOn('stats') && (
+        <DynamicStatsCounter initialStats={data?.stats} onNavigate={onNavigate} />
+      )}
 
       {/* Official Campus Billboard & Programmes Showcase (Replicating School Main Block Signboards) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
-        <CampusBillboardShowcase onNavigate={onNavigate} />
-      </section>
+      {isSectionOn('billboard') && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+          <CampusBillboardShowcase onNavigate={onNavigate} />
+        </section>
+      )}
 
       {/* Provost Welcome Section */}
+      {isSectionOn('welcome') && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="bg-white rounded-2xl shadow-md border border-slate-200 p-8 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -257,8 +350,12 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                 </div>
               </div>
               <div className="mt-6 text-center">
-                <h3 className="font-black text-slate-900 text-xl">Mal. Ismail Abdulrasheed</h3>
-                <p className="text-xs font-bold text-emerald-800 uppercase tracking-wide">School Provost & Chief Executive Officer</p>
+                <h3 className="font-black text-slate-900 text-xl">
+                  {settings.provostName || welcomeCfg.officerName || 'Mal. Ismail Abdulrasheed'}
+                </h3>
+                <p className="text-xs font-bold text-emerald-800 uppercase tracking-wide">
+                  {settings.provostTitle || welcomeCfg.officerTitle || 'School Provost & Chief Executive Officer'}
+                </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">Richest Gerawa College of Health Science & Technology Kano</p>
               </div>
             </div>
@@ -269,23 +366,25 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                 <span>Executive Provost & CEO Address</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
-                "Knowledge For Saving Humanity: Nurturing Certified Healthcare Champions"
+                {welcomeCfg.quote ? `"${welcomeCfg.quote}"` : '"Knowledge For Saving Humanity: Nurturing Certified Healthcare Champions"'}
               </h2>
               <p className="text-sm text-slate-700 leading-relaxed">
-                Welcome to Richest Gerawa College of Health Science and Technology Kano (RIGCHEST). Our institution was established on the steadfast pillar of providing uncompromised clinical excellence, academic rigor, and compassionate health education.
+                {welcomeCfg.officerBio || 'Welcome to Richest Gerawa College of Health Science and Technology Kano (RIGCHEST). Our institution was established on the steadfast pillar of providing uncompromised clinical excellence, academic rigor, and compassionate health education.'}
               </p>
               <p className="text-sm text-slate-700 leading-relaxed">
                 In an era demanding advanced clinical proficiency and ethical healthcare leadership, RIGCHEST Kano stands at the forefront. We offer fully accredited programmes in Community Health (CHEW & JCHEW), Pharmacy Technician, Medical Laboratory Science, Environmental Health, Public Health, and Nursing Sciences with intensive hospital rotations at Aminu Kano Teaching Hospital and Murtala Muhammad Specialist Hospital.
               </p>
 
               <div className="pt-3 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => onNavigate('provost_office')}
-                  className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-2 shadow-md cursor-pointer transition-colors"
-                >
-                  <span>Enter Office of the Provost & CEO</span>
-                  <ArrowRight className="w-4 h-4 text-amber-400" />
-                </button>
+                {isFlagOn('provostOffice') && (
+                  <button
+                    onClick={() => onNavigate('provost_office')}
+                    className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-2 shadow-md cursor-pointer transition-colors"
+                  >
+                    <span>Enter Office of the Provost & CEO</span>
+                    <ArrowRight className="w-4 h-4 text-amber-400" />
+                  </button>
+                )}
 
                 <button
                   onClick={() => onNavigate('about_us')}
@@ -298,18 +397,19 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
           </div>
 
           {/* School Director Executive Spotlight */}
+          {isFlagOn('directorOffice') && (
           <div className="mt-8 pt-8 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 text-center lg:text-left">
               <div className="relative inline-block">
                 <img
                   src={directorPortraitImg}
-                  alt="Eng. Nuhu Bala - School Director"
+                  alt={`${settings.directorName || 'Eng. Nuhu Bala'} - School Director`}
                   className="w-48 h-60 sm:w-52 sm:h-64 rounded-2xl object-cover object-top shadow-lg mx-auto border-2 border-emerald-500/40"
                   referrerPolicy="no-referrer"
                 />
                 <div className="mt-4 text-center">
-                  <h3 className="font-black text-slate-900 text-xl">Eng. Nuhu Bala</h3>
-                  <p className="text-xs font-bold text-emerald-800 uppercase tracking-wide">School Director</p>
+                  <h3 className="font-black text-slate-900 text-xl">{settings.directorName || 'Eng. Nuhu Bala'}</h3>
+                  <p className="text-xs font-bold text-emerald-800 uppercase tracking-wide">{settings.directorTitle || 'School Director'}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">B.Eng · M.Eng · COREN Registered · MNSE</p>
                 </div>
               </div>
@@ -336,19 +436,24 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                   <ArrowRight className="w-4 h-4" />
                 </button>
 
-                <button
-                  onClick={() => onNavigate('staff_directory')}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span>Principal Officers Directory</span>
-                </button>
+                {isFlagOn('staffDirectory') && (
+                  <button
+                    onClick={() => onNavigate('staff_directory')}
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Principal Officers Directory</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
+          )}
         </div>
       </section>
+      )}
 
       {/* Featured Accredited Programmes */}
+      {isSectionOn('programmes') && isFlagOn('programmesDirectory') && (
       <section className="bg-slate-100 py-16 border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
@@ -425,14 +530,16 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
           </div>
         </div>
       </section>
+      )}
 
       {/* Admission Procedure & How to Apply */}
+      {isFlagOn('admissionsPortal') && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="bg-gradient-to-br from-slate-900 to-emerald-950 rounded-3xl text-white p-8 sm:p-12 shadow-xl relative overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-6">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold uppercase tracking-wider border border-emerald-500/30">
-                2025/2026 Academic Session
+                {settings.currentSession || '2025/2026'} Academic Session
               </span>
               <h2 className="text-2xl sm:text-4xl font-black text-white leading-tight">
                 Begin Your Journey as a Registered Healthcare Professional
@@ -447,8 +554,8 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                     1
                   </div>
                   <div>
-                    <h3 className="font-bold text-white text-xs">Create Applicant Account</h3>
-                    <p className="text-[11px] text-slate-300">Enter personal bio and valid contact email.</p>
+                    <h3 className="font-bold text-white text-xs">Enter Personal & Bio Data</h3>
+                    <p className="text-[11px] text-slate-300">Provide personal details and valid contact email.</p>
                   </div>
                 </div>
 
@@ -478,7 +585,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                   </div>
                   <div>
                     <h3 className="font-bold text-white text-xs">Track & Print Admission Slip</h3>
-                    <p className="text-[11px] text-slate-300">Get admitted and activate your student portal.</p>
+                    <p className="text-[11px] text-slate-300">Check admission status and print acknowledgement slip.</p>
                   </div>
                 </div>
               </div>
@@ -527,8 +634,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
           </div>
         </div>
       </section>
+      )}
 
       {/* Latest Institutional News & Campus Events */}
+      {isSectionOn('feeds') && isFlagOn('newsAndEvents') && (
       <section className="bg-white py-16 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10">
@@ -592,9 +701,12 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
           </div>
         </div>
       </section>
+      )}
 
       {/* Real-time Dynamic Institutional Feed & Circulars Stream */}
-      <DynamicInstitutionalFeedSection onNavigate={onNavigate} />
+      {isSectionOn('feeds') && isFlagOn('newsAndEvents') && (
+        <DynamicInstitutionalFeedSection onNavigate={onNavigate} />
+      )}
 
       {/* Quick Services & Discovery Grid */}
       <section className="bg-slate-900 text-white py-14">
@@ -609,6 +721,7 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {isFlagOn('academicCalendar') && (
             <div
               onClick={() => onNavigate('academic_calendar')}
               className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-emerald-400 hover:bg-slate-800 transition-all cursor-pointer space-y-3 group"
@@ -627,7 +740,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </div>
+            )}
 
+            {isFlagOn('alumniPortal') && (
             <div
               onClick={() => onNavigate('alumni_connection')}
               className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-amber-400 hover:bg-slate-800 transition-all cursor-pointer space-y-3 group"
@@ -646,7 +761,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </div>
+            )}
 
+            {isFlagOn('facilityReservation') && (
             <div
               onClick={() => onNavigate('facility_reservation')}
               className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-teal-400 hover:bg-slate-800 transition-all cursor-pointer space-y-3 group"
@@ -665,7 +782,9 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </div>
+            )}
 
+            {isFlagOn('digitalLibrary') && (
             <div
               onClick={() => onNavigate('digital_library')}
               className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700 hover:border-sky-400 hover:bg-slate-800 transition-all cursor-pointer space-y-3 group"
@@ -684,12 +803,13 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* Interactive FAQ Section with Search and Accordion */}
-      <InteractiveFAQ onNavigate={onNavigate} />
+      {isSectionOn('faq') && <InteractiveFAQ onNavigate={onNavigate} />}
     </div>
   );
 };

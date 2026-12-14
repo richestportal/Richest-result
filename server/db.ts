@@ -45,7 +45,26 @@ import {
   FAQItem,
   FeatureFlags,
   RolePermissionDefinition,
-  FeeScheduleItem
+  FeeScheduleItem,
+  AcademicLevelRecord,
+  AcademicSessionRecord,
+  CBTQuestion,
+  CBTExamCategoryConfig,
+  CBTStudentGroup,
+  CBTActiveSession,
+  CBTExamEvent,
+  CBTOfflinePackageRecord,
+  DocumentBrandingConfig,
+  DocumentTemplateRecord,
+  GeneratedDocumentRecord,
+  SystemSettingsVersionRecord,
+  DatabaseBackupRecord,
+  BackupRetentionPolicy,
+  DatabaseRestoreRecord,
+  StorageBucketPolicy,
+  StorageFileRecord,
+  CbtSyncRunRecord,
+  DatabaseMigrationRecord
 } from '../src/types';
 import {
   initialHomepageConfig,
@@ -58,6 +77,12 @@ import {
   initialRolesAndPermissions,
   initialFeeSchedules
 } from './cpanel_seeds';
+import {
+  isAdministrativeUserRole,
+  buildSeededRoleDefinitions,
+  getEffectiveAccountStatus,
+  VALID_PERMISSION_KEYS
+} from './rbac';
 
 export interface DatabaseSchema {
   users: User[];
@@ -105,6 +130,25 @@ export interface DatabaseSchema {
   featureFlags?: FeatureFlags;
   rolesAndPermissions?: RolePermissionDefinition[];
   feeSchedules?: FeeScheduleItem[];
+  academicLevels?: AcademicLevelRecord[];
+  academicSessions?: AcademicSessionRecord[];
+  cbtQuestionBank?: CBTQuestion[];
+  cbtExamCategories?: CBTExamCategoryConfig[];
+  cbtStudentGroups?: CBTStudentGroup[];
+  cbtSessions?: CBTActiveSession[];
+  cbtEvents?: CBTExamEvent[];
+  cbtOfflinePackages?: CBTOfflinePackageRecord[];
+  documentBranding?: DocumentBrandingConfig;
+  documentTemplates?: DocumentTemplateRecord[];
+  generatedDocuments?: GeneratedDocumentRecord[];
+  systemSettingsVersions?: SystemSettingsVersionRecord[];
+  databaseBackups?: DatabaseBackupRecord[];
+  backupPolicy?: BackupRetentionPolicy;
+  databaseRestoreHistory?: DatabaseRestoreRecord[];
+  storageBuckets?: StorageBucketPolicy[];
+  storageFiles?: StorageFileRecord[];
+  cbtSyncHistory?: CbtSyncRunRecord[];
+  databaseMigrations?: DatabaseMigrationRecord[];
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -130,8 +174,13 @@ function getInitialData(): DatabaseSchema {
     currency: 'NGN',
     provostName: 'Ismail Abdulrasheed',
     provostTitle: 'Provost & Chief Executive Officer',
+    directorName: 'Eng. Nuhu Bala',
+    directorTitle: 'School Director',
+    ictOfficerName: 'Abdullahi Saidu Yakasai',
+    ictOfficerTitle: 'Chief ICT Officer & Head of Digital Infrastructure',
     registrarName: 'Mal. Abubakar Sadiq Umar, MNIM',
     bursarName: 'Hajiya Maryam Garba Kano, FCNA',
+    aiProviderMode: 'auto',
     gradingScale: [
       { grade: 'A', minScore: 70, maxScore: 100, gradePoint: 5, description: 'Excellent' },
       { grade: 'B', minScore: 60, maxScore: 69, gradePoint: 4, description: 'Very Good' },
@@ -342,137 +391,20 @@ function getInitialData(): DatabaseSchema {
     {
       id: 'usr-admin',
       email: 'admin@rgchst.edu.ng',
-      fullName: 'Ismail Abdulrasheed',
+      fullName: 'Super Administrator',
       role: 'super_admin',
       phoneNumber: '+234 803 000 1122',
       isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'
+      createdAt: '2025-01-01T08:00:00Z'
     },
     {
       id: 'usr-admin1',
       email: 'admin1@rgchst.edu.ng',
-      fullName: 'Ismail Abdulrasheed',
+      fullName: 'Super Administrator',
       role: 'super_admin',
       phoneNumber: '+234 803 000 1122',
       isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-provost',
-      email: 'provost@rgchst.edu.ng',
-      fullName: 'Ismail Abdulrasheed',
-      role: 'provost',
-      phoneNumber: '+234 803 111 2233',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-registrar',
-      email: 'registrar@rgchst.edu.ng',
-      fullName: 'Mal. Abubakar Sadiq Umar',
-      role: 'registrar',
-      phoneNumber: '+234 803 222 3344',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-bursar',
-      email: 'bursar@rgchst.edu.ng',
-      fullName: 'Hajiya Maryam Garba Kano',
-      role: 'bursar',
-      phoneNumber: '+234 803 333 4455',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-exam',
-      email: 'exam@rgchst.edu.ng',
-      fullName: 'Dr. Garba Shehu Rano',
-      role: 'exam_officer',
-      phoneNumber: '+234 803 444 5566',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-admission',
-      email: 'admissions@rgchst.edu.ng',
-      fullName: 'Mrs. Safiya Ahmed Bichi',
-      role: 'admission_officer',
-      phoneNumber: '+234 803 555 6677',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-hod',
-      email: 'hod.nursing@rgchst.edu.ng',
-      fullName: 'Hajiya Amina Bello',
-      role: 'hod',
-      departmentId: 'dept-1',
-      phoneNumber: '+234 803 666 7788',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-lecturer',
-      email: 'lecturer@rgchst.edu.ng',
-      fullName: 'Dr. Sani Mustapha',
-      role: 'lecturer',
-      departmentId: 'dept-1',
-      phoneNumber: '+234 803 777 8899',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-supervisor',
-      email: 'clinical@rgchst.edu.ng',
-      fullName: 'Sister Hauwa Abubakar, RN, FWACN',
-      role: 'clinical_supervisor',
-      departmentId: 'dept-1',
-      phoneNumber: '+234 803 888 9900',
-      isActive: true,
-      createdAt: '2025-01-01T08:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1594824813576-0e1b12b591b6?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-student-1',
-      email: 'fatima.umar@student.rgchst.edu.ng',
-      fullName: 'Fatima Zahra Umar',
-      role: 'student',
-      departmentId: 'dept-1',
-      phoneNumber: '+234 814 555 1212',
-      isActive: true,
-      createdAt: '2025-02-10T10:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-student-2',
-      email: 'usman.kabir@student.rgchst.edu.ng',
-      fullName: 'Usman Kabir Rano',
-      role: 'student',
-      departmentId: 'dept-3',
-      phoneNumber: '+234 813 666 3434',
-      isActive: true,
-      createdAt: '2025-02-10T10:00:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80'
-    },
-    {
-      id: 'usr-applicant-1',
-      email: 'applicant@gmail.com',
-      fullName: 'Zubaida Haruna Abdullahi',
-      role: 'applicant',
-      phoneNumber: '+234 802 999 8877',
-      isActive: true,
-      createdAt: '2026-01-15T09:30:00Z',
-      passportUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80'
+      createdAt: '2025-01-01T08:00:00Z'
     }
   ];
 
@@ -2036,8 +1968,8 @@ function getInitialData(): DatabaseSchema {
       category: 'Clinical',
       referenceNo: 'RIGCHEST/CLN/2026/044',
       issuedBy: 'Directorate of Clinical Preceptorship',
-      actionUrl: 'student_portal',
-      actionLabel: 'Open Clinical Logbook',
+      actionUrl: 'download_center',
+      actionLabel: 'Clinical Logbook Guide',
       isPinned: true
     },
     {
@@ -2050,8 +1982,8 @@ function getInitialData(): DatabaseSchema {
       category: 'Academic',
       referenceNo: 'RIGCHEST/REG/2026/089',
       issuedBy: 'Office of the Registrar',
-      actionUrl: 'student_portal',
-      actionLabel: 'Register Courses Now',
+      actionUrl: 'academic_calendar',
+      actionLabel: 'View Academic Calendar',
       isPinned: false
     },
     {
@@ -2064,7 +1996,7 @@ function getInitialData(): DatabaseSchema {
       category: 'Examination',
       referenceNo: 'RIGCHEST/EXM/2026/003',
       issuedBy: 'Examination & Records Bureau',
-      actionUrl: 'student_portal',
+      actionUrl: 'academic_calendar',
       actionLabel: 'View Exam Schedule',
       isPinned: false
     },
@@ -2300,7 +2232,57 @@ function getInitialData(): DatabaseSchema {
     faqs: initialFAQs,
     featureFlags: initialFeatureFlags,
     rolesAndPermissions: initialRolesAndPermissions,
-    feeSchedules: initialFeeSchedules
+    feeSchedules: initialFeeSchedules,
+    academicLevels: [
+      {
+        id: 'lvl-100',
+        level: 100,
+        name: '100 Level',
+        description: 'Foundation year across accredited health science diplomas and certificates.',
+        nextLevel: 200,
+        minCreditsForProgression: 24,
+        minCgpaForProgression: 1.5,
+        requiresApprovalWorkflow: true,
+        isActive: true
+      },
+      {
+        id: 'lvl-200',
+        level: 200,
+        name: '200 Level',
+        description: 'Intermediate clinical postings, diagnostic practicals, and core departmental modules.',
+        nextLevel: 300,
+        minCreditsForProgression: 48,
+        minCgpaForProgression: 1.5,
+        requiresApprovalWorkflow: true,
+        isActive: true
+      },
+      {
+        id: 'lvl-300',
+        level: 300,
+        name: '300 Level',
+        description: 'Final qualifying professional year, licensing council indexing, and clinical preceptorship.',
+        nextLevel: null,
+        minCreditsForProgression: 72,
+        minCgpaForProgression: 1.5,
+        requiresApprovalWorkflow: true,
+        isActive: true
+      }
+    ],
+    academicSessions: [
+      {
+        id: 'sess-2025-2026',
+        name: defaultSettings.currentSession,
+        startDate: '2025-10-01',
+        endDate: '2026-08-31',
+        currentSemester: defaultSettings.currentSemester,
+        isCurrent: true,
+        isActive: true,
+        admissionOpen: defaultSettings.admissionOpen,
+        courseRegistrationOpen: defaultSettings.courseRegistrationOpen,
+        description: 'Active academic session configured in institutional settings.',
+        createdAt: '2025-09-01T08:00:00Z'
+      }
+    ]
   };
 }
 
@@ -2343,17 +2325,840 @@ function hydrateMissingCPanelEntities(db: DatabaseSchema): boolean {
     modified = true;
   }
   if (!db.featureFlags) {
-    db.featureFlags = initialFeatureFlags;
+    db.featureFlags = { ...initialFeatureFlags, roleSwitcherBar: false };
+    modified = true;
+  } else {
+    for (const [key, defaultVal] of Object.entries(initialFeatureFlags)) {
+      if ((db.featureFlags as any)[key] === undefined) {
+        (db.featureFlags as any)[key] = defaultVal;
+        modified = true;
+      }
+    }
+    if (db.featureFlags.roleSwitcherBar !== false) {
+      db.featureFlags.roleSwitcherBar = false;
+      modified = true;
+    }
+  }
+  if (Array.isArray(db.users)) {
+    const adminsOnly = db.users.filter((u) => isAdministrativeUserRole(u.role));
+    if (adminsOnly.length !== db.users.length) {
+      db.users = adminsOnly;
+      modified = true;
+    }
+    for (const u of db.users) {
+      const normalizedStatus = getEffectiveAccountStatus(u);
+      if (u.accountStatus !== normalizedStatus) {
+        u.accountStatus = normalizedStatus;
+        modified = true;
+      }
+      const normalizedActive = normalizedStatus === 'active';
+      if (u.isActive !== normalizedActive) {
+        u.isActive = normalizedActive;
+        modified = true;
+      }
+    }
+  }
+  if (db.homepageConfig?.hero?.cta2TargetView === 'portal_login') {
+    db.homepageConfig.hero.cta2Label = 'Super Admin CPanel';
+    db.homepageConfig.hero.cta2TargetView = 'admin_portal';
     modified = true;
   }
-  if (!db.rolesAndPermissions || db.rolesAndPermissions.length === 0) {
-    db.rolesAndPermissions = initialRolesAndPermissions;
+  if (Array.isArray(db.announcements)) {
+    db.announcements.forEach(a => {
+      if (a.actionUrl === 'student_portal') {
+        a.actionUrl = a.category === 'Clinical' ? 'download_center' : 'academic_calendar';
+        modified = true;
+      }
+    });
+  }
+  const dbAny = db as any;
+  if (Array.isArray(dbAny.biometricCredentials) && dbAny.biometricCredentials.some((c: any) => c.userRole !== 'super_admin')) {
+    dbAny.biometricCredentials = dbAny.biometricCredentials.filter((c: any) => c.userRole === 'super_admin');
     modified = true;
+  }
+  if (db.settings) {
+    if (!db.settings.directorName) {
+      db.settings.directorName = 'Eng. Nuhu Bala';
+      db.settings.directorTitle = 'School Director';
+      modified = true;
+    }
+    if (!db.settings.ictOfficerName || db.settings.ictOfficerName === 'Engr. Ibrahim Farouk') {
+      db.settings.ictOfficerName = 'Abdullahi Saidu Yakasai';
+      db.settings.ictOfficerTitle = 'Chief ICT Officer & Head of Digital Infrastructure';
+      modified = true;
+    }
+    if (!db.settings.aiProviderMode) {
+      db.settings.aiProviderMode = 'auto';
+      modified = true;
+    }
+  }
+  const seededRoles = buildSeededRoleDefinitions();
+  if (!db.rolesAndPermissions || db.rolesAndPermissions.length === 0) {
+    db.rolesAndPermissions = seededRoles;
+    modified = true;
+  } else {
+    for (const seeded of seededRoles) {
+      const existingIdx = db.rolesAndPermissions.findIndex((r) => r.role === seeded.role);
+      if (existingIdx < 0) {
+        db.rolesAndPermissions.push(seeded);
+        modified = true;
+      } else {
+        const existingPerms = Array.isArray(db.rolesAndPermissions[existingIdx].permissions)
+          ? db.rolesAndPermissions[existingIdx].permissions
+          : [];
+        const hasModernKeys = existingPerms.some((p: string) => VALID_PERMISSION_KEYS.has(p));
+        if (!hasModernKeys || seeded.role === 'super_admin') {
+          db.rolesAndPermissions[existingIdx] = {
+            ...seeded,
+            permissions: [...seeded.permissions]
+          };
+          modified = true;
+        }
+      }
+    }
   }
   if (!db.feeSchedules || db.feeSchedules.length === 0) {
     db.feeSchedules = initialFeeSchedules;
     modified = true;
   }
+
+  // Non-destructively ensure courses and departments expose active booleans without overwriting
+  if (Array.isArray(db.courses)) {
+    for (const course of db.courses) {
+      if (course.isActive === undefined) {
+        course.isActive = true;
+        modified = true;
+      }
+    }
+  }
+  if (Array.isArray(db.departments)) {
+    for (const dept of db.departments) {
+      if (dept.isActive === undefined) {
+        dept.isActive = dept.status !== 'inactive';
+        modified = true;
+      }
+      if (!dept.status) {
+        dept.status = dept.isActive ? 'active' : 'inactive';
+        modified = true;
+      }
+    }
+  }
+
+  // Hydrate Academic Levels from 100/200/300 + any existing levels in students or courses
+  if (!db.academicLevels || db.academicLevels.length === 0) {
+    const discoveredLevels = new Set<number>([100, 200, 300]);
+    for (const s of db.students || []) {
+      if (typeof s.level === 'number' && s.level > 0) discoveredLevels.add(s.level);
+    }
+    for (const c of db.courses || []) {
+      if (typeof c.level === 'number' && c.level > 0) discoveredLevels.add(c.level);
+    }
+    const sorted = Array.from(discoveredLevels).sort((a, b) => a - b);
+    db.academicLevels = sorted.map((lvl, idx) => ({
+      id: `lvl-${lvl}`,
+      level: lvl,
+      name: `${lvl} Level`,
+      description:
+        lvl === 100
+          ? 'Foundation year across accredited health science diplomas and certificates.'
+          : lvl === 200
+            ? 'Intermediate clinical postings, diagnostic practicals, and core departmental modules.'
+            : lvl === 300
+              ? 'Final qualifying professional year, licensing council indexing, and clinical preceptorship.'
+              : `Academic year ${lvl} level coursework and clinical requirements.`,
+      nextLevel: sorted[idx + 1] ?? null,
+      minCreditsForProgression: Math.max(24, Math.floor(lvl / 100) * 24),
+      minCgpaForProgression: 1.5,
+      requiresApprovalWorkflow: true,
+      isActive: true
+    }));
+    modified = true;
+  }
+
+  // Hydrate Academic Sessions from current settings and existing historical records
+  if (!db.academicSessions || db.academicSessions.length === 0) {
+    const discoveredSessions = new Set<string>();
+    const currentSess = db.settings?.currentSession || '2025/2026';
+    discoveredSessions.add(currentSess);
+    for (const s of db.students || []) {
+      const sess = s.session || s.academicSession || s.currentSession;
+      if (sess) discoveredSessions.add(sess);
+    }
+    for (const cr of db.courseRegistrations || []) {
+      if (cr.session) discoveredSessions.add(cr.session);
+    }
+    for (const r of db.results || []) {
+      if (r.session) discoveredSessions.add(r.session);
+    }
+    for (const cal of db.academicCalendar || []) {
+      if (cal.session) discoveredSessions.add(cal.session);
+    }
+
+    db.academicSessions = Array.from(discoveredSessions)
+      .sort()
+      .map((sessName) => {
+        const isCurrent = sessName === currentSess;
+        const startYearMatch = sessName.match(/^(\d{4})/);
+        const startYear = startYearMatch ? Number(startYearMatch[1]) : new Date().getFullYear();
+        return {
+          id: `sess-${sessName.replace(/[^a-zA-Z0-9]/g, '-')}`,
+          name: sessName,
+          startDate: `${startYear}-10-01`,
+          endDate: `${startYear + 1}-08-31`,
+          currentSemester: isCurrent ? db.settings?.currentSemester || 1 : 2,
+          isCurrent,
+          isActive: true,
+          admissionOpen: isCurrent ? Boolean(db.settings?.admissionOpen) : false,
+          courseRegistrationOpen: isCurrent ? Boolean(db.settings?.courseRegistrationOpen) : false,
+          description: isCurrent
+            ? 'Current active academic session.'
+            : 'Preserved historical academic session record.',
+          createdAt: new Date().toISOString()
+        };
+      });
+    modified = true;
+  }
+
+  // Hydrate CBT Exam Categories (Test, Examination, Classwork)
+  if (!db.cbtExamCategories || db.cbtExamCategories.length === 0) {
+    db.cbtExamCategories = [
+      {
+        id: 'cat-test',
+        code: 'TEST',
+        name: 'Test',
+        description: 'Continuous assessment, mid-semester tests, and diagnostic quizzes.',
+        defaultWeightPercent: 30,
+        isDefault: true,
+        isActive: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'cat-exam',
+        code: 'EXAM',
+        name: 'Examination',
+        description: 'Formal semester CBT examinations and final qualifying assessments.',
+        defaultWeightPercent: 70,
+        isDefault: true,
+        isActive: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'cat-classwork',
+        code: 'CLASSWORK',
+        name: 'Classwork',
+        description: 'Supervised in-class exercises, ward drills, and practical checks.',
+        defaultWeightPercent: 10,
+        isDefault: true,
+        isActive: true,
+        createdAt: new Date().toISOString()
+      }
+    ];
+    modified = true;
+  }
+
+  // Non-destructively enrich existing CBT exams with schedule/settings/assignment defaults
+  if (Array.isArray(db.cbtExams)) {
+    for (const exam of db.cbtExams) {
+      const course = (db.courses || []).find((c) => c.id === exam.courseId);
+      if (!exam.departmentId && course?.departmentId) {
+        exam.departmentId = course.departmentId;
+        modified = true;
+      }
+      if (!exam.level && course?.level) {
+        exam.level = course.level;
+        modified = true;
+      }
+      if (!exam.session) {
+        exam.session = db.settings?.currentSession || '2025/2026';
+        modified = true;
+      }
+      if (!exam.examType) {
+        exam.examType = /mid-term|quiz|ca\b|test/i.test(exam.title)
+          ? 'Test'
+          : /classwork|drill/i.test(exam.title)
+            ? 'Classwork'
+            : 'Examination';
+        modified = true;
+      }
+      if (!exam.status) {
+        exam.status = exam.isActive === false ? 'paused' : exam.isPublished ? 'active' : 'draft';
+        modified = true;
+      }
+      if (exam.isActive === undefined) {
+        exam.isActive = exam.status !== 'paused' && exam.status !== 'cancelled' && exam.status !== 'archived';
+        modified = true;
+      }
+      if (!exam.totalMarks) {
+        const computedMarks = (exam.questions || []).reduce((acc, q) => acc + (Number(q.marks) || 1), 0);
+        exam.totalMarks = computedMarks > 0 ? computedMarks : Math.max(1, exam.questions?.length || 10);
+        modified = true;
+      }
+      if (exam.passMark === undefined) {
+        const pct = Number(exam.passMarkPercentage ?? exam.passPercentage ?? 50);
+        exam.passMark = Math.max(1, Math.round((pct / 100) * (exam.totalMarks || 10)));
+        modified = true;
+      }
+      if (!exam.examDate && exam.startDate) {
+        exam.examDate = exam.startDate.slice(0, 10);
+        modified = true;
+      }
+      if (!exam.settings) {
+        exam.settings = {
+          randomizeQuestions: false,
+          randomizeOptions: false,
+          navigationRule: 'free',
+          attemptLimit: 1,
+          autoSubmitOnTimeout: true,
+          resultVisibility: 'immediate',
+          allowPauseResume: true,
+          maxTabSwitchWarnings: 3,
+          deliveryMode: 'hybrid'
+        };
+        modified = true;
+      }
+      if (!exam.assignmentRules) {
+        exam.assignmentRules = {
+          courseIds: exam.courseId ? [exam.courseId] : [],
+          departmentIds: exam.departmentId ? [exam.departmentId] : [],
+          levels: exam.level ? [exam.level] : [],
+          sessions: exam.session ? [exam.session] : [],
+          approvedGroupIds: [],
+          explicitStudentIds: [],
+          requireRegistered: false,
+          requireFeeClearance: false
+        };
+        modified = true;
+      }
+    }
+  }
+
+  // Hydrate Question Bank non-destructively from existing CBT exams without duplicating IDs
+  if (!db.cbtQuestionBank) {
+    db.cbtQuestionBank = [];
+    const seenIds = new Set<string>();
+    for (const exam of db.cbtExams || []) {
+      for (const q of exam.questions || []) {
+        if (seenIds.has(q.id)) continue;
+        seenIds.add(q.id);
+        db.cbtQuestionBank.push({
+          ...q,
+          marks: q.marks || 1,
+          courseId: q.courseId || exam.courseId,
+          courseCode: q.courseCode || exam.courseCode,
+          departmentId: q.departmentId || exam.departmentId,
+          level: q.level || exam.level || 100,
+          topic: q.topic || exam.courseTitle || 'Core Curriculum',
+          difficulty: q.difficulty || 'medium',
+          isActive: q.isActive !== false,
+          createdBy: q.createdBy || exam.createdBy,
+          createdAt: q.createdAt || exam.createdAt || new Date().toISOString()
+        });
+      }
+    }
+    modified = true;
+  }
+
+  if (!db.cbtStudentGroups) {
+    db.cbtStudentGroups = [];
+    modified = true;
+  }
+  if (!db.cbtSessions) {
+    db.cbtSessions = [];
+    modified = true;
+  }
+  if (!db.cbtEvents) {
+    db.cbtEvents = [];
+    modified = true;
+  }
+  if (!db.cbtOfflinePackages) {
+    db.cbtOfflinePackages = [];
+    modified = true;
+  }
+
+  // Preserve & normalize existing attempt sync metadata
+  if (Array.isArray(db.examAttempts)) {
+    for (const att of db.examAttempts) {
+      if (!att.syncMode) {
+        att.syncMode = 'online';
+        modified = true;
+      }
+      if (!att.syncStatus) {
+        att.syncStatus = 'synced';
+        modified = true;
+      }
+    }
+  }
+
+  // Batch 5: Ensure gradingPolicy marker exists (unconfigured until Super Admin confirms official college policy)
+  if (db.settings && !db.settings.gradingPolicy) {
+    db.settings.gradingPolicy = {
+      isConfigured: false,
+      enableGpaCgpa: false,
+      passMark: null,
+      failureCondition: '',
+      creditUnitRule: '',
+      gpaCalculationRule: '',
+      cgpaCalculationRule: '',
+      carryOverThresholdScore: null,
+      maxCreditUnitsPerSemester: null
+    };
+    modified = true;
+  }
+
+  // Enrich existing Result records non-destructively (never modify scores/grades/points/status)
+  if (Array.isArray(db.results)) {
+    for (const resItem of db.results) {
+      if (!resItem.departmentId) {
+        const course = (db.courses || []).find((c) => c.id === resItem.courseId);
+        const st = (db.students || []).find((s) => s.id === resItem.studentId);
+        if (course?.departmentId || st?.departmentId) {
+          resItem.departmentId = course?.departmentId || st?.departmentId;
+          modified = true;
+        }
+      }
+      if (!resItem.sourceType) {
+        resItem.sourceType = 'manual';
+        modified = true;
+      }
+      if (!Array.isArray(resItem.approvalHistory)) {
+        resItem.approvalHistory = [];
+        modified = true;
+      }
+      if (!Array.isArray(resItem.correctionHistory)) {
+        resItem.correctionHistory = [];
+        modified = true;
+      }
+    }
+  }
+
+  // Batch 6: Hydrate official Document Branding & Versioned Templates (without fabricating generated documents)
+  if (!db.documentBranding) {
+    const settings = db.settings || ({} as SystemSettings);
+    db.documentBranding = {
+      logoMode: 'official_seal',
+      logoUrl: '',
+      schoolTitle: 'HAJIYA RAKIYA GERAWA COLLEGE OF HEALTH SCIENCE AND TECHNOLOGY',
+      schoolSubtitle: 'KANO STATE, FEDERAL REPUBLIC OF NIGERIA',
+      schoolAddress: settings.address || 'Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria',
+      schoolMotto: settings.motto || 'Knowledge For Serving Humanity',
+      accreditationLine: 'OFFICE OF THE REGISTRAR • ACADEMIC AFFAIRS DIVISION',
+      registrarSignatoryName: settings.registrarName || 'Mal. Abubakar Sadiq Umar, MNIM',
+      registrarSignatoryTitle: 'Registrar & Secretary to Academic Board',
+      registrarSignatureUrl: '',
+      provostSignatoryName: settings.provostName || 'Ismail Abdulrasheed',
+      provostSignatoryTitle: settings.provostTitle || 'Provost & Chief Executive Officer',
+      provostSignatureUrl: '',
+      officialStampUrl: '',
+      officialStampLabel: 'OFFICIAL REGISTRY SEAL',
+      securityHotline: '+234 803 123 4567',
+      numbering: {
+        admissionLetterPrefix: 'RIGCHEST/ADM',
+        statementOfResultsPrefix: 'RIGCHEST/SOR',
+        schoolCertificatePrefix: 'RIGCHEST/CERT',
+        studentIdCardPrefix: 'RIG-ID',
+        includeYear: true,
+        nextSequence: 1001
+      },
+      updatedBy: 'System Initialization',
+      updatedAt: new Date().toISOString()
+    };
+    modified = true;
+  }
+
+  if (!Array.isArray(db.documentTemplates) || db.documentTemplates.length === 0) {
+    const now = new Date().toISOString();
+    const mkTpl = (
+      id: string,
+      documentType: DocumentTemplateRecord['documentType'],
+      name: string,
+      description: string,
+      content: Omit<DocumentTemplateRecord['content'], 'version' | 'savedBy' | 'savedAt'>
+    ): DocumentTemplateRecord => {
+      const v1 = {
+        ...content,
+        version: 1,
+        savedBy: 'System Initialization',
+        savedAt: now,
+        changeNote: 'Initial RICHEST official template baseline'
+      };
+      return {
+        id,
+        documentType,
+        name,
+        description,
+        status: 'published',
+        isDefault: true,
+        currentVersion: 1,
+        publishedVersion: 1,
+        content: v1,
+        versions: [v1],
+        createdBy: 'System Initialization',
+        createdAt: now,
+        updatedAt: now
+      };
+    };
+
+    db.documentTemplates = [
+      mkTpl(
+        'tpl-adm-default',
+        'admission_letter',
+        'Official RICHEST Admission Offer Letter',
+        'Modernized A4 official admission letter preserving the college sample clauses and academic board seal.',
+        {
+          title: 'OFFICIAL OFFER OF PROVISIONAL ADMISSION',
+          headerSubtitle: 'OFFICE OF THE REGISTRAR • CENTRAL ADMISSIONS DIRECTORATE',
+          subjectHeading: 'OFFER OF PROVISIONAL ADMISSION',
+          introText:
+            'I am pleased to inform you that following your satisfactory performance in the College Entrance Screening Exercise, the Academic Board of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano State, Nigeria has approved your provisional admission into the programme specified below:',
+          bodyClauses: [
+            '1. Satisfactory verification of original O-Level academic credentials (WAEC/NECO/NABTEB with credit passes in English Language, Mathematics, Biology, Chemistry, and Physics in not more than two sittings).',
+            '2. Production of a valid Certificate of Medical Fitness from an accredited government health facility.',
+            '3. Prompt payment of the prescribed Institutional Acceptance and Registration Fees via the College Portal and reporting to the Admissions Office with original credentials, birth certificate/declaration of age, and state of origin certificate for final clearance.'
+          ],
+          footerNote: 'Issued strictly on the authority of the Academic Board, RGCHEST Kano.',
+          accentColor: '#062E22',
+          showQrCode: true,
+          showPassportPhoto: false,
+          showOfficialStamp: true,
+          showSecondarySignature: false
+        }
+      ),
+      mkTpl(
+        'tpl-sor-default',
+        'statement_of_results',
+        'Official Statement of Academic Results',
+        'Verifiable A4 Statement of Results powered exclusively by approved institutional result entries.',
+        {
+          title: 'OFFICIAL STATEMENT OF ACADEMIC RESULTS',
+          headerSubtitle: 'EXAMINATIONS & ACADEMIC RECORDS UNIT • OFFICE OF THE REGISTRAR',
+          subjectHeading: 'CERTIFIED ACADEMIC PERFORMANCE TRANSCRIPT SLIP',
+          introText:
+            'This is to certify that the candidate whose particulars and approved examination records appear below is a bonafide student of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano.',
+          bodyClauses: [
+            'All grades, credit units, and scores reflected herein are drawn strictly from Senate/Academic Board approved records.',
+            'Any alteration, erasure, or unverified reproduction renders this statement null and void.'
+          ],
+          footerNote: 'Authentic only when verified online via the Official Verification Portal with raised seal.',
+          accentColor: '#062E22',
+          showQrCode: true,
+          showPassportPhoto: true,
+          showOfficialStamp: true,
+          showSecondarySignature: false
+        }
+      ),
+      mkTpl(
+        'tpl-cert-default',
+        'school_certificate',
+        'Official Academic Qualification Certificate',
+        'Formal A4 institutional certificate bearing Provost & Registrar dual attestation and serial verification.',
+        {
+          title: 'COLLEGE CERTIFICATE OF QUALIFICATION',
+          headerSubtitle: 'BY AUTHORITY OF THE GOVERNING COUNCIL & ACADEMIC BOARD',
+          subjectHeading: 'THIS IS TO CERTIFY THAT',
+          introText:
+            'Having completed the prescribed course of study and satisfied all institutional, clinical, and examination requirements of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano, is hereby awarded the qualification specified below:',
+          bodyClauses: [
+            'Conferred with all rights, privileges, and professional responsibilities appertaining to this qualification.'
+          ],
+          footerNote: 'Verify certificate authenticity using the serial reference or QR code.',
+          accentColor: '#062E22',
+          showQrCode: true,
+          showPassportPhoto: false,
+          showOfficialStamp: true,
+          showSecondarySignature: true
+        }
+      ),
+      mkTpl(
+        'tpl-id-default',
+        'student_id_card',
+        'Official Student Smart Identity Card (Front & Back)',
+        'Standard CR-80 landscape institutional student ID layout with biometric photo, serial number, and QR verification.',
+        {
+          title: 'STUDENT IDENTITY CARD',
+          headerSubtitle: 'HAJIYA RAKIYA GERAWA COLLEGE OF HEALTH SCIENCE & TECHNOLOGY',
+          subjectHeading: 'OFFICIAL STUDENT PASS',
+          introText: 'This card remains the property of RGCHEST Kano and is non-transferable.',
+          bodyClauses: [
+            '1. Must be presented upon request during CBT Examinations, Clinical Hospital Rotations, and Campus Access Checks.',
+            '2. If found, please return to the Office of the Registrar, Plot 14-22 Gerawa Health Sciences Complex, Kano.'
+          ],
+          footerNote: 'Knowledge For Serving Humanity',
+          accentColor: '#062E22',
+          showQrCode: true,
+          showPassportPhoto: true,
+          showOfficialStamp: false,
+          showSecondarySignature: false
+        }
+      )
+    ];
+    modified = true;
+  }
+
+  if (!Array.isArray(db.generatedDocuments)) {
+    db.generatedDocuments = [];
+    modified = true;
+  }
+
+  // Batch 7: Non-destructively hydrate missing institutional configuration sub-objects
+  if (db.settings) {
+    if (!db.settings.abbreviation) {
+      db.settings.abbreviation = 'RICHEST';
+      modified = true;
+    }
+    if (!db.settings.mission) {
+      db.settings.mission =
+        'To provide world-class, accessible, and practical healthcare education through cutting-edge simulation technologies, rigorous clinical practicum, and dedicated faculty, preparing certified health champions equipped to transform public health systems.';
+      modified = true;
+    }
+    if (!db.settings.vision) {
+      db.settings.vision =
+        'To be the foremost center of excellence in healthcare workforce training, clinical research, and community health development in Northern Nigeria.';
+      modified = true;
+    }
+    if (!db.settings.branding) {
+      db.settings.branding = {
+        primaryColor: '#062E22',
+        secondaryColor: '#10B981',
+        dashboardTheme: 'forest_green_light',
+        watermarkText: 'RGCHEST KANO OFFICIAL RECORD',
+        showWatermark: false,
+        headerStyle: 'forest_bar',
+        footerTagline: 'Knowledge For Serving Humanity — Accredited Health Education Institution',
+        portalIdentityName: 'RICHEST Portal & Academic Management System'
+      };
+      modified = true;
+    }
+    if (!db.settings.academicSettings) {
+      db.settings.academicSettings = {
+        registrationStartDate: '',
+        registrationEndDate: '',
+        examPeriodStartDate: '',
+        examPeriodEndDate: '',
+        calendarSummaryNote: 'Academic calendar dates follow Governing Council approvals.'
+      };
+      modified = true;
+    }
+    if (!db.settings.admissionSettings) {
+      db.settings.admissionSettings = {
+        applicationStartDate: '',
+        applicationEndDate: '',
+        generalRequirements:
+          'Five (5) O-Level credits in English Language, Mathematics, Biology, Chemistry, and Physics (WAEC/NECO/NABTEB) in not more than two sittings unless programme rules specify otherwise.',
+        defaultConditions:
+          'Provisional admission is subject to credential verification, medical fitness clearance, and formal registration before closing date.',
+        approvalWorkflow: 'admissions_officer_then_registrar',
+        admissionAnnouncement: ''
+      };
+      modified = true;
+    }
+    if (!db.settings.cbtSettings) {
+      db.settings.cbtSettings = {
+        defaultDurationMinutes: 60,
+        defaultNavigationRule: 'free',
+        defaultRandomizeQuestions: true,
+        defaultRandomizeOptions: true,
+        defaultAutoSubmitOnTimeout: true,
+        defaultResultVisibility: 'after_close',
+        defaultInstructions:
+          'Read every question carefully. Do not refresh the browser or open external tabs during active examination sessions.',
+        onlineEnabled: true,
+        offlineSyncEnabled: true,
+        offlineSyncIntervalMinutes: 5
+      };
+      modified = true;
+    }
+    if (!db.settings.resultsSettings) {
+      db.settings.resultsSettings = {
+        approvalWorkflow: 'lecturer_hod_exam_publish',
+        defaultPublishedVisibleToStudents: true,
+        resultSheetHeaderNote: 'Official Senate/Academic Board Approved Result Record',
+        includeGradeBreakdownOnSheet: true,
+        showRankOrStanding: false
+      };
+      modified = true;
+    }
+    if (!db.settings.notificationSettings) {
+      db.settings.notificationSettings = {
+        systemAnnouncementEnabled: true,
+        admissionNotificationsEnabled: true,
+        examAnnouncementsEnabled: true,
+        resultPublicationAlertsEnabled: true,
+        adminAlertsEnabled: true,
+        maintenanceAnnouncementsEnabled: true,
+        bannerAnnouncement: '',
+        maintenanceNotice: ''
+      };
+      modified = true;
+    }
+  }
+
+  if (!Array.isArray(db.systemSettingsVersions) || db.systemSettingsVersions.length === 0) {
+    db.systemSettingsVersions = [
+      {
+        id: 'cfg-v1-baseline',
+        version: 1,
+        section: 'Baseline Configuration',
+        summary: 'Initial verified RICHEST institutional configuration snapshot',
+        changeNote: 'System initialization baseline',
+        savedBy: 'System Initialization',
+        savedByRole: 'super_admin',
+        savedAt: new Date().toISOString(),
+        snapshot: {
+          settings: JSON.parse(JSON.stringify(db.settings)),
+          featureFlags: JSON.parse(JSON.stringify(db.featureFlags || initialFeatureFlags)),
+          documentBranding: db.documentBranding ? JSON.parse(JSON.stringify(db.documentBranding)) : undefined,
+          homepageConfig: db.homepageConfig ? JSON.parse(JSON.stringify(db.homepageConfig)) : undefined,
+          navigationMenus: db.navigationMenus ? JSON.parse(JSON.stringify(db.navigationMenus)) : undefined
+        }
+      }
+    ];
+    modified = true;
+  }
+
+  if (!Array.isArray(db.databaseBackups)) {
+    db.databaseBackups = [];
+    modified = true;
+  }
+  if (!db.backupPolicy) {
+    db.backupPolicy = {
+      autoBackupEnabled: true,
+      scheduleIntervalHours: 24,
+      retentionCount: 15,
+      retentionDays: 30,
+      encryptBackups: true,
+      includeStorageMetadata: true,
+      notifyOnFailure: true
+    };
+    modified = true;
+  }
+  if (!Array.isArray(db.databaseRestoreHistory)) {
+    db.databaseRestoreHistory = [];
+    modified = true;
+  }
+  if (!Array.isArray(db.storageBuckets) || db.storageBuckets.length === 0) {
+    db.storageBuckets = [
+      {
+        key: 'student_photographs',
+        label: 'Student Photographs',
+        description: 'Official student passport portraits used across SIMS, ID cards, and exam verification.',
+        accessLevel: 'authenticated_portal',
+        allowUpload: true,
+        allowDelete: false
+      },
+      {
+        key: 'admission_documents',
+        label: 'Admission Documents',
+        description: 'Applicant credentials, screening records, and official provisional admission PDFs.',
+        accessLevel: 'private_super_admin',
+        allowUpload: true,
+        allowDelete: false
+      },
+      {
+        key: 'result_documents',
+        label: 'Result Documents',
+        description: 'Academic Board statements of results, transcripts, and verified examination sheets.',
+        accessLevel: 'private_super_admin',
+        allowUpload: true,
+        allowDelete: false
+      },
+      {
+        key: 'payment_receipts',
+        label: 'Payment Receipts',
+        description: 'Bursary fee payment receipts and invoice settlement confirmations.',
+        accessLevel: 'private_super_admin',
+        allowUpload: true,
+        allowDelete: false
+      },
+      {
+        key: 'institutional_media',
+        label: 'Institutional & Portal Media',
+        description: 'Official school seals, branding logos, press photography, and general portal files.',
+        accessLevel: 'public_read_only',
+        allowUpload: true,
+        allowDelete: true
+      }
+    ];
+    modified = true;
+  }
+  if (!Array.isArray(db.storageFiles)) {
+    db.storageFiles = [];
+    modified = true;
+  }
+  if (!Array.isArray(db.cbtSyncHistory)) {
+    db.cbtSyncHistory = [];
+    modified = true;
+  }
+  if (!Array.isArray(db.databaseMigrations) || db.databaseMigrations.length === 0) {
+    const baseTime = '2025-01-01T08:00:00.000Z';
+    db.databaseMigrations = [
+      {
+        id: 'mig-001',
+        version: '001',
+        name: 'core_institutional_schema',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Initialized core faculties, departments, programmes, users, students, results, and settings.'
+      },
+      {
+        id: 'mig-002',
+        version: '002',
+        name: 'cpanel_rbac_and_permissions',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Added 7 administrative role definitions and 16 granular permission categories.'
+      },
+      {
+        id: 'mig-003',
+        version: '003',
+        name: 'student_academic_governance',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Added academic levels, academic sessions, registration oversight, and duplicate guards.'
+      },
+      {
+        id: 'mig-004',
+        version: '004',
+        name: 'cbt_question_bank_and_sync',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Added CBT exam categories, question bank, monitoring sessions, and offline package sync.'
+      },
+      {
+        id: 'mig-005',
+        version: '005',
+        name: 'results_grading_and_corrections',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Added official grading policy, Board approval workflow, and immutable result correction logs.'
+      },
+      {
+        id: 'mig-006',
+        version: '006',
+        name: 'document_studio_and_verification',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Added A4 templates, institutional document branding, and public verification registry.'
+      },
+      {
+        id: 'mig-007',
+        version: '007',
+        name: 'system_settings_versioning',
+        appliedAt: baseTime,
+        status: 'Applied',
+        summary: 'Added versioned configuration snapshots, module controls, and safe settings rollback.'
+      },
+      {
+        id: 'mig-008',
+        version: '008',
+        name: 'database_storage_and_backup_control',
+        appliedAt: new Date().toISOString(),
+        status: 'Applied',
+        summary: 'Added encrypted backup governance, isolated restore sandbox, protected storage buckets, and CBT sync logs.'
+      }
+    ];
+    modified = true;
+  }
+
   return modified;
 }
 
@@ -2398,6 +3203,17 @@ export function saveDatabase(): void {
   } catch (err) {
     console.error('Error saving database to file:', err);
   }
+}
+
+export function getDatabaseFilePath(): string {
+  return DB_FILE;
+}
+
+export function replaceDatabaseContents(nextData: DatabaseSchema): DatabaseSchema {
+  dbInstance = nextData;
+  hydrateMissingCPanelEntities(dbInstance);
+  saveDatabase();
+  return dbInstance;
 }
 
 export function resetDatabaseToDefault(): DatabaseSchema {

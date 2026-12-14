@@ -226,7 +226,7 @@ export async function submitIctAppointment(payload: IctAppointmentPayload): Prom
       ...payload,
       bookedAt: new Date().toISOString(),
       timestamp: serverTimestamp(),
-      officer: 'Engr. Ibrahim Farouk (Chief ICT Officer)',
+      officer: 'Abdullahi Saidu Yakasai (Chief ICT Officer)',
       institution: 'Richest Gerawa College of Health Science and Technology Kano',
       status: 'Confirmed'
     });

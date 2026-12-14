@@ -17,23 +17,34 @@ import {
   Sparkles,
   Database,
   Calendar,
-  FileCheck
+  FileCheck,
+  MonitorCheck
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { saveNewsletterSubscription } from '../../lib/firebase';
+import { FeatureFlags, SystemSettings } from '../../types';
 
 interface FooterProps {
   onNavigate: (view: string) => void;
   onOpenLogin: () => void;
+  featureFlags?: Partial<FeatureFlags>;
+  settings?: Partial<SystemSettings>;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onNavigate,
+  onOpenLogin,
+  featureFlags,
+  settings
+}) => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [subscribedEmail, setSubscribedEmail] = useState('');
   const [firestoreSaved, setFirestoreSaved] = useState(false);
+
+  const isEnabled = (key: keyof FeatureFlags) => featureFlags?.[key] !== false;
 
   const validateEmailFormat = (emailStr: string): { isValid: boolean; message?: string } => {
     const trimmed = emailStr.trim();
@@ -111,6 +122,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         
         {/* ================= NEWSLETTER SIGNUP SECTION ================= */}
+        {isEnabled('newsletterSignup') && (
         <div className="mb-12 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-950/70 via-slate-900 to-slate-950 border border-emerald-800/40 shadow-xl relative overflow-hidden">
           <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
           
@@ -240,23 +252,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
             </div>
           </div>
         </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Brand & Mission */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white shadow-md border border-emerald-500/30">
-                <Stethoscope className="w-6 h-6 text-emerald-200" />
-              </div>
+              {settings?.logoUrl ? (
+                <img
+                  src={settings.logoUrl}
+                  alt={settings?.institutionName || 'Richest Gerawa College'}
+                  className="w-12 h-12 rounded-xl object-contain bg-white p-1 border border-emerald-500/30"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 flex items-center justify-center text-white shadow-md border border-emerald-500/30">
+                  <Stethoscope className="w-6 h-6 text-emerald-200" />
+                </div>
+              )}
               <div>
                 <h3 className="font-extrabold text-white text-base tracking-tight uppercase leading-tight">
                   Richest Gerawa College
                 </h3>
                 <p className="text-xs font-semibold text-emerald-400 leading-tight tracking-wide uppercase">
-                  Of Health Science & Technology, Kano (RIGCHEST)
+                  Of Health Science & Technology, Kano ({settings?.abbreviation || 'RICHEST'})
                 </p>
                 <p className="text-[10px] text-slate-400">
-                  Knowledge For Serving Humanity
+                  {settings?.branding?.footerTagline || settings?.motto || 'Knowledge For Serving Humanity'}
                 </p>
               </div>
             </div>
@@ -318,74 +340,89 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
               Portal Access
             </h4>
             <ul className="space-y-2 text-sm text-slate-400">
+              {isEnabled('level100StudentsList') && (
+                <li>
+                  <button onClick={() => onNavigate('level100_students')} className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-400" /> 100 Level Students List
+                  </button>
+                </li>
+              )}
+              {isEnabled('admissionsPortal') && (
+                <>
+                  <li>
+                    <button onClick={() => onNavigate('admission_wizard')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                      <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Apply for Admission
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => onNavigate('admission_portal')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                      <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Tuition & Fee Calculator
+                    </button>
+                  </li>
+                </>
+              )}
+              {isEnabled('academicCalendar') && (
+                <li>
+                  <button onClick={() => onNavigate('academic_calendar')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Academic Calendar
+                  </button>
+                </li>
+              )}
+              {isEnabled('staffDirectory') && (
+                <li>
+                  <button onClick={() => onNavigate('staff_directory')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Staff & Faculty Directory
+                  </button>
+                </li>
+              )}
+              {isEnabled('directorOffice') && (
+                <li>
+                  <button onClick={() => onNavigate('director_office')} className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left">
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> School Director ({settings?.directorName || 'Eng. Nuhu Bala'})
+                  </button>
+                </li>
+              )}
+              {isEnabled('provostOffice') && (
+                <li>
+                  <button onClick={() => onNavigate('provost_office')} className="text-amber-400 font-bold hover:text-amber-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left">
+                    <ChevronRight className="w-3.5 h-3.5 text-amber-400 shrink-0" /> Office of the Provost & CEO
+                  </button>
+                </li>
+              )}
+              {isEnabled('ictDepartment') && (
+                <li>
+                  <button onClick={() => onNavigate('ict_department')} className="text-cyan-400 font-bold hover:text-cyan-300 transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <ChevronRight className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> ICT & CBT Department
+                  </button>
+                </li>
+              )}
+              {isEnabled('cbtExaminations') && (
+                <li>
+                  <a
+                    href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
+                    className="text-amber-300 font-bold hover:text-amber-200 transition-colors flex items-center gap-1.5"
+                  >
+                    <MonitorCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" /> CBT EXAMINATION PORTAL
+                  </a>
+                </li>
+              )}
+              {isEnabled('digitalLibrary') && (
+                <li>
+                  <button onClick={() => onNavigate('digital_library')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Digital Library & Journals
+                  </button>
+                </li>
+              )}
+              {isEnabled('documentVerification') && (
+                <li>
+                  <button onClick={() => onNavigate('verify_portal')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                    <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Document Verification
+                  </button>
+                </li>
+              )}
               <li>
-                <button onClick={() => onNavigate('level100_students')} className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-400" /> 100 Level Students List
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('admission_wizard')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Apply for Admission
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('admission_portal')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Tuition & Fee Calculator
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('academic_calendar')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Academic Calendar
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('staff_directory')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Staff & Faculty Directory
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('director_office')} className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> School Director (Eng. Nuhu Bala)
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('provost_office')} className="text-amber-400 font-bold hover:text-amber-300 transition-colors flex items-center gap-1.5 cursor-pointer text-left">
-                  <ChevronRight className="w-3.5 h-3.5 text-amber-400 shrink-0" /> Office of the Provost & CEO
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('ict_department')} className="text-cyan-400 font-bold hover:text-cyan-300 transition-colors flex items-center gap-1.5 cursor-pointer">
-                  <ChevronRight className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> ICT & CBT Department
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('digital_library')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Digital Library & Journals
-                </button>
-              </li>
-              <li>
-                <button onClick={onOpenLogin} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Student Portal Login
-                </button>
-              </li>
-              <li>
-                <button onClick={onOpenLogin} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Staff & Lecturer Portal
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('verify_portal')} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Document Verification
-                </button>
-              </li>
-              <li>
-                <button onClick={onOpenLogin} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Bursary Fee Portal
-                </button>
-              </li>
-              <li>
-                <button onClick={onOpenLogin} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                  <ChevronRight className="w-3.5 h-3.5 text-emerald-500" /> Provost Dashboard
+                <button onClick={onOpenLogin} className="hover:text-emerald-400 transition-colors flex items-center gap-1.5 font-semibold text-emerald-300 cursor-pointer">
+                  <ChevronRight className="w-3.5 h-3.5 text-emerald-400" /> Super Admin CPanel
                 </button>
               </li>
             </ul>
@@ -399,15 +436,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
             <div className="space-y-2.5 text-sm text-slate-400">
               <p className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span>Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria</span>
+                <span>{settings?.address || 'Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria'}</span>
               </p>
-              <p className="flex items-center gap-2">
+              <p className="flex items-center gap-2 tabular-nums">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>+234 803 123 4567</span>
+                <span>{settings?.phone || '+234 803 123 4567'}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>admissions@rgchst.edu.ng</span>
+                <span>{settings?.email || 'admissions@rgchst.edu.ng'}</span>
               </p>
               <div className="pt-2">
                 <p className="text-xs text-slate-500">
@@ -441,7 +478,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
             {/* Copyright & Accreditation info */}
             <div className="flex flex-col sm:flex-row items-center sm:items-start lg:items-center gap-2 sm:gap-3 text-slate-400 text-center sm:text-left">
               <p>
-                © {new Date().getFullYear()} Richest Gerawa College of Health Science and Technology Kano (RIGCHEST). All rights reserved.
+                © {new Date().getFullYear()} {settings?.institutionName || 'Richest Gerawa College of Health Science and Technology Kano (RIGCHEST)'}. All rights reserved.
               </p>
               <span className="hidden sm:inline text-slate-700">|</span>
               <span className="text-slate-400 font-medium">
@@ -453,9 +490,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenLogin }) => {
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-slate-400">
               
               {/* Current Academic Year Indicator */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 font-mono text-[11px] font-semibold">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 font-mono text-[11px] font-semibold tabular-nums">
                 <Calendar className="w-3 h-3 text-emerald-400" />
-                <span>Academic Year: 2025/2026</span>
+                <span>Academic Year: {settings?.currentSession || '2025/2026'}</span>
               </div>
 
               <span className="text-slate-700 hidden sm:inline">•</span>

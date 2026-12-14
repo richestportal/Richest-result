@@ -120,13 +120,18 @@ export const LiveInstitutionalNewsTicker: React.FC<LiveInstitutionalNewsTickerPr
     }
   };
 
-  // Initial fetch and 15s polling interval
+  // Initial fetch, CPanel live update listener, and 15s polling interval
   useEffect(() => {
     fetchLiveAnnouncements();
+    const onUpdated = () => fetchLiveAnnouncements(true);
+    window.addEventListener('rigchest:cpanel-updated', onUpdated);
     const interval = setInterval(() => {
       fetchLiveAnnouncements();
     }, 15000);
-    return () => clearInterval(interval);
+    return () => {
+      window.removeEventListener('rigchest:cpanel-updated', onUpdated);
+      clearInterval(interval);
+    };
   }, [soundEnabled]);
 
   // Auto cycle ticker timer
@@ -173,7 +178,7 @@ export const LiveInstitutionalNewsTicker: React.FC<LiveInstitutionalNewsTickerPr
           priority: broadcastPriority,
           targetAudience: broadcastAudience,
           actionLabel: broadcastActionLabel || undefined,
-          actionUrl: broadcastCategory === 'Admission' ? 'admission_wizard' : 'student_portal'
+          actionUrl: broadcastCategory === 'Admission' ? 'admission_wizard' : 'news_events'
         })
       });
 

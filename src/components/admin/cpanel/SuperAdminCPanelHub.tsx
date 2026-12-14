@@ -13,14 +13,19 @@ import { AnnouncementsCPanelView } from './views/AnnouncementsCPanelView';
 import { SecurityRBACView } from './views/SecurityRBACView';
 import { SystemSettingsCPanelView } from './views/SystemSettingsCPanelView';
 import { DocumentPrintCenterView } from './views/DocumentPrintCenterView';
+import { CampusOperationsCPanelView } from './views/CampusOperationsCPanelView';
+import { FirestoreDesksCPanelView } from './views/FirestoreDesksCPanelView';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import { Student, Applicant } from '../../../types';
+
+import { useAuth } from '../../../context/AuthContext';
 
 interface SuperAdminCPanelHubProps {
   onNavigate: (view: string) => void;
 }
 
 export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavigate }) => {
+  const { token, handleSessionExpired } = useAuth();
   const [currentSection, setCurrentSection] = useState<CPanelSection>('overview');
   const [searchQuery, setSearchQuery] = useState('');
   const [data, setData] = useState<any>(null);
@@ -32,14 +37,24 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
   const [selectedStudentForDoc, setSelectedStudentForDoc] = useState<Student | null>(null);
   const [selectedApplicantForDoc, setSelectedApplicantForDoc] = useState<Applicant | null>(null);
 
-  const fetchCPanelData = async () => {
+  const fetchCPanelData = async (notifyPublic: unknown = true) => {
     try {
       setRefreshing(true);
-      const res = await fetch('/api/admin/cpanel-data');
+      const res = await fetch('/api/admin/cpanel-data', {
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
+      });
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
       if (res.ok) {
         const json = await res.json();
         setData(json);
         setError(null);
+        if (notifyPublic !== false) {
+          window.dispatchEvent(new CustomEvent('rigchest:cpanel-updated'));
+        }
       } else {
         setError('Failed to fetch institutional C-Panel telemetry.');
       }
@@ -53,10 +68,11 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
   };
 
   useEffect(() => {
-    fetchCPanelData();
+    fetchCPanelData(false);
   }, []);
 
   const handleOpenPublicSite = () => {
+    window.dispatchEvent(new CustomEvent('rigchest:cpanel-updated'));
     onNavigate('public_home');
   };
 
@@ -103,8 +119,8 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
           onOpenPublicSite={handleOpenPublicSite}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          currentSession={data?.academicSettings?.currentSession || '2025/2026'}
-          currentSemester={data?.academicSettings?.currentSemester || 1}
+          currentSession={data?.settings?.currentSession || '2025/2026'}
+          currentSemester={data?.settings?.currentSemester || 1}
           maintenanceMode={data?.featureFlags?.maintenanceMode || false}
         />
 
@@ -230,7 +246,7 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
                 results={data?.results || []}
                 students={data?.students || []}
                 staff={data?.staff || []}
-                academicSettings={data?.academicSettings}
+                academicSettings={data?.settings}
                 onRefresh={fetchCPanelData}
               />
             )}
@@ -244,7 +260,7 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
                 results={data?.results || []}
                 students={data?.students || []}
                 staff={data?.staff || []}
-                academicSettings={data?.academicSettings}
+                academicSettings={data?.settings}
                 onRefresh={fetchCPanelData}
               />
             )}
@@ -290,10 +306,27 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
               />
             )}
 
+            {currentSection === 'campus_operations' && (
+              <CampusOperationsCPanelView
+                events={data?.events || []}
+                academicCalendar={data?.academicCalendar || []}
+                libraryBooks={data?.libraryBooks || []}
+                eclassMaterials={data?.eclassMaterials || []}
+                cbtExams={data?.cbtExams || []}
+                supportTickets={data?.supportTickets || []}
+                searchQuery={searchQuery}
+                onRefresh={fetchCPanelData}
+              />
+            )}
+
+            {currentSection === 'firestore_desks' && (
+              <FirestoreDesksCPanelView searchQuery={searchQuery} />
+            )}
+
             {currentSection === 'security' && (
               <SecurityRBACView
                 initialTab="rbac"
-                rolePermissions={data?.rolePermissions || []}
+                rolePermissions={data?.rolesAndPermissions || []}
                 auditLogs={data?.auditLogs || []}
                 onRefresh={fetchCPanelData}
               />
@@ -302,7 +335,7 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
             {currentSection === 'audit_logs' && (
               <SecurityRBACView
                 initialTab="audit_logs"
-                rolePermissions={data?.rolePermissions || []}
+                rolePermissions={data?.rolesAndPermissions || []}
                 auditLogs={data?.auditLogs || []}
                 onRefresh={fetchCPanelData}
               />
@@ -312,6 +345,16 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
               <SystemSettingsCPanelView
                 initialTab="flags"
                 featureFlags={data?.featureFlags}
+                systemSettings={data?.settings}
+                onRefresh={fetchCPanelData}
+              />
+            )}
+
+            {currentSection === 'institution_settings' && (
+              <SystemSettingsCPanelView
+                initialTab="institution"
+                featureFlags={data?.featureFlags}
+                systemSettings={data?.settings}
                 onRefresh={fetchCPanelData}
               />
             )}
@@ -320,6 +363,7 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
               <SystemSettingsCPanelView
                 initialTab="backup"
                 featureFlags={data?.featureFlags}
+                systemSettings={data?.settings}
                 onRefresh={fetchCPanelData}
               />
             )}

@@ -381,10 +381,11 @@ Your role is to guide prospective applicants, current students, parents, and vis
 INSTITUTIONAL KNOWLEDGE BASE:
 - Full Name: Rikiya Gerawa College of Health Sciences and Technology, Kano (RGCHST Kano)
 - Motto: Education, Excellence, Healthcare & Service ("Knowledge for Saving Humanity")
-- Campus Location: Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria.
-- Contact: Phone: +234 803 123 4567 / +234 809 987 6543 | Email: admissions@rgchst.edu.ng / info@rgchst.edu.ng
-- Current Academic Session: ${db.settings.currentSession}, First Semester. Admission is currently OPEN.
-- Provost & CEO: ${db.settings.provostName} | Registrar: ${db.settings.registrarName} | Bursar: ${db.settings.bursarName}
+- Campus Location: ${db.settings.address || 'Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria.'}
+- Contact: Phone: ${db.settings.phone || '+234 803 123 4567'} | Email: ${db.settings.email || 'admissions@rgchst.edu.ng'}
+- Current Academic Session: ${db.settings.currentSession}, ${db.settings.currentSemester || 'First Semester'}. Admission is currently OPEN.
+- Principal Officers: Provost & CEO: ${db.settings.provostName} | School Director: ${db.settings.directorName || 'Eng. Nuhu Bala'} | Chief ICT Officer: ${db.settings.ictOfficerName || 'Abdullahi Saidu Yakasai'} | Registrar: ${db.settings.registrarName} | Bursar: ${db.settings.bursarName}
+- Official CBT Examination Portal: https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/
 
 ACCREDITED PROGRAMMES & ENTRY REQUIREMENTS:
 ${programmesList}
@@ -431,7 +432,8 @@ GUIDELINES FOR YOUR RESPONSES:
 - If the user is a current student (${userContext?.name ? `Student: ${userContext.name}, Level: ${userContext.level || 100}, Prog: ${userContext.programme || 'Health Sciences'}` : 'Guest/Visitor'}), personalize your response respectfully.
 - Keep answers concise, factual, and actionable. Do not hallucinate fees or non-existent programmes.`;
 
-  const client = getAiClient();
+  const providerMode = db.settings?.aiProviderMode || 'auto';
+  const client = providerMode === 'offline_kb' ? null : getAiClient();
 
   if (client) {
     try {

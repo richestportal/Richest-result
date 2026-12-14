@@ -341,7 +341,7 @@ export const SuggestionGrievanceBox: React.FC<SuggestionGrievanceBoxProps> = ({ 
           {searchError && (
             <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>Ticket reference not found. Please verify the code and retry. (Try demo code: GRV-2026-8941)</span>
+              <span>Ticket reference not found. Please verify the code and retry.</span>
             </div>
           )}
 

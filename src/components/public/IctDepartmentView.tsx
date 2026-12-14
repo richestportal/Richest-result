@@ -33,8 +33,8 @@ import {
 } from 'lucide-react';
 import { submitIctTicket, submitIctAppointment, IctTicketPayload, IctAppointmentPayload } from '../../lib/firebase';
 
-// Import high-resolution generated assets matching uploaded photographs
-import ictOfficerImg from '../../assets/images/ict_officer_photo_1789389565592.jpg';
+// Use verified Chief ICT Officer photograph
+const ictOfficerImg = '/assets/aistudio/Screenshot_2026-12-14-11-53-51-283-edit_com.miui.gallery_d461e76c.jpg';
 import ictLabImg from '../../assets/images/ict_lab_facility_1789389581094.jpg';
 import ictBannerImg from '../../assets/images/ict_dept_banner_1789389602481.jpg';
 
@@ -323,7 +323,7 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
                     <div className="absolute bottom-2 left-2 right-2 text-white">
-                      <p className="text-[11px] font-black leading-tight text-white">Engr. Ibrahim Farouk</p>
+                      <p className="text-[11px] font-black leading-tight text-white">Abdullahi Saidu Yakasai</p>
                       <p className="text-[9px] text-cyan-300 font-semibold">Chief ICT Officer</p>
                     </div>
                   </div>
@@ -566,7 +566,7 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                   Meet the Chief ICT Officer
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                  Read Engr. Ibrahim Farouk’s executive address, consultation schedule, and leadership vision for digital health education at RIGCHEST.
+                  Read Abdullahi Saidu Yakasai’s executive address, consultation schedule, and leadership vision for digital health education at RIGCHEST.
                 </p>
                 <div className="mt-4 flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-cyan-400">
                   <span>View Director's Profile</span>
@@ -629,7 +629,7 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                     <div className="relative rounded-2xl overflow-hidden border-2 border-amber-400/50 shadow-2xl mx-auto max-w-xs">
                       <img
                         src={ictOfficerImg}
-                        alt="Engr. Ibrahim Farouk - Chief ICT Officer"
+                        alt="Abdullahi Saidu Yakasai - Chief ICT Officer"
                         className="w-full h-80 object-cover object-top"
                         referrerPolicy="no-referrer"
                       />
@@ -638,10 +638,10 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                           Chief ICT Officer
                         </span>
                         <h2 className="text-lg font-black text-white mt-1">
-                          Engr. Ibrahim Farouk
+                          Abdullahi Saidu Yakasai
                         </h2>
                         <p className="text-xs text-amber-300 font-medium">
-                          MNSE, MCPN, Cisco Certified Architect
+                          Chief ICT Officer &amp; Super Administrator
                         </p>
                       </div>
                     </div>
@@ -653,13 +653,13 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                       </div>
                       <div className="flex items-center gap-2.5 text-slate-300">
                         <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
-                        <a href="mailto:ict@rgchst.edu.ng" className="hover:text-cyan-300 underline">
-                          ict@rgchst.edu.ng
+                        <a href="mailto:wizardmaster979@gmail.com" className="hover:text-cyan-300 underline">
+                          wizardmaster979@gmail.com
                         </a>
                       </div>
                       <div className="flex items-center gap-2.5 text-slate-300">
                         <Phone className="w-4 h-4 text-cyan-400 shrink-0" />
-                        <span>+234 803 123 4567 (Ext. 104)</span>
+                        <span>+234 906 093 8835</span>
                       </div>
                       <div className="flex items-center gap-2.5 text-slate-300">
                         <Clock className="w-4 h-4 text-amber-400 shrink-0" />
@@ -1053,7 +1053,7 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                       <td className="px-4 py-3">Lab Block C (Stations 201-250)</td>
                       <td className="px-4 py-3">Community Health (CHEW)</td>
                       <td className="px-4 py-3">Epidemiological Data Entry & WHO Surveillance Spreadsheets</td>
-                      <td className="px-4 py-3 text-blue-600 dark:text-cyan-400">Engr. Ibrahim Farouk</td>
+                      <td className="px-4 py-3 text-blue-600 dark:text-cyan-400">Abdullahi Saidu Yakasai</td>
                     </tr>
                     <tr>
                       <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">4:30 PM – 6:00 PM</td>
@@ -1629,7 +1629,7 @@ export const IctDepartmentView: React.FC<IctDepartmentViewProps> = ({ onNavigate
                   Direct Executive Consultation
                 </span>
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Schedule Meeting with Engr. Ibrahim Farouk
+                  Schedule Meeting with Abdullahi Saidu Yakasai
                 </h3>
               </div>
               <button

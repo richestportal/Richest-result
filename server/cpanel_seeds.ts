@@ -9,6 +9,7 @@ import {
   RolePermissionDefinition,
   FeeScheduleItem
 } from '../src/types';
+import { buildSeededRoleDefinitions } from './rbac';
 
 export const initialHomepageConfig: HomepageConfig = {
   hero: {
@@ -21,8 +22,8 @@ export const initialHomepageConfig: HomepageConfig = {
     cta1Label: 'Apply for 2025/2026 Admission',
     cta1TargetView: 'admission_wizard',
     cta1Active: true,
-    cta2Label: 'Student & Staff Portal',
-    cta2TargetView: 'portal_login',
+    cta2Label: 'Super Admin CPanel',
+    cta2TargetView: 'admin_portal',
     cta2Active: true,
     backgroundImageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1920&auto=format&fit=crop&q=80',
     announcementTickerActive: true
@@ -363,12 +364,12 @@ export const initialWebsiteCTAButtons: WebsiteCTAButton[] = [
   {
     id: 'btn-hero-portal',
     buttonKey: 'hero_portal',
-    label: 'Student & Staff Portal',
-    targetViewOrUrl: 'portal_login',
+    label: 'Super Admin CPanel',
+    targetViewOrUrl: 'admin_portal',
     isExternal: false,
     isActive: true,
     styleVariant: 'secondary',
-    iconName: 'Users',
+    iconName: 'ShieldCheck',
     locationDescription: 'Homepage Hero secondary CTA button'
   },
   {
@@ -522,6 +523,7 @@ export const initialFAQs: FAQItem[] = [
 
 export const initialFeatureFlags: FeatureFlags = {
   admissionsPortal: true,
+  admissionStatusChecker: true,
   studentRegistration: true,
   courseRegistration: true,
   resultsChecking: true,
@@ -530,138 +532,35 @@ export const initialFeatureFlags: FeatureFlags = {
   digitalLibrary: true,
   eclassrooms: true,
   alumniPortal: true,
+  practicalPostings: true,
+
+  programmesDirectory: true,
+  staffDirectory: true,
+  academicCalendar: true,
+  newsAndEvents: true,
+  facilityReservation: true,
+  campusMap: true,
+  downloadCenter: true,
+  documentVerification: true,
+  level100StudentsList: true,
+  newsletterSignup: true,
+
+  provostOffice: true,
+  directorOffice: true,
+  ictDepartment: true,
+
+  aiAssistant: true,
+  remitaLookup: true,
+  emergencyHelpFab: true,
+  darkModeToggle: true,
+  roleSwitcherBar: false,
+
   maintenanceMode: false,
   maintenanceNotice: 'RIGCHEST Kano Portal is currently undergoing scheduled institutional server optimization.',
   maintenanceUntil: '2026-09-15T06:00:00Z'
 };
 
-export const initialRolesAndPermissions: RolePermissionDefinition[] = [
-  {
-    role: 'super_admin',
-    displayName: 'Super Administrator (Root Authority)',
-    description: 'Root authority with unrestricted CRUD power over all website content, CMS pages, student records, staff accounts, academic results, finance, and system settings.',
-    permissions: [
-      'website.homepage.edit',
-      'website.pages.create',
-      'website.pages.edit',
-      'website.pages.delete',
-      'website.pages.publish',
-      'website.menus.manage',
-      'website.buttons.manage',
-      'website.media.manage',
-      'academics.faculties.manage',
-      'academics.departments.manage',
-      'academics.programmes.manage',
-      'academics.courses.manage',
-      'academics.sessions.manage',
-      'results.view',
-      'results.edit',
-      'results.approve',
-      'results.publish',
-      'results.lock',
-      'students.view',
-      'students.create',
-      'students.edit',
-      'students.delete',
-      'students.suspend',
-      'students.export',
-      'staff.view',
-      'staff.create',
-      'staff.edit',
-      'staff.delete',
-      'finance.view',
-      'finance.manage',
-      'finance.reports',
-      'announcements.broadcast',
-      'notifications.send',
-      'settings.general.edit',
-      'settings.branding.edit',
-      'settings.features.toggle',
-      'settings.backup.export',
-      'settings.backup.restore',
-      'audit.view'
-    ]
-  },
-  {
-    role: 'provost',
-    displayName: 'Provost & Chief Executive Officer',
-    description: 'Institutional chief executive with executive approval over admission lists, academic calendar, staff appointments, and high-level institutional governance.',
-    permissions: [
-      'website.homepage.edit',
-      'website.pages.edit',
-      'academics.faculties.manage',
-      'academics.departments.manage',
-      'results.view',
-      'results.approve',
-      'students.view',
-      'staff.view',
-      'finance.view',
-      'finance.reports',
-      'announcements.broadcast',
-      'audit.view'
-    ]
-  },
-  {
-    role: 'registrar',
-    displayName: 'Registrar (Academic Records & Admissions)',
-    description: 'Custodian of student files, matriculation, admission verification, transcripts, and official statutory regulatory communications.',
-    permissions: [
-      'admissions.screen',
-      'admissions.approve',
-      'students.view',
-      'students.create',
-      'students.edit',
-      'students.export',
-      'academics.courses.manage',
-      'results.view',
-      'results.publish',
-      'announcements.broadcast'
-    ]
-  },
-  {
-    role: 'bursar',
-    displayName: 'Bursar & Head of Finance',
-    description: 'Management of school fee collections, Remita transactions, invoices, bursary clearances, and financial ledgers.',
-    permissions: [
-      'finance.view',
-      'finance.manage',
-      'finance.reports',
-      'students.view'
-    ]
-  },
-  {
-    role: 'hod',
-    displayName: 'Head of Department',
-    description: 'Departmental curriculum oversight, lecturer course allocations, clinical posting signoffs, and result entry moderation.',
-    permissions: [
-      'academics.courses.manage',
-      'results.view',
-      'results.edit',
-      'students.view',
-      'staff.view'
-    ]
-  },
-  {
-    role: 'lecturer',
-    displayName: 'Course Lecturer / Faculty',
-    description: 'Course delivery, lecture notes, CBT question banks, and student continuous assessment score uploads.',
-    permissions: [
-      'results.view',
-      'results.edit',
-      'students.view'
-    ]
-  },
-  {
-    role: 'student',
-    displayName: 'Undergraduate Healthcare Student',
-    description: 'Course registration, lecture materials access, results checking, school fee payment, and clinical logbook tracking.',
-    permissions: [
-      'student.portal.access',
-      'student.results.view',
-      'student.payments.make'
-    ]
-  }
-];
+export const initialRolesAndPermissions: RolePermissionDefinition[] = buildSeededRoleDefinitions();
 
 export const initialFeeSchedules: FeeScheduleItem[] = [
   {

@@ -1,12 +1,41 @@
-export type UserRole =
+export type AdminRoleKey =
   | 'super_admin'
+  | 'admin'
+  | 'cbt_coordinator'
+  | 'admissions_officer'
+  | 'exam_officer'
+  | 'department_admin'
+  | 'lecturer';
+
+export type AccountStatus = 'active' | 'inactive' | 'suspended';
+
+export type PermissionAction = 'view' | 'create' | 'edit' | 'approve' | 'delete';
+
+export type PermissionCategoryKey =
+  | 'dashboard_access'
+  | 'student_registration'
+  | 'student_records'
+  | 'admission_management'
+  | 'course_management'
+  | 'department_management'
+  | 'academic_session'
+  | 'cbt_exam_creation'
+  | 'question_bank'
+  | 'exam_monitoring'
+  | 'result_processing'
+  | 'result_approval'
+  | 'document_generation'
+  | 'document_templates'
+  | 'reports'
+  | 'system_settings';
+
+export type UserRole =
+  | AdminRoleKey
   | 'provost'
   | 'registrar'
   | 'bursar'
-  | 'exam_officer'
-  | 'admission_officer'
   | 'hod'
-  | 'lecturer'
+  | 'admission_officer'
   | 'clinical_supervisor'
   | 'librarian'
   | 'student'
@@ -20,11 +49,25 @@ export interface User {
   phone?: string;
   phoneNumber?: string;
   departmentId?: string;
+  departmentName?: string;
+  staffId?: string;
+  designation?: string;
+  address?: string;
   passportUrl?: string;
   isActive: boolean;
+  accountStatus?: AccountStatus;
+  suspensionReason?: string;
+  suspendedAt?: string;
+  suspendedBy?: string;
+  customPermissions?: string[];
+  deniedPermissions?: string[];
+  passwordHash?: string;
+  passwordResetRequired?: boolean;
+  lastPasswordResetAt?: string;
   lastLogin?: string;
   updatedAt?: string;
   createdAt: string;
+  createdBy?: string;
 }
 
 export interface Faculty {
@@ -79,10 +122,39 @@ export interface Course {
   semester: 1 | 2;
   courseType: 'Core' | 'Elective' | 'General' | 'Clinical' | 'Practical' | string;
   isElective?: boolean;
+  isActive?: boolean;
   lecturerId?: string;
   lecturerName?: string;
   instructorName?: string;
   description?: string;
+}
+
+export interface AcademicLevelRecord {
+  id: string;
+  level: number;
+  name: string;
+  description: string;
+  nextLevel?: number | null;
+  minCreditsForProgression?: number;
+  minCgpaForProgression?: number;
+  requiresApprovalWorkflow: boolean;
+  isActive: boolean;
+  updatedAt?: string;
+}
+
+export interface AcademicSessionRecord {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  currentSemester: 1 | 2;
+  isCurrent: boolean;
+  isActive: boolean;
+  admissionOpen: boolean;
+  courseRegistrationOpen: boolean;
+  description?: string;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 export type PaymentTransaction = {
@@ -125,6 +197,14 @@ export type CBTResult = {
   totalMarks?: number;
 };
 
+export interface StudentAcademicHistoryItem {
+  id: string;
+  type: 'admission' | 'registration' | 'course' | 'level' | 'session' | 'status' | 'profile';
+  summary: string;
+  actor: string;
+  timestamp: string;
+}
+
 export interface Student {
   id: string;
   userId: string;
@@ -153,6 +233,10 @@ export interface Student {
   academicStatus?: 'Excellent' | 'Good Standing' | 'Probation' | 'At Risk' | 'Graduating' | 'Graduated' | string;
   isFeeCleared?: boolean;
   isRegistered?: boolean;
+  registrationStatus?: 'pending' | 'approved' | 'rejected';
+  registrationReviewedBy?: string;
+  registrationReviewedAt?: string;
+  registrationNotes?: string;
   emergencyContactName?: string;
   emergencyContactPhone?: string;
   bloodGroup?: string;
@@ -161,7 +245,10 @@ export interface Student {
   academicStanding?: string;
   academicSession?: string;
   department?: string;
-  status?: 'Active' | 'Suspended' | 'Graduated' | 'Withdrawn' | string;
+  status?: 'Active' | 'Inactive' | 'Suspended' | 'Graduated' | 'Withdrawn' | string;
+  suspensionReason?: string;
+  suspendedAt?: string;
+  suspendedBy?: string;
   currentSession?: string;
   totalCreditsEarned?: number;
   admissionYear?: number;
@@ -173,6 +260,9 @@ export interface Student {
   isSuspended?: boolean;
   nin?: string;
   isGraduated?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  academicHistoryLog?: StudentAcademicHistoryItem[];
 }
 
 export interface Staff {
@@ -302,11 +392,46 @@ export interface CourseRegistration {
   registeredAt: string;
 }
 
+export interface ResultApprovalDecision {
+  id: string;
+  action: 'generated' | 'submitted' | 'reviewed' | 'hod_approved' | 'exam_approved' | 'approved' | 'rejected' | 'returned_for_correction' | 'published' | 'unpublished';
+  previousStatus: string;
+  newStatus: string;
+  reason?: string;
+  actorId: string;
+  actorName: string;
+  actorRole: string;
+  timestamp: string;
+}
+
+export interface ResultCorrectionSnapshot {
+  caScore: number;
+  practicalScore?: number;
+  examScore: number;
+  totalScore: number;
+  grade: string;
+  gradePoint: number;
+  qualityPoint: number;
+  status: string;
+}
+
+export interface ResultCorrectionRecord {
+  id: string;
+  reason: string;
+  originalResult: ResultCorrectionSnapshot;
+  correctedResult: ResultCorrectionSnapshot;
+  correctedById: string;
+  correctedByName: string;
+  correctedByRole: string;
+  timestamp: string;
+}
+
 export interface Result {
   id: string;
   studentId: string;
   studentName: string;
   matricNumber: string;
+  departmentId?: string;
   courseId: string;
   courseCode: string;
   courseTitle: string;
@@ -319,11 +444,35 @@ export interface Result {
   examScore: number; // 0 - 60 (or 70)
   totalScore: number; // 0 - 100
   grade: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'AB' | 'BC' | 'CD' | string;
-  gradePoint: number; // 5, 4, 3, 2, 1, 0
+  gradePoint: number;
   qualityPoint: number; // creditUnits * gradePoint
-  status: 'draft' | 'submitted' | 'hod_approved' | 'exam_approved' | 'published';
+  status:
+    | 'draft'
+    | 'submitted'
+    | 'reviewed'
+    | 'hod_approved'
+    | 'exam_approved'
+    | 'rejected'
+    | 'returned_for_correction'
+    | 'published';
+  sourceType?: 'manual' | 'cbt' | 'merged';
+  examId?: string;
+  examTitle?: string;
+  attemptId?: string;
+  objectiveScore?: number;
+  theoryScore?: number;
+  needsCorrection?: boolean;
+  rejectionReason?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  publishedBy?: string;
+  unpublishedBy?: string;
+  unpublishedAt?: string;
+  approvalHistory?: ResultApprovalDecision[];
+  correctionHistory?: ResultCorrectionRecord[];
   lecturerId: string;
   lecturerName: string;
+  createdAt?: string;
   updatedAt: string;
   publishedAt?: string;
 }
@@ -371,21 +520,84 @@ export interface Payment {
   paidAt: string;
 }
 
+export type CBTQuestionType = 'multiple_choice' | 'true_false' | 'theory';
+
 export interface CBTQuestion {
   id: string;
   questionText: string;
-  questionType: 'multiple_choice' | 'true_false';
+  questionType: CBTQuestionType;
   options: string[];
   correctOptionIndex: number;
+  expectedAnswerGuide?: string;
   explanation?: string;
   marks?: number;
+  courseId?: string;
+  courseCode?: string;
+  departmentId?: string;
+  level?: number;
+  topic?: string;
+  imageUrl?: string;
+  difficulty?: 'easy' | 'medium' | 'hard';
+  isActive?: boolean;
+  createdBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
+
+export interface CBTExamSettings {
+  randomizeQuestions: boolean;
+  randomizeOptions: boolean;
+  navigationRule: 'free' | 'sequential' | 'no_backtrack';
+  attemptLimit: number;
+  autoSubmitOnTimeout: boolean;
+  resultVisibility: 'immediate' | 'after_close' | 'manual_release' | 'hidden';
+  allowPauseResume?: boolean;
+  maxTabSwitchWarnings?: number;
+  deliveryMode?: 'online' | 'offline' | 'hybrid';
+}
+
+export interface CBTExamAssignmentRules {
+  courseIds: string[];
+  departmentIds: string[];
+  levels: number[];
+  sessions: string[];
+  approvedGroupIds?: string[];
+  explicitStudentIds?: string[];
+  requireRegistered?: boolean;
+  requireFeeClearance?: boolean;
+}
+
+export interface CBTExamCategoryConfig {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  defaultWeightPercent?: number;
+  isDefault?: boolean;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export type CBTExamStatus =
+  | 'draft'
+  | 'scheduled'
+  | 'active'
+  | 'paused'
+  | 'cancelled'
+  | 'archived'
+  | 'completed';
 
 export interface CBTExam {
   id: string;
   courseId: string;
   courseCode: string;
   courseTitle: string;
+  departmentId?: string;
+  departmentName?: string;
+  level?: number;
+  session?: string;
+  examType?: 'Test' | 'Examination' | 'Classwork' | string;
+  categoryId?: string;
   title: string;
   instructions: string;
   durationMinutes: number;
@@ -394,25 +606,145 @@ export interface CBTExam {
   passPercentage?: number;
   startDate: string;
   endDate: string;
+  examDate?: string;
+  startTime?: string;
+  endTime?: string;
+  venue?: string;
+  status?: CBTExamStatus;
+  cancellationReason?: string;
+  cancelledAt?: string;
+  cancelledBy?: string;
+  archivedAt?: string;
   isPublished: boolean;
+  isActive?: boolean;
+  totalMarks?: number;
+  passMark?: number;
+  scheduledDate?: string;
+  assignmentRules?: CBTExamAssignmentRules;
+  settings?: CBTExamSettings;
+  offlinePackageVersion?: string;
+  lastOfflineExportAt?: string;
   questions: CBTQuestion[];
   createdBy: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
-export interface ExamAttempt {
+export interface CBTStudentGroup {
+  id: string;
+  name: string;
+  description?: string;
+  departmentId?: string;
+  level?: number;
+  session?: string;
+  studentIds: string[];
+  isApproved: boolean;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface CBTActiveSession {
   id: string;
   examId: string;
   studentId: string;
   studentName: string;
   matricNumber: string;
+  departmentId?: string;
+  level?: number;
+  startedAt: string;
+  serverEndAt: string;
+  lastHeartbeatAt: string;
+  pausedAt?: string;
+  pausedTotalSeconds?: number;
+  questionOrder: string[];
+  optionOrderMap?: Record<string, number[]>;
+  savedAnswers: Record<string, number | string>;
+  answeredCount: number;
+  totalQuestions: number;
+  currentQuestionIndex: number;
+  status: 'in_progress' | 'paused' | 'disconnected' | 'submitted' | 'timed_out' | 'terminated';
+  terminationReason?: string;
+  terminatedBy?: string;
+  suspiciousCount: number;
+  tabSwitchCount: number;
+  incidentNotes: Array<{
+    id: string;
+    note: string;
+    actor: string;
+    timestamp: string;
+  }>;
+  syncMode: 'online' | 'offline';
+  syncStatus: 'synced' | 'pending_sync' | 'sync_failed';
+  lastSyncAt?: string;
+  syncError?: string;
+}
+
+export interface CBTExamEvent {
+  id: string;
+  examId: string;
+  examTitle?: string;
+  sessionId?: string;
+  studentId?: string;
+  studentName?: string;
+  matricNumber?: string;
+  eventType:
+    | 'started'
+    | 'answer_saved'
+    | 'paused'
+    | 'resumed'
+    | 'terminated'
+    | 'submitted'
+    | 'timed_out'
+    | 'tab_switch'
+    | 'disconnected'
+    | 'reconnected'
+    | 'incident_note'
+    | 'offline_sync'
+    | 'schedule_change'
+    | 'published'
+    | 'cancelled'
+    | 'settings_change';
+  actor: string;
+  actorRole: string;
+  details: string;
+  severity: 'info' | 'warning' | 'critical';
+  timestamp: string;
+}
+
+export interface CBTOfflinePackageRecord {
+  id: string;
+  examId: string;
+  examTitle: string;
+  courseCode: string;
+  packageVersion: string;
+  exportedAt: string;
+  exportedBy: string;
+  questionCount: number;
+  eligibleStudentsCount: number;
+  checksum: string;
+  status: 'ready' | 'superseded';
+}
+
+export interface ExamAttempt {
+  id: string;
+  examId: string;
+  sessionId?: string;
+  studentId: string;
+  studentName: string;
+  matricNumber: string;
   startedAt: string;
   submittedAt?: string;
-  answers: { questionId: string; selectedOption: number }[];
+  answers: { questionId: string; selectedOption?: number; textResponse?: string }[] | Record<string, number | string>;
   score: number;
+  maxScore?: number;
   percentage: number;
   totalQuestions: number;
   passed: boolean;
-  status: 'in_progress' | 'submitted' | 'timed_out';
+  status: 'in_progress' | 'submitted' | 'timed_out' | 'terminated';
+  syncMode?: 'online' | 'offline';
+  syncStatus?: 'synced' | 'pending_sync' | 'sync_failed';
+  syncedAt?: string;
+  incidentSummary?: string;
 }
 
 export interface AttendanceRecord {
@@ -699,8 +1031,13 @@ export interface SystemSettings {
   currency: string;
   provostName: string;
   provostTitle: string;
+  directorName?: string;
+  directorTitle?: string;
+  ictOfficerName?: string;
+  ictOfficerTitle?: string;
   registrarName: string;
   bursarName: string;
+  aiProviderMode?: 'auto' | 'gemini' | 'openai' | 'offline_kb';
   gradingScale: {
     grade: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'AB' | 'BC' | 'CD' | string;
     minScore: number;
@@ -708,6 +1045,82 @@ export interface SystemSettings {
     gradePoint: number;
     description: string;
   }[];
+  gradingPolicy?: GradingPolicyConfig;
+  abbreviation?: string;
+  mission?: string;
+  vision?: string;
+  logoUrl?: string;
+  contactPerson?: string;
+  branding?: {
+    primaryColor: string;
+    secondaryColor: string;
+    dashboardTheme: 'forest_green_light' | 'classic_slate_light';
+    watermarkText: string;
+    showWatermark: boolean;
+    headerStyle: 'forest_bar' | 'classic_light';
+    footerTagline: string;
+    portalIdentityName: string;
+  };
+  academicSettings?: {
+    registrationStartDate: string;
+    registrationEndDate: string;
+    examPeriodStartDate: string;
+    examPeriodEndDate: string;
+    calendarSummaryNote: string;
+  };
+  admissionSettings?: {
+    applicationStartDate: string;
+    applicationEndDate: string;
+    generalRequirements: string;
+    defaultConditions: string;
+    approvalWorkflow: 'admissions_officer_then_registrar' | 'direct_registrar_approval';
+    admissionAnnouncement: string;
+  };
+  cbtSettings?: {
+    defaultDurationMinutes: number;
+    defaultNavigationRule: 'free' | 'sequential' | 'no_backtrack';
+    defaultRandomizeQuestions: boolean;
+    defaultRandomizeOptions: boolean;
+    defaultAutoSubmitOnTimeout: boolean;
+    defaultResultVisibility: 'immediate' | 'after_close' | 'manual_release' | 'hidden';
+    defaultInstructions: string;
+    onlineEnabled: boolean;
+    offlineSyncEnabled: boolean;
+    offlineSyncIntervalMinutes: number;
+  };
+  resultsSettings?: {
+    approvalWorkflow: 'lecturer_hod_exam_publish' | 'lecturer_exam_publish';
+    defaultPublishedVisibleToStudents: boolean;
+    resultSheetHeaderNote: string;
+    includeGradeBreakdownOnSheet: boolean;
+    showRankOrStanding: boolean;
+  };
+  notificationSettings?: {
+    systemAnnouncementEnabled: boolean;
+    admissionNotificationsEnabled: boolean;
+    examAnnouncementsEnabled: boolean;
+    resultPublicationAlertsEnabled: boolean;
+    adminAlertsEnabled: boolean;
+    maintenanceAnnouncementsEnabled: boolean;
+    bannerAnnouncement: string;
+    maintenanceNotice: string;
+  };
+}
+
+export interface GradingPolicyConfig {
+  isConfigured: boolean;
+  scaleName?: string;
+  passMark?: number | null;
+  failureCondition?: string;
+  creditUnitRule?: string;
+  enableGpaCgpa?: boolean;
+  gpaCalculationRule?: string;
+  cgpaCalculationRule?: string;
+  carryOverThresholdScore?: number | null;
+  maxCreditUnitsPerSemester?: number | null;
+  configuredBy?: string;
+  configuredAt?: string;
+  updatedAt?: string;
 }
 
 export interface ExamScheduleItem {
@@ -1572,7 +1985,9 @@ export interface FAQItem {
 }
 
 export interface FeatureFlags {
+  // Core Portals & Academics
   admissionsPortal: boolean;
+  admissionStatusChecker: boolean;
   studentRegistration: boolean;
   courseRegistration: boolean;
   resultsChecking: boolean;
@@ -1581,9 +1996,38 @@ export interface FeatureFlags {
   digitalLibrary: boolean;
   eclassrooms: boolean;
   alumniPortal: boolean;
+  practicalPostings: boolean;
+
+  // Public Website & Campus Services
+  programmesDirectory: boolean;
+  staffDirectory: boolean;
+  academicCalendar: boolean;
+  newsAndEvents: boolean;
+  facilityReservation: boolean;
+  campusMap: boolean;
+  downloadCenter: boolean;
+  documentVerification: boolean;
+  level100StudentsList: boolean;
+  newsletterSignup: boolean;
+
+  // Executive & ICT Desks
+  provostOffice: boolean;
+  directorOffice: boolean;
+  ictDepartment: boolean;
+
+  // Assistants & Site Utilities
+  aiAssistant: boolean;
+  remitaLookup: boolean;
+  emergencyHelpFab: boolean;
+  darkModeToggle: boolean;
+  roleSwitcherBar: boolean;
+
+  // Global Maintenance Governance
   maintenanceMode: boolean;
   maintenanceNotice: string;
   maintenanceUntil: string;
+
+  // Legacy aliases for backwards compatibility
   enableOnlineAdmissions?: boolean;
   enableApplicantStatusCheck?: boolean;
   enableCBTExams?: boolean;
@@ -1617,5 +2061,287 @@ export interface FeeScheduleItem {
   isCompulsory: boolean;
   dueDate?: string;
 }
+
+export type DocumentTypeKey =
+  | 'admission_letter'
+  | 'statement_of_results'
+  | 'school_certificate'
+  | 'student_id_card';
+
+export interface DocumentNumberingConfig {
+  admissionLetterPrefix: string;
+  statementOfResultsPrefix: string;
+  schoolCertificatePrefix: string;
+  studentIdCardPrefix: string;
+  includeYear: boolean;
+  nextSequence: number;
+}
+
+export interface DocumentBrandingConfig {
+  logoMode: 'official_seal' | 'custom_image';
+  logoUrl?: string;
+  schoolTitle: string;
+  schoolSubtitle: string;
+  schoolAddress: string;
+  schoolMotto: string;
+  accreditationLine: string;
+  registrarSignatoryName: string;
+  registrarSignatoryTitle: string;
+  registrarSignatureUrl?: string;
+  provostSignatoryName: string;
+  provostSignatoryTitle: string;
+  provostSignatureUrl?: string;
+  officialStampUrl?: string;
+  officialStampLabel: string;
+  securityHotline: string;
+  numbering: DocumentNumberingConfig;
+  updatedBy?: string;
+  updatedAt?: string;
+}
+
+export interface DocumentTemplateVersion {
+  version: number;
+  title: string;
+  headerSubtitle: string;
+  subjectHeading: string;
+  introText: string;
+  bodyClauses: string[];
+  footerNote: string;
+  accentColor: string;
+  showQrCode: boolean;
+  showPassportPhoto: boolean;
+  showOfficialStamp: boolean;
+  showSecondarySignature: boolean;
+  savedBy: string;
+  savedAt: string;
+  changeNote?: string;
+}
+
+export interface DocumentTemplateRecord {
+  id: string;
+  documentType: DocumentTypeKey;
+  name: string;
+  description: string;
+  status: 'draft' | 'published';
+  isDefault: boolean;
+  currentVersion: number;
+  publishedVersion: number | null;
+  content: DocumentTemplateVersion;
+  versions: DocumentTemplateVersion[];
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GeneratedDocumentReprintEntry {
+  id: string;
+  reprintedById: string;
+  reprintedByName: string;
+  reprintedByRole: string;
+  reason?: string;
+  timestamp: string;
+}
+
+export interface GeneratedDocumentRecord {
+  id: string;
+  documentType: DocumentTypeKey;
+  referenceNumber: string;
+  serialNumber: string;
+  verificationHash: string;
+  templateId: string;
+  templateName: string;
+  templateVersion: number;
+  subjectType: 'student' | 'applicant';
+  subjectId: string;
+  studentId?: string;
+  applicantId?: string;
+  holderName: string;
+  registrationNumber: string;
+  programmeName: string;
+  departmentName: string;
+  session: string;
+  level?: number;
+  issueDate: string;
+  status: 'valid' | 'revoked';
+  revokedReason?: string;
+  revokedBy?: string;
+  revokedAt?: string;
+  generatedById: string;
+  generatedByName: string;
+  generatedByRole: string;
+  generatedAt: string;
+  reprintCount: number;
+  reprintHistory: GeneratedDocumentReprintEntry[];
+  snapshot: {
+    branding: DocumentBrandingConfig;
+    templateContent: DocumentTemplateVersion;
+    holder: {
+      fullName: string;
+      registrationNumber: string;
+      passportUrl?: string;
+      stateOfOrigin?: string;
+      lga?: string;
+      programmeName: string;
+      departmentName: string;
+      facultyName?: string;
+      level?: number;
+      session: string;
+      durationYears?: number;
+      admissionDate?: string;
+      awardDate?: string;
+      qualificationAwarded?: string;
+      admissionConditions?: string;
+      expiryLabel?: string;
+    };
+    resultsSummary?: {
+      rows: Array<{
+        courseCode: string;
+        courseTitle: string;
+        creditUnits: number;
+        totalScore: number;
+        grade: string;
+        gradePoint: number;
+        qualityPoint: number;
+        remark: string;
+        session: string;
+        semester: number;
+      }>;
+      totalCredits: number;
+      totalQualityPoints: number;
+      gpaSupported: boolean;
+      gpa: number | null;
+      cgpa: number | null;
+    };
+  };
+}
+
+export interface SystemSettingsVersionRecord {
+  id: string;
+  version: number;
+  section: string;
+  summary: string;
+  changeNote: string;
+  savedBy: string;
+  savedByRole: string;
+  savedAt: string;
+  snapshot: {
+    settings: SystemSettings;
+    featureFlags: FeatureFlags;
+    documentBranding?: DocumentBrandingConfig;
+    homepageConfig?: HomepageConfig;
+    navigationMenus?: NavigationMenuItem[];
+  };
+}
+
+export type StorageBucketKey =
+  | 'student_photographs'
+  | 'admission_documents'
+  | 'result_documents'
+  | 'payment_receipts'
+  | 'institutional_media';
+
+export type StorageAccessLevel = 'private_super_admin' | 'authenticated_portal' | 'public_read_only';
+
+export interface DatabaseBackupRecord {
+  id: string;
+  name: string;
+  backupType: 'manual' | 'scheduled' | 'pre_restore';
+  status: 'Pending' | 'Running' | 'Completed' | 'Failed';
+  encrypted: boolean;
+  fileName: string;
+  sizeBytes: number;
+  checksumSha256: string;
+  createdAt: string;
+  completedAt?: string;
+  createdBy: string;
+  includesStorageMetadata: boolean;
+  tableCounts: Record<string, number>;
+  totalRecords: number;
+  notes?: string;
+  errorMessage?: string;
+  protectedFromPrune?: boolean;
+}
+
+export interface BackupRetentionPolicy {
+  autoBackupEnabled: boolean;
+  scheduleIntervalHours: number;
+  retentionCount: number;
+  retentionDays: number;
+  encryptBackups: boolean;
+  includeStorageMetadata: boolean;
+  notifyOnFailure: boolean;
+  lastScheduledRunAt?: string;
+  lastBackupError?: string;
+}
+
+export interface DatabaseRestoreRecord {
+  id: string;
+  backupId: string;
+  backupName: string;
+  mode: 'dry_run_sandbox' | 'merge_preserve_existing' | 'full_replace_authorized';
+  status: 'Completed' | 'Failed';
+  executedBy: string;
+  executedByRole: string;
+  startedAt: string;
+  completedAt: string;
+  preRestoreBackupId?: string;
+  validatedIntegrity: boolean;
+  recordsSummary: Record<string, { before: number; inBackup: number; after: number }>;
+  reason: string;
+  details: string;
+}
+
+export interface StorageBucketPolicy {
+  key: StorageBucketKey;
+  label: string;
+  description: string;
+  accessLevel: StorageAccessLevel;
+  allowUpload: boolean;
+  allowDelete: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+export interface StorageFileRecord {
+  id: string;
+  bucket: StorageBucketKey;
+  fileName: string;
+  originalName: string;
+  mimeType: string;
+  category: 'image' | 'pdf' | 'document' | 'archive';
+  sizeBytes: number;
+  storedFileName?: string;
+  externalUrl?: string;
+  uploadedAt: string;
+  uploadedBy: string;
+  accessLevel: StorageAccessLevel;
+  isProtected: boolean;
+  linkedEntityType?: string;
+  linkedEntityId?: string;
+}
+
+export interface CbtSyncRunRecord {
+  id: string;
+  triggeredBy: string;
+  triggeredAt: string;
+  mode: 'retry_pending' | 'reconcile_batch';
+  syncedCount: number;
+  failedCount: number;
+  skippedDuplicates: number;
+  status: 'Completed' | 'Partial' | 'Failed';
+  details: string;
+}
+
+export interface DatabaseMigrationRecord {
+  id: string;
+  version: string;
+  name: string;
+  appliedAt: string;
+  status: 'Applied';
+  summary: string;
+}
+
+
+
 
 

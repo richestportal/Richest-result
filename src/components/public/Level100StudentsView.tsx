@@ -667,13 +667,13 @@ export const Level100StudentsView: React.FC<Level100StudentsViewProps> = ({ onNa
               />
             </div>
 
-            {/* Practical Posting Shortcut */}
+            {/* Clinical Guides & Downloads Shortcut */}
             <button
-              onClick={() => onNavigate('student_portal')}
+              onClick={() => onNavigate('download_center')}
               className="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 border border-emerald-300 dark:border-emerald-700 transition-colors cursor-pointer shrink-0"
             >
               <Stethoscope className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>View Practical Field Postings</span>
+              <span>Clinical Guides & Downloads</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>

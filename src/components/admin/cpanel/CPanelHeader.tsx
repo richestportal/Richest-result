@@ -86,6 +86,14 @@ const SECTION_TITLES: Record<CPanelSection, { title: string; subtitle: string }>
     title: 'Institutional Broadcasts & Circulars',
     subtitle: 'Issue real-time live ticker announcements, administrative circulars, and news articles'
   },
+  campus_operations: {
+    title: 'Campus Operations & Academic Logistics',
+    subtitle: 'Manage practical postings, campus events, academic calendar, e-classroom, e-library, CBT & support tickets'
+  },
+  firestore_desks: {
+    title: 'Cloud Firestore Executive & ICT Desks',
+    subtitle: 'Unified registry for Newsletter subscribers, ICT helpdesk, Provost secretariat, and School Director desk'
+  },
   security: {
     title: 'Role-Based Access Control (RBAC)',
     subtitle: 'Granular administrative permissions matrix, user credentials, and security roles'
@@ -96,7 +104,11 @@ const SECTION_TITLES: Record<CPanelSection, { title: string; subtitle: string }>
   },
   system_settings: {
     title: 'Feature Flags & Maintenance Governance',
-    subtitle: 'Toggle individual portal modules, configure emergency maintenance mode, and parameters'
+    subtitle: 'Control every portal and website module, emergency maintenance mode, and global utilities'
+  },
+  institution_settings: {
+    title: 'Institution Profile & Principal Officers',
+    subtitle: 'Edit college identity, active session, Provost, School Director Eng. Nuhu Bala, Registrar & Bursar'
   },
   document_center: {
     title: 'Official Document Printing & Certification',
@@ -135,10 +147,10 @@ export const CPanelHeader: React.FC<CPanelHeaderProps> = ({
           <span className="text-xs text-slate-500">•</span>
           <div className="flex items-center gap-1.5 text-xs text-slate-300 font-medium">
             <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span>Session: {currentSession} (Semester {currentSemester})</span>
+            <span className="tabular-nums">Session: {currentSession} (Semester {currentSemester})</span>
           </div>
           {maintenanceMode && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold uppercase animate-pulse">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold uppercase">
               <AlertTriangle className="w-3 h-3" />
               Maintenance Active
             </span>
@@ -184,13 +196,15 @@ export const CPanelHeader: React.FC<CPanelHeaderProps> = ({
         </button>
 
         {/* Super Admin Badge */}
-        <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-600 to-amber-600 flex items-center justify-center text-white font-black text-xs shadow-inner">
-            SA
-          </div>
+        <div className="flex items-center gap-2.5 pl-2 border-l border-slate-800">
+          <img
+            src="/assets/aistudio/Screenshot_2026-12-14-11-53-51-283-edit_com.miui.gallery_d461e76c.jpg"
+            alt="Abdullahi Saidu Yakasai — Super Admin"
+            className="w-9 h-9 rounded-full object-cover object-top border border-emerald-500/60 shadow-inner shrink-0"
+          />
           <div className="hidden sm:block text-left">
-            <div className="text-xs font-bold text-white leading-tight">Super Admin</div>
-            <div className="text-[10px] text-emerald-400 font-medium">Root Authority</div>
+            <div className="text-xs font-bold text-white leading-tight">Abdullahi Saidu Yakasai</div>
+            <div className="text-[10px] text-emerald-400 font-medium">ICT Officer &amp; Super Admin</div>
           </div>
         </div>
       </div>

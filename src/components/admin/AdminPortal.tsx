@@ -32,12 +32,12 @@ interface AdminPortalProps {
 }
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({ onNavigate }) => {
-  const { user, switchRole } = useAuth();
-  const [viewMode, setViewMode] = useState<'enterprise_cpanel' | 'legacy_desk'>('enterprise_cpanel');
-  const [adminTab, setAdminTab] = useState<'users' | 'departments' | 'practicals' | 'newsletter' | 'database'>('practicals');
+  const [viewMode] = useState<'enterprise_cpanel' | 'legacy_desk'>('enterprise_cpanel');
+  const [adminTab, setAdminTab] = useState<'departments' | 'practicals' | 'newsletter' | 'database'>('practicals');
   const [usersList, setUsersList] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
   // Firestore Newsletter state
@@ -82,16 +82,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onNavigate }) => {
   }, []);
 
   const handleResetDatabase = async () => {
-    if (!window.confirm('Are you sure you want to reset and re-seed the RGCHST institutional database to factory state?')) {
-      return;
-    }
-
     setResetting(true);
     try {
       const res = await fetch('/api/admin/reset-db', { method: 'POST' });
       if (res.ok) {
         setSuccessNotice('Institutional Database successfully reset and re-seeded with official faculties, departments, programmes, and student cohorts!');
         confetti({ particleCount: 80, spread: 70 });
+        setConfirmReset(false);
         fetchUsers();
       }
     } catch (e) {
@@ -135,14 +132,33 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onNavigate }) => {
               </p>
             </div>
 
-            <button
-              onClick={handleResetDatabase}
-              disabled={resetting}
-              className="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 self-start sm:self-auto transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${resetting ? 'animate-spin' : ''}`} />
-              <span>{resetting ? 'Resetting Database...' : 'Factory Reset / Re-Seed Database'}</span>
-            </button>
+            {!confirmReset ? (
+              <button
+                onClick={() => setConfirmReset(true)}
+                disabled={resetting}
+                className="bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 self-start sm:self-auto transition-colors"
+              >
+                <RefreshCw className={`w-4 h-4 ${resetting ? 'animate-spin' : ''}`} />
+                <span>{resetting ? 'Resetting Database...' : 'Factory Reset / Re-Seed Database'}</span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2 self-start sm:self-auto">
+                <button
+                  onClick={() => setConfirmReset(false)}
+                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleResetDatabase}
+                  disabled={resetting}
+                  className="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center gap-2"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${resetting ? 'animate-spin' : ''}`} />
+                  <span>Confirm Reset</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -166,11 +182,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onNavigate }) => {
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-xs font-semibold uppercase">Institutional Users</span>
-              <Users className="w-4 h-4 text-rose-600" />
+              <span className="text-xs font-semibold uppercase">Admin Access</span>
+              <Shield className="w-4 h-4 text-rose-600" />
             </div>
-            <p className="text-lg font-bold text-slate-900">{usersList.length} Accounts</p>
-            <p className="text-[11px] text-slate-500">Students & Faculty Personas</p>
+            <p className="text-lg font-bold text-slate-900">{usersList.length} Super Admin</p>
+            <p className="text-[11px] text-slate-500">CPanel Governance Only</p>
           </div>
 
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1">
@@ -218,17 +234,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onNavigate }) => {
             <span>Newsletter Subscribers (Firestore) ({subscribers.length})</span>
           </button>
 
-          <button
-            onClick={() => setAdminTab('users')}
-            className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 cursor-pointer ${
-              adminTab === 'users'
-                ? 'bg-emerald-800 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>User Accounts & Impersonation ({usersList.length})</span>
-          </button>
 
           <button
             onClick={() => setAdminTab('departments')}
@@ -367,62 +372,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onNavigate }) => {
           </div>
         )}
 
-        {/* ================= TAB 3: USER ACCOUNTS ================= */}
-        {adminTab === 'users' && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">Institutional User Accounts & Roles</h2>
-              <p className="text-xs text-slate-500">Click "Impersonate" to test any staff or student persona directly</p>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
-                <thead className="bg-slate-900 text-white font-bold uppercase tracking-wider text-[10px]">
-                  <tr>
-                    <th className="p-3">Full Legal Name</th>
-                    <th className="p-3">Official Email</th>
-                    <th className="p-3">System Role</th>
-                    <th className="p-3">Account Status</th>
-                    <th className="p-3 text-right">Quick Access</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 text-slate-800">
-                  {usersList.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50">
-                      <td className="p-3 font-bold text-slate-900">{u.fullName}</td>
-                      <td className="p-3 font-mono text-slate-600">{u.email}</td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono font-bold text-[10px] uppercase">
-                          {u.role.replace('_', ' ')}
-                        </span>
-                      </td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                          ACTIVE
-                        </span>
-                      </td>
-                      <td className="p-3 text-right">
-                        <button
-                          onClick={async () => {
-                            await switchRole(u.role);
-                            if (u.role === 'student') onNavigate('student_portal');
-                            else if (u.role === 'applicant') onNavigate('applicant_portal');
-                            else if (['lecturer', 'hod', 'clinical_supervisor'].includes(u.role)) onNavigate('staff_portal');
-                            else if (['registrar', 'admission_officer', 'bursar'].includes(u.role)) onNavigate('registrar_portal');
-                            else if (u.role === 'provost') onNavigate('provost_portal');
-                          }}
-                          className="text-xs text-rose-700 hover:text-rose-900 font-bold hover:underline"
-                        >
-                          Switch To This Account →
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
 
         {/* ================= TAB 3: SYSTEM STORAGE & ENGINE ================= */}
         {adminTab === 'database' && (

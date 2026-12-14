@@ -45,6 +45,7 @@ export const AnnouncementsCPanelView: React.FC<AnnouncementsCPanelViewProps> = (
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const showNotification = (type: 'success' | 'error', text: string) => {
     setNotice({ type, text });
@@ -64,6 +65,7 @@ export const AnnouncementsCPanelView: React.FC<AnnouncementsCPanelViewProps> = (
         setAnnouncements(d.announcements);
         setEditingAnnounce(null);
         showNotification('success', 'Announcement circular published!');
+        window.dispatchEvent(new CustomEvent('rigchest:cpanel-updated'));
         onRefresh();
       } else {
         const err = await res.json();
@@ -77,14 +79,15 @@ export const AnnouncementsCPanelView: React.FC<AnnouncementsCPanelViewProps> = (
   };
 
   const handleDeleteAnnouncement = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this announcement circular?')) return;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/admin/announcements/${id}`, { method: 'DELETE' });
       if (res.ok) {
         const d = await res.json();
         setAnnouncements(d.announcements);
+        setConfirmDeleteId(null);
         showNotification('success', 'Circular deleted successfully');
+        window.dispatchEvent(new CustomEvent('rigchest:cpanel-updated'));
         onRefresh();
       }
     } catch (e: any) {
@@ -262,14 +265,32 @@ export const AnnouncementsCPanelView: React.FC<AnnouncementsCPanelViewProps> = (
                   >
                     <Edit className="w-3.5 h-3.5" />
                   </button>
-                  <button
-                    onClick={() => handleDeleteAnnouncement(item.id)}
-                    disabled={deletingId === item.id}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white"
-                    title="Delete Circular"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {confirmDeleteId === item.id ? (
+                    <span className="inline-flex items-center gap-1">
+                      <button
+                        onClick={() => handleDeleteAnnouncement(item.id)}
+                        disabled={deletingId === item.id}
+                        className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                      >
+                        {deletingId === item.id ? 'Deleting...' : 'Confirm'}
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[10px] font-bold"
+                      >
+                        Cancel
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmDeleteId(item.id)}
+                      disabled={deletingId === item.id}
+                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white"
+                      title="Delete Circular"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

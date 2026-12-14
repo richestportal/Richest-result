@@ -1,5 +1,13 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, Student, Staff, Applicant, UserRole } from '../types';
+
+export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'unauthorized';
+
+export interface LoginResult {
+  ok: boolean;
+  code?: string;
+  error?: string;
+}
 
 interface AuthContextType {
   user: User | null;
@@ -8,119 +16,204 @@ interface AuthContextType {
   applicantProfile: Applicant | null;
   token: string | null;
   isLoading: boolean;
-  login: (identifier: string, role?: UserRole) => Promise<boolean>;
-  logout: () => void;
+  authStatus: AuthStatus;
+  sessionExpiresAt: number | null;
+  sessionExpired: boolean;
+  login: (identifier: string, password?: string) => Promise<boolean>;
+  loginSuperAdmin: (identifier: string, password: string) => Promise<LoginResult>;
+  logout: () => Promise<void>;
   switchRole: (role: UserRole) => Promise<void>;
   refreshProfile: () => Promise<void>;
+  handleSessionExpired: () => void;
+  handleUnauthorized: () => void;
+  clearAuthNotices: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [studentProfile, setStudentProfile] = useState<Student | null>(null);
-  const [staffProfile, setStaffProfile] = useState<Staff | null>(null);
-  const [applicantProfile, setApplicantProfile] = useState<Applicant | null>(null);
+  const [studentProfile] = useState<Student | null>(null);
+  const [staffProfile] = useState<Staff | null>(null);
+  const [applicantProfile] = useState<Applicant | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
+  const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
-  // Initialize with student or saved session
-  useEffect(() => {
-    const savedUser = localStorage.getItem('rgchst_user');
-    const savedToken = localStorage.getItem('rgchst_token');
-
-    if (savedUser && savedToken) {
-      try {
-        const parsed = JSON.parse(savedUser);
-        setUser(parsed.user);
-        setStudentProfile(parsed.studentProfile || null);
-        setStaffProfile(parsed.staffProfile || null);
-        setApplicantProfile(parsed.applicantProfile || null);
-        setToken(savedToken);
-      } catch (e) {
-        console.error('Failed to parse saved session', e);
-      }
+  const verifyServerSession = useCallback(async () => {
+    // Purge any legacy client-side auth keys so localStorage cannot elevate privileges
+    try {
+      localStorage.removeItem('rgchst_user');
+      localStorage.removeItem('rgchst_token');
+    } catch {
+      // Ignore storage access errors
     }
+
+    try {
+      const res = await fetch('/api/super-admin/session', {
+        method: 'GET',
+        credentials: 'include'
+      });
+
+      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
+        const data = await res.json();
+        if (data.authenticated && data.user?.role === 'super_admin') {
+          setUser(data.user);
+          setSessionExpiresAt(typeof data.expiresAt === 'number' ? data.expiresAt : null);
+          setSessionExpired(false);
+          setAuthStatus('authenticated');
+          setIsLoading(false);
+          return;
+        }
+      } else if (res.headers.get('content-type')?.includes('application/json')) {
+        const errData = await res.json().catch(() => ({}));
+        setUser(null);
+        setToken(null);
+        setSessionExpiresAt(null);
+        if (errData.code === 'SESSION_EXPIRED') {
+          setSessionExpired(true);
+          setAuthStatus('unauthenticated');
+        } else if (errData.code === 'UNAUTHORIZED_ROLE' || res.status === 403) {
+          setAuthStatus('unauthorized');
+        } else {
+          setAuthStatus('unauthenticated');
+        }
+        setIsLoading(false);
+        return;
+      }
+    } catch (err) {
+      console.error('Session verification error:', err);
+    }
+
+    setUser(null);
+    setToken(null);
+    setSessionExpiresAt(null);
+    setAuthStatus('unauthenticated');
     setIsLoading(false);
   }, []);
 
-  const login = async (identifier: string, role?: UserRole): Promise<boolean> => {
+  useEffect(() => {
+    verifyServerSession();
+  }, [verifyServerSession]);
+
+  // Monitor session expiration in real time
+  useEffect(() => {
+    if (!sessionExpiresAt || authStatus !== 'authenticated') return;
+
+    const remainingMs = sessionExpiresAt - Date.now();
+    if (remainingMs <= 0) {
+      setUser(null);
+      setToken(null);
+      setSessionExpiresAt(null);
+      setSessionExpired(true);
+      setAuthStatus('unauthenticated');
+      fetch('/api/super-admin/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setUser(null);
+      setToken(null);
+      setSessionExpiresAt(null);
+      setSessionExpired(true);
+      setAuthStatus('unauthenticated');
+      fetch('/api/super-admin/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+    }, remainingMs + 250);
+
+    return () => window.clearTimeout(timer);
+  }, [sessionExpiresAt, authStatus]);
+
+  const loginSuperAdmin = async (identifier: string, password: string): Promise<LoginResult> => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/super-admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, role })
+        credentials: 'include',
+        body: JSON.stringify({ identifier, password })
       });
 
-      if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : {};
+
+      if (!res.ok || data.user?.role !== 'super_admin') {
         setIsLoading(false);
-        return false;
+        if (res.status === 403 && data.code === 'UNAUTHORIZED_ROLE') {
+          setAuthStatus('unauthorized');
+        }
+        return {
+          ok: false,
+          code: data.code,
+          error: data.error || 'Invalid Super Admin credentials.'
+        };
       }
 
-      const data = await res.json();
       setUser(data.user);
-      setStudentProfile(data.studentProfile || null);
-      setStaffProfile(data.staffProfile || null);
-      setApplicantProfile(data.applicantProfile || null);
-      setToken(data.token);
-
-      localStorage.setItem('rgchst_user', JSON.stringify({
-        user: data.user,
-        studentProfile: data.studentProfile,
-        staffProfile: data.staffProfile,
-        applicantProfile: data.applicantProfile
-      }));
-      localStorage.setItem('rgchst_token', data.token);
-
+      setToken(data.token || null);
+      setSessionExpiresAt(typeof data.expiresAt === 'number' ? data.expiresAt : null);
+      setSessionExpired(false);
+      setAuthStatus('authenticated');
       setIsLoading(false);
-      return true;
+      return { ok: true };
     } catch (err) {
       console.error('Login error:', err);
       setIsLoading(false);
-      return false;
+      return { ok: false, error: 'Unable to reach authentication server.' };
     }
   };
 
-  const switchRole = async (role: UserRole) => {
-    await login('', role);
+  const login = async (identifier: string, password?: string): Promise<boolean> => {
+    const result = await loginSuperAdmin(identifier, password || '');
+    return result.ok;
   };
 
-  const logout = () => {
-    setUser(null);
-    setStudentProfile(null);
-    setStaffProfile(null);
-    setApplicantProfile(null);
-    setToken(null);
-    localStorage.removeItem('rgchst_user');
-    localStorage.removeItem('rgchst_token');
+  const switchRole = async (_role: UserRole) => {
+    // Role switching and demo accounts are disabled; Super Admin CPanel only.
+  };
+
+  const logout = async () => {
+    try {
+      await fetch('/api/super-admin/logout', {
+        method: 'POST',
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
+      });
+    } catch (err) {
+      console.error('Logout request failed:', err);
+    } finally {
+      setUser(null);
+      setToken(null);
+      setSessionExpiresAt(null);
+      setSessionExpired(false);
+      setAuthStatus('unauthenticated');
+    }
   };
 
   const refreshProfile = async () => {
-    if (!user) return;
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: user.email, role: user.role })
-      });
-      if (res.ok && res.headers.get('content-type')?.includes('application/json')) {
-        const data = await res.json();
-        setUser(data.user);
-        setStudentProfile(data.studentProfile || null);
-        setStaffProfile(data.staffProfile || null);
-        setApplicantProfile(data.applicantProfile || null);
-        localStorage.setItem('rgchst_user', JSON.stringify({
-          user: data.user,
-          studentProfile: data.studentProfile,
-          staffProfile: data.staffProfile,
-          applicantProfile: data.applicantProfile
-        }));
-      }
-    } catch (e) {
-      console.error('Failed to refresh profile', e);
-    }
+    await verifyServerSession();
   };
+
+  const handleSessionExpired = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    setSessionExpiresAt(null);
+    setSessionExpired(true);
+    setAuthStatus('unauthenticated');
+  }, []);
+
+  const handleUnauthorized = useCallback(() => {
+    setUser(null);
+    setToken(null);
+    setSessionExpiresAt(null);
+    setAuthStatus('unauthorized');
+  }, []);
+
+  const clearAuthNotices = useCallback(() => {
+    setSessionExpired(false);
+    setAuthStatus((prev) => (prev === 'unauthorized' ? 'unauthenticated' : prev));
+  }, []);
 
   return (
     <AuthContext.Provider
@@ -131,10 +224,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         applicantProfile,
         token,
         isLoading,
+        authStatus,
+        sessionExpiresAt,
+        sessionExpired,
         login,
+        loginSuperAdmin,
         logout,
         switchRole,
-        refreshProfile
+        refreshProfile,
+        handleSessionExpired,
+        handleUnauthorized,
+        clearAuthNotices
       }}
     >
       {children}

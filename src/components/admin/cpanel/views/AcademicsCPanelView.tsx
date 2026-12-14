@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   GraduationCap,
   Layers,
@@ -70,8 +70,18 @@ export const AcademicsCPanelView: React.FC<AcademicsCPanelViewProps> = ({
   const [settings, setSettings] = useState(propSettings);
 
   // Results Moderation
-  const [selectedCourseId, setSelectedCourseId] = useState(courses[0]?.id || 'CHEW111');
+  const [selectedCourseId, setSelectedCourseId] = useState(propCourses[0]?.id || 'CHEW111');
   const [resultsList, setResultsList] = useState<Result[]>(propResults);
+
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
+  useEffect(() => { setDepartments(propDepts); }, [propDepts]);
+  useEffect(() => { setProgrammes(propProgs); }, [propProgs]);
+  useEffect(() => {
+    setCourses(propCourses);
+    if (!selectedCourseId && propCourses[0]?.id) setSelectedCourseId(propCourses[0].id);
+  }, [propCourses]);
+  useEffect(() => { setResultsList(propResults); }, [propResults]);
+  useEffect(() => { if (propSettings) setSettings(propSettings); }, [propSettings]);
 
   const showNotification = (type: 'success' | 'error', text: string) => {
     setNotice({ type, text });
@@ -756,12 +766,41 @@ export const AcademicsCPanelView: React.FC<AcademicsCPanelViewProps> = ({
               </select>
 
               <button
-                onClick={() => {
-                  alert('Results marked as Moderated and Approved for Portal Release!');
+                onClick={async () => {
+                  const targets = resultsList.filter(
+                    r => r.courseId === selectedCourseId || r.courseCode === selectedCourseId
+                  );
+                  if (targets.length === 0) {
+                    showNotification('error', 'No result records found for the selected course.');
+                    return;
+                  }
+                  setSaving(true);
+                  try {
+                    let latestResults = resultsList;
+                    for (const item of targets) {
+                      const resp = await fetch('/api/admin/results/moderate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ resultId: item.id, status: 'published' })
+                      });
+                      if (resp.ok) {
+                        const data = await resp.json();
+                        if (Array.isArray(data.results)) latestResults = data.results;
+                      }
+                    }
+                    setResultsList(latestResults);
+                    showNotification('success', `Approved and published ${targets.length} result record(s) for portal release.`);
+                    onRefresh();
+                  } catch (e: any) {
+                    showNotification('error', e.message || 'Failed to publish results.');
+                  } finally {
+                    setSaving(false);
+                  }
                 }}
-                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+                disabled={saving}
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs disabled:opacity-50"
               >
-                Approve & Release
+                {saving ? 'Publishing...' : 'Approve & Release'}
               </button>
             </div>
           </div>

@@ -164,11 +164,11 @@ export const DirectorOfficeView: React.FC<DirectorOfficeViewProps> = ({ onNaviga
       onAction: () => onNavigate('provost_office')
     },
     {
-      name: 'Engr. Ibrahim Farouk',
+      name: 'Abdullahi Saidu Yakasai',
       role: 'Chief ICT Officer & Director of Digital Transformation',
-      credentials: 'B.Eng, M.Sc (IT) · MNSE · MCPN',
+      credentials: 'Chief ICT Officer & Super Administrator',
       portfolio: 'SIMS Architecture, 250-Seat CBT Operations & Campus Network Security',
-      email: 'ict@rgchst.edu.ng',
+      email: 'wizardmaster979@gmail.com',
       isCurrent: false,
       actionLabel: 'Visit ICT Directorate',
       onAction: () => onNavigate('ict_department')

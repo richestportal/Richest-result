@@ -22,7 +22,8 @@ import {
   ExternalLink,
   ChevronDown,
   Layers,
-  Sparkles
+  Building2,
+  Cpu
 } from 'lucide-react';
 
 export type CPanelSection =
@@ -41,9 +42,12 @@ export type CPanelSection =
   | 'admissions'
   | 'finance'
   | 'announcements'
+  | 'campus_operations'
+  | 'firestore_desks'
   | 'security'
   | 'audit_logs'
   | 'system_settings'
+  | 'institution_settings'
   | 'document_center'
   | 'database_tools';
 
@@ -339,6 +343,32 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
             </button>
 
             <button
+              id="nav-campus-operations"
+              onClick={() => onSelectSection('campus_operations')}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
+                currentSection === 'campus_operations'
+                  ? 'bg-emerald-700 text-white font-semibold'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+              }`}
+            >
+              <Building2 className="w-4 h-4 text-emerald-400" />
+              <span>Campus Operations Hub</span>
+            </button>
+
+            <button
+              id="nav-firestore-desks"
+              onClick={() => onSelectSection('firestore_desks')}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
+                currentSection === 'firestore_desks'
+                  ? 'bg-cyan-700 text-white font-semibold'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+              }`}
+            >
+              <Cpu className="w-4 h-4 text-cyan-400" />
+              <span>Cloud Desks & Newsletter</span>
+            </button>
+
+            <button
               id="nav-document-center"
               onClick={() => onSelectSection('document_center')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
@@ -399,12 +429,25 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
                 onClick={() => onSelectSection('system_settings')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'system_settings'
-                    ? 'bg-slate-800 text-white font-semibold border border-slate-700'
+                    ? 'bg-emerald-700 text-white font-semibold'
                     : 'text-slate-300 hover:text-white hover:bg-slate-900'
                 }`}
               >
-                <Sliders className="w-4 h-4 text-slate-400" />
-                <span>Feature Flags & Maintenance</span>
+                <Sliders className="w-4 h-4 text-emerald-400" />
+                <span>All Features & Maintenance</span>
+              </button>
+
+              <button
+                id="nav-institution-settings"
+                onClick={() => onSelectSection('institution_settings')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
+                  currentSection === 'institution_settings'
+                    ? 'bg-teal-700 text-white font-semibold'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                }`}
+              >
+                <Building2 className="w-4 h-4 text-teal-400" />
+                <span>Institution Profile & Officers</span>
               </button>
 
               <button

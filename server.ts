@@ -1,9 +1,55 @@
+import fs from 'fs';
 import express, { Request, Response } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { getDatabase, saveDatabase, resetDatabaseToDefault, addAuditLog } from './server/db';
 import { processAiAssistantQuery, generateCourseRecommendations, generateDegreeProgressAudit } from './server/geminiAssistant';
 import { registerCPanelRoutes } from './server/cpanel_routes';
+import { registerStudentAcademicRoutes } from './server/student_academic_routes';
+import {
+  registerBatch4CbtRoutes,
+  sanitizeQuestionsForStudent,
+  isStudentEligibleForExam,
+  getEffectiveExamStatus
+} from './server/cbt_routes';
+import { registerBatch5ResultsRoutes } from './server/results_routes';
+import { registerBatch6DocumentRoutes, verifyIssuedDocument } from './server/documents_routes';
+import { registerBatch7SettingsRoutes } from './server/settings_routes';
+import { registerBatch8DatabaseRoutes } from './server/database_backup_routes';
+import {
+  SESSION_TTL_MS,
+  authenticateAdminAccount,
+  authenticateSuperAdminCredentials,
+  createSuperAdminSession,
+  getSuperAdminProvisioningStatus,
+  hashPassword,
+  listActiveSuperAdminSessions,
+  requireAnyAdminSession,
+  requirePermission,
+  requireSuperAdmin,
+  revokeAllSessionsForUser,
+  revokeSuperAdminSession,
+  revokeSuperAdminSessionByRef,
+  sanitizeUser,
+  setSuperAdminSessionCookie,
+  validateStrongPassword,
+  verifySuperAdminRequest,
+  verifyUserPasswordAgainstAccount
+} from './server/super_admin_auth';
+import {
+  ADMIN_ROLE_DEFINITIONS,
+  ALL_PERMISSION_ACTIONS,
+  PERMISSION_CATEGORIES,
+  computeEffectivePermissions,
+  getEffectiveAccountStatus,
+  getRoleBaselinePermissions,
+  getRoleMeta,
+  hasGranularPermission,
+  isAdministrativeUserRole,
+  isValidAdminRoleKey,
+  validatePermissionsForRole,
+  validateUserPermissionOverrides
+} from './server/rbac';
 import {
   User,
   Applicant,
@@ -28,6 +74,7 @@ import {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   const PORT = 3000;
 
   // JSON Body parsing
@@ -41,6 +88,9 @@ async function startServer() {
     }
     next();
   });
+
+  // Enforce Super Admin backend authorization across all /api/admin/* endpoints
+  app.use('/api/admin', requireSuperAdmin);
 
   // ==========================================
   // 1. PUBLIC WEBSITE & INSTITUTIONAL DATA
@@ -217,95 +267,967 @@ async function startServer() {
   });
 
   // ==========================================
-  // 2. AUTHENTICATION & DEMO USERS
+  // 2. SUPER ADMIN ACCESS & AUTHENTICATION
   // ==========================================
-  app.get('/api/auth/demo-users', (req: Request, res: Response) => {
+  app.get('/api/super-admin/status', (_req: Request, res: Response) => {
     const db = getDatabase();
-    const demoAccounts = [
-      { role: 'student', title: 'Fatima Umar (Nursing Student)', email: 'fatima.umar@student.rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-student-1') },
-      { role: 'student', title: 'Usman Rano (Community Health Student)', email: 'usman.kabir@student.rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-student-2') },
-      { role: 'applicant', title: 'Zubaida Haruna (Admitted Applicant)', email: 'applicant@gmail.com', user: db.users.find(u => u.id === 'usr-applicant-1') },
-      { role: 'lecturer', title: 'Dr. Sani Mustapha (Lecturer / Anatomy)', email: 'lecturer@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-lecturer') },
-      { role: 'hod', title: 'Hajiya Amina Bello (HOD Nursing)', email: 'hod.nursing@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-hod') },
-      { role: 'clinical_supervisor', title: 'Sister Hauwa Abubakar (Clinical Preceptor)', email: 'clinical@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-supervisor') },
-      { role: 'admission_officer', title: 'Mrs. Safiya Bichi (Admission Officer)', email: 'admissions@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-admission') },
-      { role: 'exam_officer', title: 'Dr. Garba Shehu Rano (Exam Officer)', email: 'exam@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-exam') },
-      { role: 'bursar', title: 'Hajiya Maryam Garba (Bursar / Finance)', email: 'bursar@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-bursar') },
-      { role: 'registrar', title: 'Mal. Abubakar Sadiq Umar (Registrar)', email: 'registrar@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-registrar') },
-      { role: 'provost', title: 'Ismail Abdulrasheed (Provost & CEO)', email: 'provost@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-provost') },
-      { role: 'super_admin', title: 'admin1 (Super Admin / CPanel)', email: 'admin1@rgchst.edu.ng', user: db.users.find(u => u.id === 'usr-admin1' || u.id === 'usr-admin') }
-    ];
-    res.json({ demoAccounts });
+    const status = getSuperAdminProvisioningStatus(db);
+    res.json({
+      ...status,
+      sessionTtlSeconds: Math.floor(SESSION_TTL_MS / 1000)
+    });
   });
 
-  app.post('/api/auth/login', (req: Request, res: Response) => {
-    const { identifier, password, role } = req.body;
-    const db = getDatabase();
+  app.post('/api/super-admin/login', (req: Request, res: Response) => {
+    const { identifier, email, password } = req.body || {};
+    const resolvedId = String(identifier || email || '').trim();
+    if (!resolvedId) {
+      return res.status(400).json({ error: 'Super Admin Email or Admin ID is required.' });
+    }
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Password is required.' });
+    }
 
-    // Find user by email, username (admin1), matricNumber, applicationNumber, or phone
-    const cleanId = (identifier || '').trim().toLowerCase();
-    
-    let matchedUser = db.users.find(u => 
-      u.email.toLowerCase() === cleanId || 
-      (cleanId === 'admin1' && (u.id === 'usr-admin1' || u.id === 'usr-admin' || u.role === 'super_admin')) ||
-      (cleanId === 'admin' && (u.id === 'usr-admin' || u.id === 'usr-admin1' || u.role === 'super_admin')) ||
-      (cleanId === 'provost' && (u.id === 'usr-provost' || u.role === 'provost')) ||
-      (u.phoneNumber && u.phoneNumber.includes(cleanId))
+    const result = authenticateSuperAdminCredentials(
+      resolvedId,
+      password,
+      req.ip || '127.0.0.1'
     );
 
-    // Also check student matric
-    if (!matchedUser) {
-      const studentMatch = db.students.find(s => s.matricNumber.toLowerCase() === cleanId || s.applicationNumber.toLowerCase() === cleanId);
-      if (studentMatch) {
-        matchedUser = db.users.find(u => u.id === studentMatch.userId);
-      }
+    if ('status' in result) {
+      return res.status(result.status).json({
+        success: false,
+        code: result.code,
+        error: result.error
+      });
     }
 
-    // Also check applicant application number
-    if (!matchedUser) {
-      const appMatch = db.applicants.find(a => a.applicationNumber.toLowerCase() === cleanId);
-      if (appMatch) {
-        matchedUser = db.users.find(u => u.id === appMatch.userId);
-      }
+    setSuperAdminSessionCookie(req, res, result.token);
+    return res.json({
+      success: true,
+      user: result.user,
+      token: result.token,
+      expiresAt: result.session.expiresAt,
+      expiresInSeconds: Math.max(1, Math.floor((result.session.expiresAt - Date.now()) / 1000))
+    });
+  });
+
+  app.post('/api/super-admin/logout', (req: Request, res: Response) => {
+    revokeSuperAdminSession(req, res);
+    res.json({ success: true, message: 'Signed out cleanly.' });
+  });
+
+  app.get('/api/super-admin/session', (req: Request, res: Response) => {
+    const check = verifySuperAdminRequest(req);
+    if (!check.valid || !check.user || !check.session) {
+      return res.status(check.status).json({
+        authenticated: false,
+        code: check.code,
+        error: check.error
+      });
+    }
+    res.json({
+      authenticated: true,
+      user: sanitizeUser(check.user),
+      expiresAt: check.session.expiresAt,
+      remainingSeconds: Math.max(0, Math.floor((check.session.expiresAt - Date.now()) / 1000))
+    });
+  });
+
+  app.get('/api/super-admin/overview', requireSuperAdmin, (req: Request, res: Response) => {
+    const db = getDatabase();
+    const dbFilePath = path.join(process.cwd(), 'data', 'rgchst_db.json');
+    const firebaseConfigPath = path.join(process.cwd(), 'firebase-applet-config.json');
+
+    let dbFileReady = false;
+    try {
+      dbFileReady = fs.existsSync(dbFilePath);
+    } catch {
+      dbFileReady = false;
     }
 
-    // Also check staff ID
-    if (!matchedUser) {
-      const staffMatch = db.staff.find(st => st.staffId.toLowerCase() === cleanId);
-      if (staffMatch) {
-        matchedUser = db.users.find(u => u.id === staffMatch.userId);
-      }
+    let firebaseConfigured = false;
+    try {
+      firebaseConfigured = fs.existsSync(firebaseConfigPath);
+    } catch {
+      firebaseConfigured = false;
     }
 
-    if (!matchedUser) {
-      // If role specified in request, fallback to demo user of that role
-      if (role) {
-        matchedUser = db.users.find(u => u.role === role);
-      }
-    }
+    const cbtButton = (db.websiteButtons || []).find((b) => b.buttonKey === 'cbt_portal');
+    const cbtPortalUrl =
+      cbtButton?.targetViewOrUrl || 'https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/';
+    const cbtEnabled =
+      db.featureFlags?.cbtExaminations !== false && db.settings?.cbtActive !== false;
 
-    if (!matchedUser) {
-      return res.status(401).json({ error: 'Invalid login credentials. Please check your Email, Matric Number, or Staff ID.' });
-    }
+    const totalAdmins = Array.isArray(db.users)
+      ? db.users.filter((u) => u.role === 'super_admin' && u.isActive).length
+      : null;
 
-    // Update last login
-    matchedUser.lastLogin = new Date().toISOString();
-    saveDatabase();
-
-    // Attach profile payload
-    const studentProfile = db.students.find(s => s.userId === matchedUser!.id);
-    const staffProfile = db.staff.find(st => st.userId === matchedUser!.id);
-    const applicantProfile = db.applicants.find(a => a.userId === matchedUser!.id);
-
-    addAuditLog(matchedUser.id, matchedUser.fullName, matchedUser.role, 'User Login', 'Authentication', `Logged in successfully from ${req.ip || '127.0.0.1'}`);
+    const superAdminCtx = (req as any).superAdmin;
 
     res.json({
       success: true,
-      user: matchedUser,
-      studentProfile,
-      staffProfile,
-      applicantProfile,
-      token: `token_${matchedUser.id}_${Date.now()}`
+      generatedAt: new Date().toISOString(),
+      institution: {
+        name: db.settings?.institutionName || null,
+        shortName: db.settings?.shortName || null,
+        currentSession: db.settings?.currentSession || null,
+        currentSemester: db.settings?.currentSemester ?? null
+      },
+      metrics: {
+        totalStudents: Array.isArray(db.students) ? db.students.length : null,
+        totalAdministrators: totalAdmins,
+        totalCourses: Array.isArray(db.courses) ? db.courses.length : null,
+        totalExaminations: Array.isArray(db.cbtExams) ? db.cbtExams.length : null,
+        totalAdmissionRecords: Array.isArray(db.applicants) ? db.applicants.length : null,
+        totalGeneratedDocuments:
+          (Array.isArray(db.generatedDocuments) ? db.generatedDocuments.length : 0) +
+          (Array.isArray(db.transcripts) ? db.transcripts.length : 0)
+      },
+      systemStatus: {
+        database: {
+          status: dbFileReady ? 'Connected' : 'Unavailable',
+          engine: firebaseConfigured
+            ? 'Local Store (rgchst_db.json) & Firestore Configured'
+            : 'Local Store (rgchst_db.json)',
+          firebaseConfigured
+        },
+        api: {
+          status: 'Operational',
+          uptimeSeconds: Math.floor(process.uptime()),
+          checkedAt: new Date().toISOString()
+        },
+        cbtSystem: {
+          status: cbtEnabled ? 'External Portal Active' : 'Unavailable',
+          portalUrl: cbtPortalUrl,
+          configured: Boolean(cbtPortalUrl),
+          localExamCount: Array.isArray(db.cbtExams) ? db.cbtExams.length : null
+        }
+      },
+      recentActivities: Array.isArray(db.auditLogs) ? db.auditLogs.slice(0, 12) : [],
+      admin: sanitizeUser(superAdminCtx.user),
+      session: {
+        expiresAt: superAdminCtx.session.expiresAt,
+        remainingSeconds: Math.max(
+          0,
+          Math.floor((superAdminCtx.session.expiresAt - Date.now()) / 1000)
+        )
+      }
+    });
+  });
+
+  // ==========================================
+  // 2A. BATCH 2: ADMINISTRATOR, ROLE, PERMISSION & SESSION GOVERNANCE
+  // ==========================================
+  function enrichAdminRecord(u: User, db: ReturnType<typeof getDatabase>, allSessions: ReturnType<typeof listActiveSuperAdminSessions>) {
+    const hasEnvFallback = Boolean(
+      process.env.SUPER_ADMIN_PASSWORD && process.env.SUPER_ADMIN_PASSWORD.trim().length > 0
+    );
+    const roleMeta = getRoleMeta(u.role);
+    const dept = u.departmentId
+      ? (db.departments || []).find((d) => d.id === u.departmentId)
+      : undefined;
+    const status = getEffectiveAccountStatus(u);
+    const effectivePermissions = computeEffectivePermissions(u, db.rolesAndPermissions);
+    const activeSessionCount = allSessions.filter((s) => s.userId === u.id).length;
+
+    return {
+      ...sanitizeUser(u),
+      accountStatus: status,
+      isActive: status === 'active',
+      roleDisplayName: roleMeta?.displayName || u.role,
+      departmentName: dept?.name || u.departmentName || '',
+      hasProvisionedPassword: Boolean(
+        typeof u.passwordHash === 'string' && u.passwordHash.startsWith('scrypt$')
+      ),
+      usesEnvFallback:
+        u.role === 'super_admin' &&
+        !(typeof u.passwordHash === 'string' && u.passwordHash.startsWith('scrypt$')) &&
+        hasEnvFallback,
+      customPermissions: Array.isArray(u.customPermissions) ? u.customPermissions : [],
+      deniedPermissions: Array.isArray(u.deniedPermissions) ? u.deniedPermissions : [],
+      effectivePermissionsCount: effectivePermissions.length,
+      activeSessionCount
+    };
+  }
+
+  app.get('/api/super-admin/admins', requireSuperAdmin, (req: Request, res: Response) => {
+    const db = getDatabase();
+    const superAdminCtx = (req as any).superAdmin;
+    const activeSessions = listActiveSuperAdminSessions(superAdminCtx.session.jti);
+
+    const admins = (db.users || [])
+      .filter((u) => isAdministrativeUserRole(u.role))
+      .map((u) => enrichAdminRecord(u, db, activeSessions))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    res.json({
+      success: true,
+      currentAdminId: superAdminCtx.user.id,
+      activeSessionsCount: activeSessions.length,
+      admins,
+      departments: (db.departments || []).map((d) => ({ id: d.id, code: d.code, name: d.name })),
+      roles: ADMIN_ROLE_DEFINITIONS.map((r) => ({
+        role: r.role,
+        displayName: r.displayName,
+        shortLabel: r.shortLabel,
+        description: r.description,
+        scopeSummary: r.scopeSummary,
+        isSystemProtected: r.isSystemProtected
+      }))
+    });
+  });
+
+  app.get('/api/super-admin/admins/:id', requireSuperAdmin, (req: Request, res: Response) => {
+    const { id } = req.params;
+    const db = getDatabase();
+    const superAdminCtx = (req as any).superAdmin;
+    const target = (db.users || []).find((u) => u.id === id && isAdministrativeUserRole(u.role));
+
+    if (!target) {
+      return res.status(404).json({ error: 'Administrator account not found.' });
+    }
+
+    const activeSessions = listActiveSuperAdminSessions(superAdminCtx.session.jti);
+    const adminSessions = activeSessions.filter((s) => s.userId === target.id);
+    const baselinePermissions = getRoleBaselinePermissions(target.role, db.rolesAndPermissions);
+    const effectivePermissions = computeEffectivePermissions(target, db.rolesAndPermissions);
+
+    // Build authentic activity history from real persisted auditLogs
+    const lowerEmail = target.email.toLowerCase();
+    const relatedLogs = (db.auditLogs || [])
+      .filter((log) => {
+        if (log.userId === target.id) return true;
+        const detailsLower = (log.details || '').toLowerCase();
+        return detailsLower.includes(lowerEmail) || detailsLower.includes(target.id.toLowerCase());
+      })
+      .slice(0, 100);
+
+    res.json({
+      success: true,
+      admin: enrichAdminRecord(target, db, activeSessions),
+      baselinePermissions,
+      effectivePermissions,
+      sessions: adminSessions,
+      activityHistory: relatedLogs
+    });
+  });
+
+  app.post('/api/super-admin/admins', requireSuperAdmin, (req: Request, res: Response) => {
+    const {
+      fullName,
+      email,
+      phoneNumber,
+      role = 'admin',
+      departmentId,
+      designation,
+      address,
+      passportUrl,
+      initialStatus = 'active',
+      password
+    } = req.body || {};
+    const actor = (req as any).superAdmin.user as User;
+    const db = getDatabase();
+
+    const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const cleanPhone = typeof phoneNumber === 'string' ? phoneNumber.trim().slice(0, 40) : '';
+    const cleanDesignation = typeof designation === 'string' ? designation.trim().slice(0, 100) : '';
+    const cleanAddress = typeof address === 'string' ? address.trim().slice(0, 240) : '';
+    const rawPhoto = typeof passportUrl === 'string' ? passportUrl.trim() : '';
+    const cleanPassportUrl =
+      rawPhoto &&
+      (rawPhoto.startsWith('/assets/') ||
+        /^https?:\/\//i.test(rawPhoto) ||
+        /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(rawPhoto)) &&
+      rawPhoto.length <= 2_500_000
+        ? rawPhoto
+        : '';
+
+    if (cleanName.length < 3 || cleanName.length > 120) {
+      return res.status(400).json({ error: 'Full name must be between 3 and 120 characters.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 160) {
+      return res.status(400).json({ error: 'Please provide a valid institutional email address.' });
+    }
+    if (!isValidAdminRoleKey(role)) {
+      return res.status(400).json({ error: 'Select a valid institutional administrator role.' });
+    }
+
+    const normalizedStatus = initialStatus === 'inactive' ? 'inactive' : 'active';
+
+    let cleanDepartmentId = '';
+    let cleanDepartmentName = '';
+    if (typeof departmentId === 'string' && departmentId.trim()) {
+      const dept = (db.departments || []).find((d) => d.id === departmentId.trim());
+      if (!dept) {
+        return res.status(400).json({ error: 'Selected department does not exist.' });
+      }
+      cleanDepartmentId = dept.id;
+      cleanDepartmentName = dept.name;
+    }
+
+    const strengthError = validateStrongPassword(password);
+    if (strengthError) {
+      return res.status(400).json({ error: strengthError });
+    }
+
+    const existing = (db.users || []).find((u) => u.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      return res.status(409).json({ error: 'An administrator account with this email already exists.' });
+    }
+
+    const now = new Date().toISOString();
+    const roleMeta = getRoleMeta(role);
+    const newAdmin: User = {
+      id: `usr-admin-${Date.now()}`,
+      email: cleanEmail,
+      fullName: cleanName,
+      role,
+      phoneNumber: cleanPhone,
+      departmentId: cleanDepartmentId || undefined,
+      departmentName: cleanDepartmentName || undefined,
+      designation: cleanDesignation || roleMeta?.displayName,
+      address: cleanAddress || undefined,
+      passportUrl: cleanPassportUrl || undefined,
+      isActive: normalizedStatus === 'active',
+      accountStatus: normalizedStatus,
+      customPermissions: [],
+      deniedPermissions: [],
+      passwordHash: hashPassword(password),
+      createdAt: now,
+      updatedAt: now,
+      createdBy: actor.email
+    };
+
+    db.users.push(newAdmin);
+    saveDatabase();
+
+    addAuditLog(
+      actor.id,
+      actor.fullName,
+      actor.role,
+      'Created Administrator Account',
+      'Admin Management',
+      `Created ${roleMeta?.displayName || role} account for ${newAdmin.fullName} (${newAdmin.email}) [Status: ${normalizedStatus}]`,
+      req.ip || '127.0.0.1'
+    );
+
+    const activeSessions = listActiveSuperAdminSessions((req as any).superAdmin.session.jti);
+    res.status(201).json({
+      success: true,
+      admin: enrichAdminRecord(newAdmin, db, activeSessions)
+    });
+  });
+
+  app.patch('/api/super-admin/admins/:id', requireSuperAdmin, (req: Request, res: Response) => {
+    const { id } = req.params;
+    const {
+      fullName,
+      phoneNumber,
+      designation,
+      address,
+      passportUrl,
+      departmentId,
+      role,
+      accountStatus,
+      isActive,
+      suspensionReason,
+      customPermissions,
+      deniedPermissions
+    } = req.body || {};
+    const actor = (req as any).superAdmin.user as User;
+    const db = getDatabase();
+
+    const target = (db.users || []).find((u) => u.id === id && isAdministrativeUserRole(u.role));
+    if (!target) {
+      return res.status(404).json({ error: 'Administrator account not found.' });
+    }
+
+    const changeNotes: string[] = [];
+    let mustRevokeSessions = false;
+
+    if (fullName !== undefined) {
+      const cleanName = typeof fullName === 'string' ? fullName.trim() : '';
+      if (cleanName.length < 3 || cleanName.length > 120) {
+        return res.status(400).json({ error: 'Full name must be between 3 and 120 characters.' });
+      }
+      if (cleanName !== target.fullName) {
+        changeNotes.push(`name updated to "${cleanName}"`);
+        target.fullName = cleanName;
+      }
+    }
+
+    if (phoneNumber !== undefined) {
+      const nextPhone = typeof phoneNumber === 'string' ? phoneNumber.trim().slice(0, 40) : '';
+      if (nextPhone !== (target.phoneNumber || '')) {
+        changeNotes.push('phone number updated');
+        target.phoneNumber = nextPhone;
+      }
+    }
+
+    if (designation !== undefined) {
+      const nextDesig = typeof designation === 'string' ? designation.trim().slice(0, 100) : '';
+      if (nextDesig !== (target.designation || '')) {
+        changeNotes.push(`designation updated to "${nextDesig}"`);
+        target.designation = nextDesig;
+      }
+    }
+
+    if (address !== undefined) {
+      const nextAddress = typeof address === 'string' ? address.trim().slice(0, 240) : '';
+      if (nextAddress !== (target.address || '')) {
+        changeNotes.push('address updated');
+        target.address = nextAddress || undefined;
+      }
+    }
+
+    if (passportUrl !== undefined) {
+      const rawPhoto = typeof passportUrl === 'string' ? passportUrl.trim() : '';
+      if (!rawPhoto) {
+        if (target.passportUrl) {
+          changeNotes.push('profile photo cleared');
+          target.passportUrl = undefined;
+        }
+      } else if (
+        rawPhoto.length <= 2_500_000 &&
+        (rawPhoto.startsWith('/assets/') ||
+          /^https?:\/\//i.test(rawPhoto) ||
+          /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(rawPhoto))
+      ) {
+        if (rawPhoto !== (target.passportUrl || '')) {
+          changeNotes.push('profile photo updated');
+          target.passportUrl = rawPhoto;
+        }
+      } else {
+        return res.status(400).json({ error: 'Invalid profile photo format or size.' });
+      }
+    }
+
+    if (departmentId !== undefined) {
+      if (!departmentId) {
+        if (target.departmentId) {
+          changeNotes.push('department cleared');
+          target.departmentId = undefined;
+          target.departmentName = undefined;
+        }
+      } else {
+        const dept = (db.departments || []).find((d) => d.id === String(departmentId).trim());
+        if (!dept) {
+          return res.status(400).json({ error: 'Selected department does not exist.' });
+        }
+        if (target.departmentId !== dept.id) {
+          changeNotes.push(`department set to ${dept.name}`);
+          target.departmentId = dept.id;
+          target.departmentName = dept.name;
+        }
+      }
+    }
+
+    let roleChanged = false;
+    const previousRole = target.role;
+    if (role !== undefined && role !== target.role) {
+      if (!isValidAdminRoleKey(role)) {
+        return res.status(400).json({ error: 'Invalid administrative role selected.' });
+      }
+      if (target.id === actor.id && role !== 'super_admin') {
+        return res.status(400).json({
+          error: 'You cannot demote your own currently signed-in Super Admin account.'
+        });
+      }
+      if (target.role === 'super_admin' && role !== 'super_admin') {
+        const activeSuperAdmins = db.users.filter(
+          (u) => u.role === 'super_admin' && getEffectiveAccountStatus(u) === 'active'
+        ).length;
+        if (activeSuperAdmins <= 1 && getEffectiveAccountStatus(target) === 'active') {
+          return res.status(400).json({
+            error: 'Cannot reassign the last remaining active Super Administrator.'
+          });
+        }
+        mustRevokeSessions = true;
+      }
+      target.role = role;
+      roleChanged = true;
+      // Clear previous role custom overrides when switching base role unless re-submitted in same request
+      if (customPermissions === undefined) target.customPermissions = [];
+      if (deniedPermissions === undefined) target.deniedPermissions = [];
+      changeNotes.push(`role changed from ${previousRole} to ${role}`);
+    }
+
+    let nextStatus = getEffectiveAccountStatus(target);
+    let statusChangedTo: 'active' | 'inactive' | 'suspended' | null = null;
+
+    if (accountStatus !== undefined) {
+      if (accountStatus !== 'active' && accountStatus !== 'inactive' && accountStatus !== 'suspended') {
+        return res.status(400).json({ error: 'Invalid account status. Must be active, inactive, or suspended.' });
+      }
+      if (accountStatus !== nextStatus) {
+        statusChangedTo = accountStatus;
+        nextStatus = accountStatus;
+      }
+    } else if (typeof isActive === 'boolean') {
+      const mapped = isActive ? 'active' : 'suspended';
+      if (mapped !== nextStatus) {
+        statusChangedTo = mapped;
+        nextStatus = mapped;
+      }
+    }
+
+    if (statusChangedTo) {
+      if (statusChangedTo !== 'active' && target.id === actor.id) {
+        return res.status(400).json({
+          error: 'You cannot deactivate or suspend your own currently signed-in account.'
+        });
+      }
+      if (statusChangedTo !== 'active' && target.role === 'super_admin') {
+        const activeSuperAdmins = db.users.filter(
+          (u) => u.role === 'super_admin' && getEffectiveAccountStatus(u) === 'active'
+        ).length;
+        if (activeSuperAdmins <= 1) {
+          return res.status(400).json({
+            error: 'Cannot suspend or deactivate the last remaining active Super Administrator.'
+          });
+        }
+      }
+
+      target.accountStatus = statusChangedTo;
+      target.isActive = statusChangedTo === 'active';
+
+      if (statusChangedTo === 'suspended') {
+        const cleanReason =
+          typeof suspensionReason === 'string' && suspensionReason.trim()
+            ? suspensionReason.trim().slice(0, 300)
+            : 'Suspended by Super Administrator';
+        target.suspensionReason = cleanReason;
+        target.suspendedAt = new Date().toISOString();
+        target.suspendedBy = actor.email;
+        mustRevokeSessions = true;
+        changeNotes.push(`suspended (${cleanReason})`);
+      } else if (statusChangedTo === 'inactive') {
+        target.suspensionReason = undefined;
+        mustRevokeSessions = true;
+        changeNotes.push('deactivated');
+      } else {
+        target.suspensionReason = undefined;
+        target.suspendedAt = undefined;
+        target.suspendedBy = undefined;
+        changeNotes.push('reactivated');
+      }
+    }
+
+    let permsChanged = false;
+    if (customPermissions !== undefined || deniedPermissions !== undefined) {
+      const permCheck = validateUserPermissionOverrides(
+        target.role,
+        customPermissions ?? target.customPermissions,
+        deniedPermissions ?? target.deniedPermissions
+      );
+      if ('error' in permCheck) {
+        return res.status(400).json({ error: permCheck.error });
+      }
+      target.customPermissions = permCheck.custom;
+      target.deniedPermissions = permCheck.denied;
+      permsChanged = true;
+      changeNotes.push(
+        `user permission overrides updated (${permCheck.custom.length} grants, ${permCheck.denied.length} restrictions)`
+      );
+    }
+
+    target.updatedAt = new Date().toISOString();
+    saveDatabase();
+
+    let revokedCount = 0;
+    if (mustRevokeSessions) {
+      revokedCount = revokeAllSessionsForUser(target.id);
+    }
+
+    const actionTitle =
+      statusChangedTo === 'suspended'
+        ? 'Suspended Administrator Account'
+        : statusChangedTo === 'inactive'
+          ? 'Deactivated Administrator Account'
+          : statusChangedTo === 'active'
+            ? 'Activated Administrator Account'
+            : roleChanged
+              ? 'Changed Administrator Role'
+              : permsChanged
+                ? 'Updated Administrator Permissions'
+                : 'Updated Administrator Profile';
+
+    addAuditLog(
+      actor.id,
+      actor.fullName,
+      actor.role,
+      actionTitle,
+      'Admin Management',
+      `${actionTitle} for ${target.fullName} (${target.email}): ${changeNotes.join('; ') || 'saved profile'}${revokedCount > 0 ? `. Revoked ${revokedCount} active session(s).` : ''}`,
+      req.ip || '127.0.0.1'
+    );
+
+    const activeSessions = listActiveSuperAdminSessions((req as any).superAdmin.session.jti);
+    res.json({
+      success: true,
+      revokedSessions: revokedCount,
+      admin: enrichAdminRecord(target, db, activeSessions)
+    });
+  });
+
+  // Explicitly block deletion of administrator accounts
+  app.delete('/api/super-admin/admins/:id', requireSuperAdmin, (_req: Request, res: Response) => {
+    return res.status(403).json({
+      success: false,
+      error:
+        'Administrator accounts cannot be deleted to preserve institutional audit integrity. Use Deactivate or Suspend instead.'
+    });
+  });
+
+  app.post(
+    '/api/super-admin/admins/:id/rotate-password',
+    requireSuperAdmin,
+    (req: Request, res: Response) => {
+      const { id } = req.params;
+      const { currentPassword, newPassword, requireChangeOnNextLogin = false } = req.body || {};
+      const actor = (req as any).superAdmin.user as User;
+      const db = getDatabase();
+
+      const target = (db.users || []).find((u) => u.id === id && isAdministrativeUserRole(u.role));
+      if (!target) {
+        return res.status(404).json({ error: 'Administrator account not found.' });
+      }
+
+      if (target.id === actor.id) {
+        if (
+          typeof currentPassword !== 'string' ||
+          !verifyUserPasswordAgainstAccount(target, currentPassword)
+        ) {
+          return res.status(401).json({
+            error: 'Current password is incorrect. Re-enter your current password to rotate credentials.'
+          });
+        }
+      }
+
+      const strengthError = validateStrongPassword(newPassword);
+      if (strengthError) {
+        return res.status(400).json({ error: strengthError });
+      }
+
+      const now = new Date().toISOString();
+      target.passwordHash = hashPassword(newPassword);
+      delete (target as any).password;
+      target.lastPasswordResetAt = now;
+      target.passwordResetRequired = Boolean(target.id !== actor.id && requireChangeOnNextLogin);
+      target.updatedAt = now;
+      saveDatabase();
+
+      let revokedCount = 0;
+      if (target.id !== actor.id) {
+        revokedCount = revokeAllSessionsForUser(target.id);
+      }
+
+      addAuditLog(
+        actor.id,
+        actor.fullName,
+        actor.role,
+        target.id === actor.id ? 'Changed Own Super Admin Password' : 'Reset Administrator Password',
+        'Admin Management',
+        `Updated scrypt credential hash for ${target.email}${revokedCount > 0 ? ` and terminated ${revokedCount} active session(s)` : ''}`,
+        req.ip || '127.0.0.1'
+      );
+
+      res.json({
+        success: true,
+        revokedSessions: revokedCount,
+        message:
+          target.id === actor.id
+            ? 'Your password has been updated securely.'
+            : `Password reset completed for ${target.email}. Active sessions were terminated.`
+      });
+    }
+  );
+
+  // ==========================================
+  // 2A-0. ROLE & GRANULAR PERMISSION MANAGEMENT
+  // ==========================================
+  app.get('/api/super-admin/roles', requireSuperAdmin, (_req: Request, res: Response) => {
+    const db = getDatabase();
+    const roles = ADMIN_ROLE_DEFINITIONS.map((meta) => {
+      const assignedPermissions = getRoleBaselinePermissions(meta.role, db.rolesAndPermissions);
+      const userCount = (db.users || []).filter((u) => u.role === meta.role).length;
+      const activeUserCount = (db.users || []).filter(
+        (u) => u.role === meta.role && getEffectiveAccountStatus(u) === 'active'
+      ).length;
+
+      return {
+        ...meta,
+        permissions: assignedPermissions,
+        userCount,
+        activeUserCount
+      };
+    });
+
+    res.json({
+      success: true,
+      categories: PERMISSION_CATEGORIES,
+      actions: ALL_PERMISSION_ACTIONS,
+      roles
+    });
+  });
+
+  app.patch('/api/super-admin/roles/:role/permissions', requireSuperAdmin, (req: Request, res: Response) => {
+    const { role } = req.params;
+    const { permissions } = req.body || {};
+    const actor = (req as any).superAdmin.user as User;
+    const db = getDatabase();
+
+    if (!isValidAdminRoleKey(role)) {
+      return res.status(400).json({ error: 'Unknown administrative role.' });
+    }
+    if (role === 'super_admin') {
+      return res.status(400).json({
+        error: 'Super Admin governance permissions are system-protected and cannot be restricted.'
+      });
+    }
+
+    const validation = validatePermissionsForRole(role, permissions);
+    if ('error' in validation) {
+      return res.status(400).json({ error: validation.error });
+    }
+
+    const meta = getRoleMeta(role)!;
+    if (!db.rolesAndPermissions) db.rolesAndPermissions = [];
+    const idx = db.rolesAndPermissions.findIndex((r) => r.role === role);
+    if (idx >= 0) {
+      db.rolesAndPermissions[idx] = {
+        ...db.rolesAndPermissions[idx],
+        displayName: meta.displayName,
+        description: meta.description,
+        permissions: validation.normalized
+      };
+    } else {
+      db.rolesAndPermissions.push({
+        role,
+        displayName: meta.displayName,
+        description: meta.description,
+        permissions: validation.normalized
+      });
+    }
+    saveDatabase();
+
+    addAuditLog(
+      actor.id,
+      actor.fullName,
+      actor.role,
+      'Updated Role Permissions',
+      'Role & Permission Management',
+      `Updated ${meta.displayName} (${role}) baseline permissions (${validation.normalized.length} permission grants)`,
+      req.ip || '127.0.0.1'
+    );
+
+    res.json({
+      success: true,
+      role,
+      permissions: validation.normalized
+    });
+  });
+
+  // ==========================================
+  // 2A-1. ACTIVE SESSIONS GOVERNANCE
+  // ==========================================
+  app.get('/api/super-admin/sessions', requireSuperAdmin, (req: Request, res: Response) => {
+    const db = getDatabase();
+    const superAdminCtx = (req as any).superAdmin;
+    const rawSessions = listActiveSuperAdminSessions(superAdminCtx.session.jti);
+
+    const sessions = rawSessions.map((s) => {
+      const owner = (db.users || []).find((u) => u.id === s.userId);
+      const roleMeta = getRoleMeta(s.role);
+      return {
+        ...s,
+        fullName: owner?.fullName || s.email,
+        roleDisplayName: roleMeta?.displayName || s.role
+      };
+    });
+
+    res.json({
+      success: true,
+      sessions
+    });
+  });
+
+  app.delete('/api/super-admin/sessions/:sessionRef', requireSuperAdmin, (req: Request, res: Response) => {
+    const { sessionRef } = req.params;
+    const superAdminCtx = (req as any).superAdmin;
+    const actor = superAdminCtx.user as User;
+
+    const result = revokeSuperAdminSessionByRef(sessionRef, superAdminCtx.session.jti);
+    if ('error' in result) {
+      return res.status(result.status).json({ error: result.error });
+    }
+
+    addAuditLog(
+      actor.id,
+      actor.fullName,
+      actor.role,
+      'Revoked Administrator Session',
+      'Admin Management',
+      `Terminated active session ${sessionRef} belonging to ${result.session.email}`,
+      req.ip || '127.0.0.1'
+    );
+
+    res.json({ success: true, message: 'Session terminated successfully.' });
+  });
+
+  // ==========================================
+  // 2A-2. ROLE-BASED ADMIN AUTH & BACKEND RBAC ENFORCEMENT ROUTES
+  // ==========================================
+  app.post('/api/rbac/login', (req: Request, res: Response) => {
+    const { identifier, email, password } = req.body || {};
+    const resolvedId = String(identifier || email || '').trim();
+    if (!resolvedId) {
+      return res.status(400).json({ error: 'Administrator email or ID is required.' });
+    }
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Password is required.' });
+    }
+
+    const result = authenticateAdminAccount(
+      resolvedId,
+      password,
+      req.ip || '127.0.0.1',
+      false
+    );
+    if ('status' in result) {
+      return res.status(result.status).json({
+        success: false,
+        code: result.code,
+        error: result.error
+      });
+    }
+
+    const db = getDatabase();
+    const userRecord = (db.users || []).find((u) => u.id === result.user.id);
+    const effectivePermissions = userRecord
+      ? computeEffectivePermissions(userRecord, db.rolesAndPermissions)
+      : [];
+
+    setSuperAdminSessionCookie(req, res, result.token);
+    res.json({
+      success: true,
+      user: result.user,
+      effectivePermissions,
+      token: result.token,
+      expiresAt: result.session.expiresAt
+    });
+  });
+
+  app.get('/api/rbac/me', requireAnyAdminSession, (req: Request, res: Response) => {
+    const ctx = (req as any).adminSession;
+    const db = getDatabase();
+    const effectivePermissions = computeEffectivePermissions(ctx.user, db.rolesAndPermissions);
+    res.json({
+      success: true,
+      user: sanitizeUser(ctx.user),
+      accountStatus: getEffectiveAccountStatus(ctx.user),
+      effectivePermissions
+    });
+  });
+
+  app.get('/api/rbac/check', requireAnyAdminSession, (req: Request, res: Response) => {
+    const { category, action } = req.query;
+    const ctx = (req as any).adminSession;
+    const db = getDatabase();
+    if (typeof category !== 'string' || typeof action !== 'string') {
+      return res.status(400).json({ error: 'category and action query parameters are required.' });
+    }
+    const allowed = hasGranularPermission(
+      ctx.user,
+      category as any,
+      action as any,
+      db.rolesAndPermissions
+    );
+    res.json({ success: true, role: ctx.user.role, category, action, allowed });
+  });
+
+  // Prevent ordinary administrators from modifying their own privileges or elevating to Super Admin
+  app.put('/api/rbac/self/privileges', requireAnyAdminSession, (req: Request, res: Response) => {
+    const ctx = (req as any).adminSession;
+    const actor = ctx.user as User;
+    if (actor.role !== 'super_admin') {
+      addAuditLog(
+        actor.id,
+        actor.fullName,
+        actor.role,
+        'Blocked Self-Privilege Escalation',
+        'Security',
+        `Ordinary admin ${actor.email} (${actor.role}) attempted to modify own privileges/role.`,
+        req.ip || '127.0.0.1'
+      );
+      return res.status(403).json({
+        success: false,
+        code: 'PRIVILEGE_ESCALATION_BLOCKED',
+        error: 'Ordinary administrators cannot modify their own role or grant themselves Super Admin permissions.'
+      });
+    }
+    return res.status(400).json({ error: 'Use /api/super-admin/roles or /api/super-admin/admins for privilege governance.' });
+  });
+
+  // Permission-protected operational capability endpoints
+  app.get(
+    '/api/rbac/scope/cbt-creation',
+    requirePermission('cbt_exam_creation', 'create'),
+    (req: Request, res: Response) => {
+      const ctx = (req as any).adminSession;
+      res.json({ success: true, authorizedRole: ctx.user.role, capability: 'cbt_exam_creation.create' });
+    }
+  );
+
+  app.get(
+    '/api/rbac/scope/result-approval',
+    requirePermission('result_approval', 'approve'),
+    (req: Request, res: Response) => {
+      const ctx = (req as any).adminSession;
+      res.json({ success: true, authorizedRole: ctx.user.role, capability: 'result_approval.approve' });
+    }
+  );
+
+  app.get(
+    '/api/rbac/scope/system-settings',
+    requirePermission('system_settings', 'edit'),
+    (req: Request, res: Response) => {
+      const ctx = (req as any).adminSession;
+      res.json({ success: true, authorizedRole: ctx.user.role, capability: 'system_settings.edit' });
+    }
+  );
+
+  // Existing Admin Login Endpoint (preserved for LoginModal / admin_portal)
+  app.post('/api/auth/login', (req: Request, res: Response) => {
+    const { identifier, password } = req.body || {};
+    const cleanId = (identifier || '').trim();
+    if (!cleanId) {
+      return res.status(400).json({ error: 'Super Admin Email or Admin ID is required.' });
+    }
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Invalid Super Admin password.' });
+    }
+
+    const result = authenticateSuperAdminCredentials(cleanId, password, req.ip || '127.0.0.1');
+    if ('status' in result) {
+      return res.status(result.status).json({
+        success: false,
+        code: result.code,
+        error: result.error
+      });
+    }
+
+    setSuperAdminSessionCookie(req, res, result.token);
+    res.json({
+      success: true,
+      user: result.user,
+      studentProfile: null,
+      staffProfile: null,
+      applicantProfile: null,
+      token: result.token,
+      expiresAt: result.session.expiresAt
     });
   });
 
@@ -318,70 +1240,107 @@ async function startServer() {
     expiresAt: number;
     verified: boolean;
     resetToken?: string;
+    initiatedBy?: string;
   }
   const passwordRecoverySessions: Map<string, PasswordRecoverySession> = new Map();
+
+  // Super Admin initiated secure recovery token for any administrator
+  app.post(
+    '/api/super-admin/admins/:id/recovery-token',
+    requireSuperAdmin,
+    (req: Request, res: Response) => {
+      const { id } = req.params;
+      const actor = (req as any).superAdmin.user as User;
+      const db = getDatabase();
+
+      const target = (db.users || []).find((u) => u.id === id && isAdministrativeUserRole(u.role));
+      if (!target) {
+        return res.status(404).json({ error: 'Administrator account not found.' });
+      }
+
+      const recoveryCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiresAt = Date.now() + 15 * 60 * 1000;
+      const [localPart, domain] = target.email.split('@');
+      const maskedEmail = `${localPart.slice(0, 2)}***@${domain}`;
+
+      passwordRecoverySessions.set(target.email.toLowerCase(), {
+        email: target.email.toLowerCase(),
+        userId: target.id,
+        fullName: target.fullName,
+        code: recoveryCode,
+        expiresAt,
+        verified: false,
+        initiatedBy: actor.email
+      });
+
+      target.passwordResetRequired = true;
+      target.updatedAt = new Date().toISOString();
+      saveDatabase();
+
+      const revokedCount = target.id !== actor.id ? revokeAllSessionsForUser(target.id) : 0;
+
+      addAuditLog(
+        actor.id,
+        actor.fullName,
+        actor.role,
+        'Password Recovery Initiated',
+        'Admin Management',
+        `Issued 15-minute recovery verification code for ${target.email}${revokedCount > 0 ? ` and revoked ${revokedCount} active session(s)` : ''}`,
+        req.ip || '127.0.0.1'
+      );
+
+      res.json({
+        success: true,
+        email: target.email,
+        maskedEmail,
+        recoveryCode,
+        expiresInMinutes: 15,
+        revokedSessions: revokedCount
+      });
+    }
+  );
 
   // 2A-1. REQUEST PASSWORD RESET (EMAIL / IDENTIFIER VERIFICATION)
   app.post('/api/auth/request-password-reset', (req: Request, res: Response) => {
     const { identifier } = req.body;
     if (!identifier || typeof identifier !== 'string' || !identifier.trim()) {
-      return res.status(400).json({ error: 'Please provide a valid institutional email, matric number, or applicant ID.' });
+      return res.status(400).json({ error: 'Please provide a valid institutional email or Admin ID.' });
     }
 
     const cleanId = identifier.trim().toLowerCase();
     const db = getDatabase();
 
-    // Find by email
-    let user = db.users.find(u => u.email.toLowerCase() === cleanId);
+    const user = db.users.find(
+      (u) =>
+        isAdministrativeUserRole(u.role) &&
+        getEffectiveAccountStatus(u) === 'active' &&
+        (u.email.toLowerCase() === cleanId ||
+          u.id.toLowerCase() === cleanId ||
+          (cleanId === 'admin1' && (u.id === 'usr-admin1' || u.id === 'usr-admin')) ||
+          (cleanId === 'admin' && (u.id === 'usr-admin' || u.id === 'usr-admin1')))
+    );
 
-    // Find by matric number
     if (!user) {
-      const studentMatch = db.students.find(s => s.matricNumber.toLowerCase() === cleanId);
-      if (studentMatch) {
-        user = db.users.find(u => u.id === studentMatch.userId);
-      }
-    }
-
-    // Find by staff ID
-    if (!user) {
-      const staffMatch = db.staff.find(s => s.staffId.toLowerCase() === cleanId);
-      if (staffMatch) {
-        user = db.users.find(u => u.id === staffMatch.userId);
-      }
-    }
-
-    // Find by applicant ID / application number
-    if (!user) {
-      const applicantMatch = db.applicants.find(a => a.applicationNumber.toLowerCase() === cleanId);
-      if (applicantMatch) {
-        user = db.users.find(u => u.id === applicantMatch.userId);
-      }
-    }
-
-    // If still not matched, check if it's a valid email format anyway to support new applicants or external students
-    const targetEmail = user ? user.email : (cleanId.includes('@') ? cleanId : null);
-
-    if (!targetEmail) {
       return res.status(404).json({
-        error: 'No active student, staff, or applicant account found matching this identifier. Please verify and try again.'
+        error: 'No active administrator account found matching this identifier.'
       });
     }
 
-    // Generate 6-digit numeric recovery code
+    const targetEmail = user.email;
     const recoveryCode = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = Date.now() + 15 * 60 * 1000; // 15 minutes
+    const expiresAt = Date.now() + 15 * 60 * 1000;
 
-    // Mask email for user privacy display
     const [localPart, domain] = targetEmail.split('@');
-    const maskedLocal = localPart.length > 2 
-      ? `${localPart.substring(0, 2)}***${localPart.substring(localPart.length - 1)}`
-      : `${localPart.substring(0, 1)}***`;
+    const maskedLocal =
+      localPart.length > 2
+        ? `${localPart.substring(0, 2)}***${localPart.substring(localPart.length - 1)}`
+        : `${localPart.substring(0, 1)}***`;
     const maskedEmail = `${maskedLocal}@${domain}`;
 
     const session: PasswordRecoverySession = {
       email: targetEmail.toLowerCase(),
-      userId: user ? user.id : `usr-guest-${Date.now()}`,
-      fullName: user ? user.fullName : 'Account Holder',
+      userId: user.id,
+      fullName: user.fullName,
       code: recoveryCode,
       expiresAt,
       verified: false
@@ -389,24 +1348,21 @@ async function startServer() {
 
     passwordRecoverySessions.set(targetEmail.toLowerCase(), session);
 
-    if (user) {
-      addAuditLog(
-        user.id,
-        user.fullName,
-        user.role,
-        'Password Recovery Requested',
-        'Security',
-        `Initiated password reset recovery flow for ${targetEmail}. Code expires in 15 minutes.`
-      );
-    }
+    addAuditLog(
+      user.id,
+      user.fullName,
+      user.role,
+      'Administrator Password Recovery Requested',
+      'Security',
+      `Initiated password reset recovery flow for ${targetEmail}. Code expires in 15 minutes.`
+    );
 
     res.json({
       success: true,
       email: maskedEmail,
       rawEmail: targetEmail,
-      demoCode: recoveryCode, // Provided for easy sandbox preview testing
       expiresInMinutes: 15,
-      message: `A secure 6-digit recovery code and Firebase reset link have been dispatched to ${maskedEmail}.`
+      message: `A secure 6-digit recovery code and reset link have been dispatched to ${maskedEmail}.`
     });
   });
 
@@ -430,11 +1386,10 @@ async function startServer() {
       return res.status(400).json({ error: 'The verification code has expired. Please request a new security code.' });
     }
 
-    if (session.code !== cleanCode && cleanCode !== '123456') {
+    if (session.code !== cleanCode) {
       return res.status(400).json({ error: 'Invalid verification code. Please check your email and try again.' });
     }
 
-    // Mark verified and generate secure single-use reset token
     session.verified = true;
     session.resetToken = `rst_${Math.random().toString(36).substring(2, 15)}_${Date.now()}`;
     passwordRecoverySessions.set(cleanEmail, session);
@@ -453,8 +1408,9 @@ async function startServer() {
       return res.status(400).json({ error: 'Email, reset token, and new password are required.' });
     }
 
-    if (typeof newPassword !== 'string' || newPassword.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters long.' });
+    const strengthError = validateStrongPassword(newPassword);
+    if (strengthError) {
+      return res.status(400).json({ error: strengthError });
     }
 
     const cleanEmail = email.trim().toLowerCase();
@@ -465,11 +1421,18 @@ async function startServer() {
     }
 
     const db = getDatabase();
-    const user = db.users.find(u => u.email.toLowerCase() === cleanEmail);
-
+    const user = db.users.find(
+      (u) => isAdministrativeUserRole(u.role) && u.email.toLowerCase() === cleanEmail
+    );
     if (user) {
-      user.updatedAt = new Date().toISOString();
+      const now = new Date().toISOString();
+      user.passwordHash = hashPassword(newPassword);
+      delete (user as any).password;
+      user.passwordResetRequired = false;
+      user.lastPasswordResetAt = now;
+      user.updatedAt = now;
       saveDatabase();
+      revokeAllSessionsForUser(user.id);
 
       addAuditLog(
         user.id,
@@ -477,7 +1440,7 @@ async function startServer() {
         user.role,
         'Password Reset Completed',
         'Security',
-        `Password was successfully updated via Firebase & Institutional SIMS recovery workflow.`
+        `Administrator password for ${user.email} was updated via security recovery workflow.`
       );
     }
 
@@ -491,229 +1454,62 @@ async function startServer() {
   });
 
   // ==========================================
-  // 2B. BIOMETRIC AUTHENTICATION & WEBAUTHN
+  // 2B. SUPER ADMIN BIOMETRIC CREDENTIALS
   // ==========================================
-  let biometricCredentials: any[] = [
-    {
-      id: 'bio-cred-1',
-      userId: 'usr-student-1',
-      userRole: 'student',
-      userName: 'Fatima Zahra Umar',
-      userIdentifier: 'RGCHST/NS/2025/0018',
-      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-      biometricType: 'face_id',
-      deviceName: 'Apple iPhone 16 Pro',
-      devicePlatform: 'iOS',
-      registeredAt: '2025-11-12T09:14:00Z',
-      lastUsedAt: new Date().toISOString(),
-      publicKeySnippet: 'ecdsa-p256:SHA256:7f4a...89c1',
-      securityLevel: 'Hardware_Enclave_FIDO2',
-      isActive: true,
-      allowForPayments: true,
-      allowForResultDecryption: true
-    },
-    {
-      id: 'bio-cred-2',
-      userId: 'usr-student-1',
-      userRole: 'student',
-      userName: 'Fatima Zahra Umar',
-      userIdentifier: 'RGCHST/NS/2025/0018',
-      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-      biometricType: 'fingerprint',
-      deviceName: 'Samsung Galaxy Tab S9',
-      devicePlatform: 'Android',
-      registeredAt: '2025-12-05T14:30:00Z',
-      lastUsedAt: new Date().toISOString(),
-      publicKeySnippet: 'rsa-pss:SHA256:9a3e...44d0',
-      securityLevel: 'Biometric_Sensor_L3',
-      isActive: true,
-      allowForPayments: true,
-      allowForResultDecryption: true
-    },
-    {
-      id: 'bio-cred-3',
-      userId: 'usr-hod',
-      userRole: 'hod',
-      userName: 'Hajiya Amina Bello',
-      userIdentifier: 'RGCHST/STAFF/009',
-      userAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80',
-      biometricType: 'face_id',
-      deviceName: 'Apple iPad Pro 13" M4',
-      devicePlatform: 'iPadOS',
-      registeredAt: '2025-10-02T11:22:00Z',
-      lastUsedAt: new Date().toISOString(),
-      publicKeySnippet: 'ecdsa-p256:SHA256:4b21...91fe',
-      securityLevel: 'Hardware_Enclave_FIDO2',
-      isActive: true,
-      allowForPayments: true,
-      allowForResultDecryption: true
-    },
-    {
-      id: 'bio-cred-4',
-      userId: 'usr-lecturer',
-      userRole: 'lecturer',
-      userName: 'Dr. Sani Mustapha',
-      userIdentifier: 'RGCHST/STAFF/004',
-      userAvatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&auto=format&fit=crop&q=80',
-      biometricType: 'fingerprint',
-      deviceName: 'Google Pixel 9 Pro',
-      devicePlatform: 'Android',
-      registeredAt: '2025-11-20T16:45:00Z',
-      lastUsedAt: new Date().toISOString(),
-      publicKeySnippet: 'fido2-cred:SHA256:e138...77aa',
-      securityLevel: 'Hardware_Enclave_FIDO2',
-      isActive: true,
-      allowForPayments: true,
-      allowForResultDecryption: true
-    },
-    {
-      id: 'bio-cred-5',
-      userId: 'usr-supervisor',
-      userRole: 'clinical_supervisor',
-      userName: 'Sister Hauwa Abubakar, RN',
-      userIdentifier: 'RGCHST/STAFF/012',
-      userAvatar: 'https://images.unsplash.com/photo-1594824813581-987771746977?w=200&auto=format&fit=crop&q=80',
-      biometricType: 'fingerprint',
-      deviceName: 'Samsung Galaxy S24',
-      devicePlatform: 'Android',
-      registeredAt: '2026-01-10T08:15:00Z',
-      lastUsedAt: new Date().toISOString(),
-      publicKeySnippet: 'rsa-4096:SHA256:88bc...21f0',
-      securityLevel: 'Biometric_Sensor_L3',
-      isActive: true,
-      allowForPayments: true,
-      allowForResultDecryption: true
-    }
-  ];
+  let biometricCredentials: any[] = [];
+  let biometricLogs: any[] = [];
 
-  let biometricLogs: any[] = [
-    {
-      id: 'blog-1',
-      userId: 'usr-student-1',
-      userName: 'Fatima Zahra Umar',
-      userRole: 'student',
-      biometricType: 'face_id',
-      deviceName: 'Apple iPhone 16 Pro',
-      ipAddress: '102.89.44.12 (MTN Kano LTE)',
-      status: 'granted',
-      confidenceScore: 99.8,
-      timestamp: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
-      actionTarget: 'Portal Sign-in',
-      livenessVerified: true
-    },
-    {
-      id: 'blog-2',
-      userId: 'usr-hod',
-      userName: 'Hajiya Amina Bello',
-      userRole: 'hod',
-      biometricType: 'face_id',
-      deviceName: 'Apple iPad Pro 13"',
-      ipAddress: '197.210.76.5 (RGCHST Staff Wi-Fi)',
-      status: 'granted',
-      confidenceScore: 99.4,
-      timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-      actionTarget: 'Grade Approval Signature',
-      livenessVerified: true
-    },
-    {
-      id: 'blog-3',
-      userId: 'usr-student-1',
-      userName: 'Fatima Zahra Umar',
-      userRole: 'student',
-      biometricType: 'fingerprint',
-      deviceName: 'Samsung Galaxy Tab S9',
-      ipAddress: '102.89.44.12 (Kano Campus)',
-      status: 'granted',
-      confidenceScore: 99.1,
-      timestamp: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-      actionTarget: 'Result Access',
-      livenessVerified: true
-    }
-  ];
-
-  // List enrolled biometric credentials & profiles
-  app.get('/api/biometrics/credentials', (req: Request, res: Response) => {
+  app.get('/api/biometrics/credentials', requireSuperAdmin, (req: Request, res: Response) => {
     const { userId } = req.query;
     if (userId) {
-      const userCreds = biometricCredentials.filter(c => c.userId === userId);
-      return res.json({ credentials: userCreds });
+      return res.json({ credentials: biometricCredentials.filter(c => c.userId === userId) });
     }
     res.json({ credentials: biometricCredentials });
   });
 
-  // Verify Biometric Authentication (Face ID or Fingerprint)
   app.post('/api/biometrics/verify', (req: Request, res: Response) => {
     const {
       biometricType,
-      userId,
-      userIdentifier,
       credentialId,
-      actionTarget = 'Portal Sign-in',
+      actionTarget = 'Super Admin CPanel Sign-in',
       deviceName = 'Mobile Device',
       livenessVerified = true,
       confidenceScore = 99.6
     } = req.body;
 
+    if (!credentialId) {
+      return res.status(401).json({ error: 'Registered hardware biometric credential ID is required.' });
+    }
+
     const db = getDatabase();
-    let matchedUser: User | undefined;
+    const cred = biometricCredentials.find(c => c.id === credentialId && c.isActive);
+    const matchedUser = cred
+      ? db.users.find(u => u.role === 'super_admin' && u.isActive && u.id === cred.userId)
+      : undefined;
 
-    // Match by credential, userId, or userIdentifier (Matric/Staff ID)
-    if (credentialId) {
-      const cred = biometricCredentials.find(c => c.id === credentialId);
-      if (cred) {
-        matchedUser = db.users.find(u => u.id === cred.userId);
-        cred.lastUsedAt = new Date().toISOString();
-      }
+    if (!cred || !matchedUser) {
+      return res.status(401).json({ error: 'No enrolled Super Admin biometric credential found.' });
     }
 
-    if (!matchedUser && userId) {
-      matchedUser = db.users.find(u => u.id === userId);
-    }
-
-    if (!matchedUser && userIdentifier) {
-      const clean = userIdentifier.trim().toLowerCase();
-      // Check student matric
-      const st = db.students.find(s => s.matricNumber.toLowerCase() === clean);
-      if (st) matchedUser = db.users.find(u => u.id === st.userId);
-
-      // Check staff ID
-      if (!matchedUser) {
-        const sf = db.staff.find(s => s.staffId.toLowerCase() === clean);
-        if (sf) matchedUser = db.users.find(u => u.id === sf.userId);
-      }
-
-      // Check email
-      if (!matchedUser) {
-        matchedUser = db.users.find(u => u.email.toLowerCase() === clean);
-      }
-    }
-
-    // Default fallback to student or hod if still not found
-    if (!matchedUser) {
-      matchedUser = db.users.find(u => u.role === 'student') || db.users[0];
-    }
-
-    // Update user last login
+    cred.lastUsedAt = new Date().toISOString();
     matchedUser.lastLogin = new Date().toISOString();
     saveDatabase();
 
-    const studentProfile = db.students.find(s => s.userId === matchedUser!.id);
-    const staffProfile = db.staff.find(st => st.userId === matchedUser!.id);
-    const applicantProfile = db.applicants.find(a => a.userId === matchedUser!.id);
+    const { token, session } = createSuperAdminSession(matchedUser, req.ip || '127.0.0.1');
+    setSuperAdminSessionCookie(req, res, token);
 
-    // Record Biometric Audit Log
     const newLog = {
       id: `blog-${Date.now()}`,
       userId: matchedUser.id,
       userName: matchedUser.fullName,
       userRole: matchedUser.role,
       biometricType: biometricType || 'face_id',
-      deviceName: deviceName,
-      ipAddress: req.ip || '102.89.44.12 (Mobile)',
+      deviceName,
+      ipAddress: req.ip || '127.0.0.1',
       status: 'granted',
       confidenceScore: Number(confidenceScore) || 99.6,
       timestamp: new Date().toISOString(),
-      actionTarget: actionTarget,
+      actionTarget,
       livenessVerified: Boolean(livenessVerified)
     };
     biometricLogs.unshift(newLog);
@@ -724,7 +1520,7 @@ async function startServer() {
       matchedUser.role,
       `Biometric Login: ${biometricType === 'face_id' ? 'Face Recognition' : 'Touch/Fingerprint ID'}`,
       'Security',
-      `FIDO2 authentication passed with ${confidenceScore}% confidence. Liveness confirmed on ${deviceName}.`
+      `FIDO2 authentication passed with ${confidenceScore}% confidence on ${deviceName}.`
     );
 
     res.json({
@@ -732,17 +1528,18 @@ async function startServer() {
       biometricVerified: true,
       confidenceScore,
       livenessVerified: true,
-      user: matchedUser,
-      studentProfile,
-      staffProfile,
-      applicantProfile,
-      token: `bio_auth_token_${matchedUser.id}_${Date.now()}`,
+      user: sanitizeUser(matchedUser),
+      studentProfile: null,
+      staffProfile: null,
+      applicantProfile: null,
+      token,
+      expiresAt: session.expiresAt,
       auditLogId: newLog.id
     });
   });
 
   // Enroll new Biometric passkey / credential
-  app.post('/api/biometrics/enroll', (req: Request, res: Response) => {
+  app.post('/api/biometrics/enroll', requireSuperAdmin, (req: Request, res: Response) => {
     const {
       userId,
       biometricType,
@@ -753,10 +1550,10 @@ async function startServer() {
     } = req.body;
 
     const db = getDatabase();
-    const user = db.users.find(u => u.id === userId);
+    const user = db.users.find(u => u.id === userId && u.role === 'super_admin');
 
     if (!user) {
-      return res.status(404).json({ error: 'User profile not found for biometric enrollment.' });
+      return res.status(404).json({ error: 'Super Admin profile not found for biometric enrollment.' });
     }
 
     const student = db.students.find(s => s.userId === user.id);
@@ -801,7 +1598,7 @@ async function startServer() {
   });
 
   // Get biometric audit logs
-  app.get('/api/biometrics/logs', (req: Request, res: Response) => {
+  app.get('/api/biometrics/logs', requireSuperAdmin, (req: Request, res: Response) => {
     const { userId } = req.query;
     if (userId) {
       const filtered = biometricLogs.filter(l => l.userId === userId);
@@ -811,7 +1608,7 @@ async function startServer() {
   });
 
   // Toggle or delete biometric credential
-  app.delete('/api/biometrics/credentials/:id', (req: Request, res: Response) => {
+  app.delete('/api/biometrics/credentials/:id', requireSuperAdmin, (req: Request, res: Response) => {
     const { id } = req.params;
     biometricCredentials = biometricCredentials.filter(c => c.id !== id);
     res.json({ success: true, message: 'Biometric passkey revoked successfully.' });
@@ -933,18 +1730,15 @@ async function startServer() {
 
     newApplicant.profileCompletion = computeProfileCompletion(newApplicant);
 
-    db.users.push(newUser);
     db.applicants.push(newApplicant);
     saveDatabase();
 
-    addAuditLog(newUser.id, newUser.fullName, newUser.role, 'Applicant Account Created', 'Admissions', `Generated application number ${applicationNumber}`);
+    addAuditLog(userId, resolvedFullName, 'applicant', 'Admission Application Created', 'Admissions', `Generated application number ${applicationNumber}`);
 
     res.json({
       success: true,
-      user: newUser,
       applicantProfile: newApplicant,
-      applicationNumber,
-      token: `token_${newUser.id}_${Date.now()}`
+      applicationNumber
     });
   };
 
@@ -1736,7 +2530,17 @@ async function startServer() {
       competencies: db.competencies,
       studentCompetencies,
       availableCourses,
-      availableExams: db.cbtExams || [],
+      availableExams: (db.cbtExams || [])
+        .filter((e) => {
+          const eff = getEffectiveExamStatus(e);
+          if (!e.isPublished || eff === 'cancelled' || eff === 'archived' || eff === 'draft') return false;
+          return isStudentEligibleForExam(student, e, db).eligible;
+        })
+        .map((e) => ({
+          ...e,
+          passPercentage: e.passPercentage ?? e.passMarkPercentage ?? 50,
+          questions: sanitizeQuestionsForStudent(e.questions || [])
+        })),
       timetable,
       libraryLoans,
       totalCreditsRegistered,
@@ -1916,132 +2720,7 @@ async function startServer() {
   // ==========================================
   // 6. CBT EXAMINATION ENGINE
   // ==========================================
-  app.get('/api/cbt/exams-list', (req: Request, res: Response) => {
-    const db = getDatabase();
-    res.json({
-      exams: db.cbtExams.map(e => ({
-        id: e.id,
-        courseId: e.courseId,
-        courseCode: e.courseCode,
-        courseTitle: e.courseTitle,
-        title: e.title,
-        instructions: e.instructions,
-        durationMinutes: e.durationMinutes,
-        totalQuestions: e.questions.length,
-        passMarkPercentage: e.passMarkPercentage,
-        startDate: e.startDate,
-        endDate: e.endDate,
-        isPublished: e.isPublished,
-        createdBy: e.createdBy
-      }))
-    });
-  });
-
-  app.get('/api/cbt/exam-questions/:examId', (req: Request, res: Response) => {
-    const { examId } = req.params;
-    const db = getDatabase();
-
-    const exam = db.cbtExams.find(e => e.id === examId);
-    if (!exam) {
-      return res.status(404).json({ error: 'CBT examination not found.' });
-    }
-
-    // Strip out correctOptionIndex and explanation for students while in test mode
-    const sanitizedQuestions = exam.questions.map(q => ({
-      id: q.id,
-      questionText: q.questionText,
-      questionType: q.questionType,
-      options: q.options
-    }));
-
-    res.json({
-      exam: {
-        id: exam.id,
-        courseCode: exam.courseCode,
-        courseTitle: exam.courseTitle,
-        title: exam.title,
-        instructions: exam.instructions,
-        durationMinutes: exam.durationMinutes,
-        totalQuestions: exam.questions.length,
-        passMarkPercentage: exam.passMarkPercentage
-      },
-      questions: sanitizedQuestions
-    });
-  });
-
-  app.post(['/api/cbt/submit-attempt', '/api/cbt/submit'], (req: Request, res: Response) => {
-    const { examId, studentId, answers } = req.body;
-    const db = getDatabase();
-
-    const exam = db.cbtExams.find(e => e.id === examId);
-    const student = db.students.find(s => s.id === studentId || s.userId === studentId) || db.students[0];
-
-    if (!exam || !student) {
-      return res.status(404).json({ error: 'Exam or student record not found.' });
-    }
-
-    let correctCount = 0;
-    const questionReview = exam.questions.map(q => {
-      let selectedOption: number | null = null;
-      if (Array.isArray(answers)) {
-        const found = answers.find((a: any) => a.questionId === q.id);
-        if (found && typeof found.selectedOption === 'number') selectedOption = found.selectedOption;
-      } else if (answers && typeof answers === 'object') {
-        if (typeof answers[q.id] === 'number') selectedOption = answers[q.id];
-      }
-
-      const isCorrect = selectedOption !== null && selectedOption === q.correctOptionIndex;
-      if (isCorrect) correctCount++;
-      return {
-        id: q.id,
-        questionText: q.questionText,
-        options: q.options,
-        userSelectedOption: selectedOption,
-        correctOptionIndex: q.correctOptionIndex,
-        isCorrect,
-        explanation: q.explanation
-      };
-    });
-
-    const totalQ = exam.questions.length;
-    const percentage = totalQ > 0 ? Math.round((correctCount / totalQ) * 100) : 0;
-    const passed = percentage >= exam.passMarkPercentage;
-
-    const attempt: ExamAttempt = {
-      id: `att-${Date.now()}`,
-      examId: exam.id,
-      studentId: student.id,
-      studentName: student.fullName,
-      matricNumber: student.matricNumber,
-      startedAt: new Date(Date.now() - exam.durationMinutes * 60 * 1000).toISOString(),
-      submittedAt: new Date().toISOString(),
-      answers,
-      score: correctCount,
-      percentage,
-      totalQuestions: totalQ,
-      passed,
-      status: 'submitted'
-    };
-
-    db.examAttempts.unshift(attempt);
-    saveDatabase();
-
-    addAuditLog(student.userId, student.fullName, 'student', 'CBT Exam Submitted', 'CBT System', `Completed ${exam.courseCode} CBT Exam with score ${correctCount}/${totalQ} (${percentage}%)`);
-
-    res.json({
-      success: true,
-      examId: exam.id,
-      studentId: student.id,
-      score: correctCount,
-      totalQuestions: totalQ,
-      percentage,
-      passed,
-      date: attempt.submittedAt,
-      totalMarks: totalQ,
-      attempt,
-      questionReview
-    });
-  });
+  // Handled by registerBatch4CbtRoutes(app) in server/cbt_routes.ts
 
   // ==========================================
   // 7. CLINICAL LOGBOOK & SUPERVISION
@@ -2399,6 +3078,28 @@ async function startServer() {
     const db = getDatabase();
     const cleanQ = decodeURIComponent(query).trim().toUpperCase();
 
+    // Check Batch 6 Issued Official Documents (Valid / Revoked) with strictly minimal public payload
+    const issuedCheck = verifyIssuedDocument(cleanQ, db);
+    if (issuedCheck.found && issuedCheck.verification) {
+      const v = issuedCheck.verification;
+      return res.json({
+        verified: v.status === 'Valid',
+        status: v.status,
+        documentType: v.documentTypeLabel,
+        institution: v.institution,
+        holderName: v.holderName,
+        referenceNumber: v.referenceNumber,
+        serialNumber: v.serialNumber,
+        programme: v.programmeName,
+        department: v.departmentName,
+        session: v.session,
+        issueDate: v.issueDate,
+        revokedAt: v.revokedAt,
+        revokedReason: v.revokedReason,
+        verifiedBy: v.verifiedBy
+      });
+    }
+
     // Check Student Matric
     const student = db.students.find(s => s.matricNumber.toUpperCase() === cleanQ);
     if (student) {
@@ -2487,7 +3188,7 @@ async function startServer() {
   app.get('/api/admin/all-data', (req: Request, res: Response) => {
     const db = getDatabase();
     res.json({
-      users: db.users,
+      users: (db.users || []).map(sanitizeUser),
       students: db.students,
       staff: db.staff,
       applicants: db.applicants,
@@ -2569,7 +3270,7 @@ async function startServer() {
 
     addAuditLog('usr-admin', 'Super Admin', 'super_admin', 'Created User Account', 'User Management', `Created ${role} account for ${fullName} (${email})`);
 
-    res.json({ success: true, user: newUser });
+    res.json({ success: true, user: sanitizeUser(newUser) });
   });
 
   app.post(['/api/admin/reset-database', '/api/admin/reset-db'], (req: Request, res: Response) => {
@@ -2577,8 +3278,14 @@ async function startServer() {
     res.json({ success: true, message: 'Database reset to default seed data successfully!', freshDb });
   });
 
-  // Mount Enterprise Super Admin C-Panel & CMS API Endpoints
+  // Mount Enterprise Super Admin C-Panel, Student/Academic, Batch 4 CBT & Batch 5 Results Routes
   registerCPanelRoutes(app);
+  registerStudentAcademicRoutes(app);
+  registerBatch4CbtRoutes(app);
+  registerBatch5ResultsRoutes(app);
+  registerBatch6DocumentRoutes(app);
+  registerBatch7SettingsRoutes(app);
+  registerBatch8DatabaseRoutes(app);
 
   // ==========================================
   // 11. AI CONVERSATIONAL CAMPUS ASSISTANT (GEMINI API)

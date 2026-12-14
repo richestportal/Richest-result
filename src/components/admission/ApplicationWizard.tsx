@@ -26,7 +26,6 @@ import {
   UserPlus
 } from 'lucide-react';
 import { QRCodeDisplay } from '../common/QRCodeDisplay';
-import { PasswordResetModal } from '../auth/PasswordResetModal';
 import confetti from 'canvas-confetti';
 
 interface ApplicationWizardProps {
@@ -34,21 +33,11 @@ interface ApplicationWizardProps {
 }
 
 export const ApplicationWizard: React.FC<ApplicationWizardProps> = ({ onNavigate }) => {
-  const { user, applicantProfile, refreshProfile, login } = useAuth();
-  const [currentStep, setCurrentStep] = useState<number>(user ? 1 : 0);
+  const { user, applicantProfile } = useAuth();
+  const [currentStep, setCurrentStep] = useState<number>(1);
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
-
-  // Account creation / Login tab in Step 0
-  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
-  const [authEmail, setAuthEmail] = useState('');
-  const [authPassword, setAuthPassword] = useState('');
-  const [authFullName, setAuthFullName] = useState('');
-  const [authPhone, setAuthPhone] = useState('');
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [resetModalOpen, setResetModalOpen] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -172,56 +161,7 @@ export const ApplicationWizard: React.FC<ApplicationWizardProps> = ({ onNavigate
     setFormData({ ...formData, oLevelSubjects: updated });
   };
 
-  // STEP 0: Account Creation / Login Handler
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthLoading(true);
-    setAuthError(null);
 
-    try {
-      if (authMode === 'register') {
-        const res = await fetch('/api/auth/register-applicant', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            fullName: authFullName,
-            email: authEmail,
-            phone: authPhone,
-            password: authPassword
-          })
-        });
-
-        const data = await res.json();
-        if (res.ok) {
-          setFormData(prev => ({
-            ...prev,
-            fullName: authFullName,
-            email: authEmail,
-            phone: authPhone
-          }));
-          await refreshProfile();
-          setCurrentStep(1);
-          setSavedDraftNotice(`Account created successfully! Your Application Number is ${data.applicantProfile?.applicationNumber}`);
-          setTimeout(() => setSavedDraftNotice(null), 6000);
-        } else {
-          setAuthError(data.error || 'Failed to create account.');
-        }
-      } else {
-        // Login existing
-        const ok = await login(authEmail, 'applicant');
-        if (ok) {
-          await refreshProfile();
-          setCurrentStep(1);
-        } else {
-          setAuthError('Invalid credentials. Please verify your email and password.');
-        }
-      }
-    } catch (e) {
-      setAuthError('Server error during authentication.');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
 
   // Save Application and Continue Later
   const handleSaveDraft = async () => {
@@ -287,7 +227,6 @@ export const ApplicationWizard: React.FC<ApplicationWizardProps> = ({ onNavigate
         setSubmittedApplication(data.applicant);
         setCurrentStep(7); // Final Slip Step
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-        refreshProfile();
       } else {
         const err = await res.json();
         setErrorMsg(err.error || 'Submission failed.');
@@ -394,145 +333,7 @@ export const ApplicationWizard: React.FC<ApplicationWizardProps> = ({ onNavigate
             </div>
           )}
 
-          {/* STEP 0: APPLICANT AUTHENTICATION / ACCOUNT CREATION */}
-          {currentStep === 0 && (
-            <div className="space-y-6 max-w-lg mx-auto py-4 animate-in fade-in duration-200">
-              <div className="text-center space-y-1">
-                <h2 className="text-xl font-black text-slate-900">
-                  {authMode === 'register' ? 'Create Applicant Account' : 'Applicant Portal Login'}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  {authMode === 'register'
-                    ? 'Start a new application for 2026/2027 admissions and receive your unique Application Number.'
-                    : 'Sign in to access your saved application draft or print acknowledgement slips.'}
-                </p>
-              </div>
 
-              {/* Toggle Register / Login */}
-              <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode('register'); setAuthError(null); }}
-                  className={`grow py-2 rounded-lg transition-all cursor-pointer ${
-                    authMode === 'register' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  New Applicant (Register)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setAuthMode('login'); setAuthError(null); }}
-                  className={`grow py-2 rounded-lg transition-all cursor-pointer ${
-                    authMode === 'login' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  Existing Applicant (Login)
-                </button>
-              </div>
-
-              {authError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{authError}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleAuthSubmit} className="space-y-4 text-xs">
-                {authMode === 'register' && (
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Full Legal Name (Surname First) *</label>
-                    <input
-                      type="text"
-                      required
-                      value={authFullName}
-                      onChange={e => setAuthFullName(e.target.value)}
-                      placeholder="e.g. Sani Fatima Abubakar"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    value={authEmail}
-                    onChange={e => setAuthEmail(e.target.value)}
-                    placeholder="e.g. applicant@gmail.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-
-                {authMode === 'register' && (
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Mobile Phone Number *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={authPhone}
-                      onChange={e => setAuthPhone(e.target.value)}
-                      placeholder="e.g. 08031234567"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="block font-semibold text-slate-700">Account Password *</label>
-                    {authMode === 'login' && (
-                      <button
-                        type="button"
-                        onClick={() => setResetModalOpen(true)}
-                        className="text-xs text-emerald-600 hover:text-emerald-700 font-medium hover:underline cursor-pointer"
-                      >
-                        Forgot Password?
-                      </button>
-                    )}
-                  </div>
-                  <input
-                    type="password"
-                    required
-                    value={authPassword}
-                    onChange={e => setAuthPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
-                >
-                  {authLoading ? (
-                    <span>Authenticating...</span>
-                  ) : authMode === 'register' ? (
-                    <>
-                      <UserPlus className="w-4 h-4" />
-                      <span>Create Account & Start Application</span>
-                    </>
-                  ) : (
-                    <>
-                      <LogIn className="w-4 h-4" />
-                      <span>Sign In & Continue Application</span>
-                    </>
-                  )}
-                </button>
-              </form>
-
-              <div className="pt-2 text-center">
-                <button
-                  type="button"
-                  onClick={() => setCurrentStep(1)}
-                  className="text-xs text-slate-500 hover:text-slate-800 underline"
-                >
-                  Continue as Guest for Now →
-                </button>
-              </div>
-            </div>
-          )}
 
           {/* STEP 1: PERSONAL & BIO DATA */}
           {currentStep === 1 && (
@@ -1263,10 +1064,10 @@ export const ApplicationWizard: React.FC<ApplicationWizardProps> = ({ onNavigate
                   </button>
 
                   <button
-                    onClick={() => onNavigate('applicant_portal')}
+                    onClick={() => onNavigate('home')}
                     className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
-                    <span>Proceed to Application Dashboard</span>
+                    <span>Return to College Homepage</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -1275,17 +1076,6 @@ export const ApplicationWizard: React.FC<ApplicationWizardProps> = ({ onNavigate
           )}
         </div>
       </div>
-
-      {/* Password Reset Modal */}
-      <PasswordResetModal
-        isOpen={resetModalOpen}
-        onClose={() => setResetModalOpen(false)}
-        initialIdentifier={authEmail}
-        onSuccessLogin={(resolvedEmail) => {
-          if (resolvedEmail) setAuthEmail(resolvedEmail);
-          setResetModalOpen(false);
-        }}
-      />
     </div>
   );
 };

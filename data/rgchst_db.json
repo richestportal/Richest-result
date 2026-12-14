@@ -2,130 +2,22 @@
   "users": [
     {
       "id": "usr-admin",
-      "email": "admin@rgchst.edu.ng",
-      "fullName": "Dr. Mansur Aliyu Gerawa",
+      "email": "wizardmaster979@gmail.com",
+      "fullName": "Abdullahi Saidu Yakasai",
       "role": "super_admin",
-      "phoneNumber": "+234 803 000 1122",
+      "phoneNumber": "+2349060938835",
       "isActive": true,
       "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
-      "lastLogin": "2026-08-31T08:07:16.263Z"
-    },
-    {
-      "id": "usr-provost",
-      "email": "provost@rgchst.edu.ng",
-      "fullName": "Ismail Abdulrasheed",
-      "role": "provost",
-      "phoneNumber": "+234 803 111 2233",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-registrar",
-      "email": "registrar@rgchst.edu.ng",
-      "fullName": "Mal. Abubakar Sadiq Umar",
-      "role": "registrar",
-      "phoneNumber": "+234 803 222 3344",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-bursar",
-      "email": "bursar@rgchst.edu.ng",
-      "fullName": "Hajiya Maryam Garba Kano",
-      "role": "bursar",
-      "phoneNumber": "+234 803 333 4455",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-exam",
-      "email": "exam@rgchst.edu.ng",
-      "fullName": "Dr. Garba Shehu Rano",
-      "role": "exam_officer",
-      "phoneNumber": "+234 803 444 5566",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-admission",
-      "email": "admissions@rgchst.edu.ng",
-      "fullName": "Mrs. Safiya Ahmed Bichi",
-      "role": "admission_officer",
-      "phoneNumber": "+234 803 555 6677",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-hod",
-      "email": "hod.nursing@rgchst.edu.ng",
-      "fullName": "Hajiya Amina Bello",
-      "role": "hod",
-      "departmentId": "dept-1",
-      "phoneNumber": "+234 803 666 7788",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-lecturer",
-      "email": "lecturer@rgchst.edu.ng",
-      "fullName": "Dr. Sani Mustapha",
-      "role": "lecturer",
-      "departmentId": "dept-1",
-      "phoneNumber": "+234 803 777 8899",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-supervisor",
-      "email": "clinical@rgchst.edu.ng",
-      "fullName": "Sister Hauwa Abubakar, RN, FWACN",
-      "role": "clinical_supervisor",
-      "departmentId": "dept-1",
-      "phoneNumber": "+234 803 888 9900",
-      "isActive": true,
-      "createdAt": "2025-01-01T08:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1594824813576-0e1b12b591b6?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-student-1",
-      "email": "fatima.umar@student.rgchst.edu.ng",
-      "fullName": "Fatima Zahra Umar",
-      "role": "student",
-      "departmentId": "dept-1",
-      "phoneNumber": "+234 814 555 1212",
-      "isActive": true,
-      "createdAt": "2025-02-10T10:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=200&auto=format&fit=crop&q=80",
-      "updatedAt": "2026-09-10T07:47:35.798Z"
-    },
-    {
-      "id": "usr-student-2",
-      "email": "usman.kabir@student.rgchst.edu.ng",
-      "fullName": "Usman Kabir Rano",
-      "role": "student",
-      "departmentId": "dept-3",
-      "phoneNumber": "+234 813 666 3434",
-      "isActive": true,
-      "createdAt": "2025-02-10T10:00:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80"
-    },
-    {
-      "id": "usr-applicant-1",
-      "email": "applicant@gmail.com",
-      "fullName": "Dr. Mansur Aliyu Gerawa",
-      "role": "applicant",
-      "phoneNumber": "+234 802 999 8877",
-      "isActive": true,
-      "createdAt": "2026-01-15T09:30:00Z",
-      "passportUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&auto=format&fit=crop&q=80"
+      "passportUrl": "/assets/aistudio/Screenshot_2026-12-14-11-53-51-283-edit_com.miui.gallery_d461e76c.jpg",
+      "lastLogin": "2026-12-14T11:24:06.654Z",
+      "passwordHash": "scrypt$28128ab58fe9b30a780a0b2fd0726680$117ff648e7d90c6357ae212aaeaeaa7d075161c9309744a8e3f37155ff6879c814bb6ba88ebbd88b78de49fc065a2f9e7c8c0e3c2c1e140879f460eefc148bb5",
+      "updatedAt": "2026-12-14T11:23:50.668Z",
+      "accountStatus": "active",
+      "phone": "2349060938835",
+      "address": "Yakasai opposite Gidan Inuwa Me Mai along Kurmawa Central Prison, Kano, Nigeria",
+      "designation": "Chief ICT Officer & Super Administrator",
+      "passwordResetRequired": false,
+      "lastPasswordResetAt": "2026-12-14T11:23:50.668Z"
     }
   ],
   "faculties": [
@@ -158,7 +50,9 @@
       "code": "NS",
       "name": "Department of Nursing Science",
       "hodName": "Hajiya Amina Bello, MSc (Nursing)",
-      "hodEmail": "amina.bello@rgchst.edu.ng"
+      "hodEmail": "amina.bello@rgchst.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-2",
@@ -166,7 +60,9 @@
       "code": "MW",
       "name": "Department of Midwifery",
       "hodName": "Mrs. Zainab Sani, RM, MSc",
-      "hodEmail": "zainab.sani@rgchst.edu.ng"
+      "hodEmail": "zainab.sani@rgchst.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-3",
@@ -174,7 +70,9 @@
       "code": "CHE",
       "name": "Department of Community Health",
       "hodName": "Mal. Mukhtar Danladi, CHO, MPH",
-      "hodEmail": "mukhtar.danladi@rgchst.edu.ng"
+      "hodEmail": "mukhtar.danladi@rgchst.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-4",
@@ -182,7 +80,9 @@
       "code": "PH",
       "name": "Department of Public Health Technology",
       "hodName": "Dr. Usman Aliyu, DrPH",
-      "hodEmail": "usman.aliyu@rgchst.edu.ng"
+      "hodEmail": "usman.aliyu@rgchst.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-5",
@@ -190,7 +90,9 @@
       "code": "MLT",
       "name": "Department of Medical Laboratory Technician",
       "hodName": "Mal. Idris Baba, AMLSCN",
-      "hodEmail": "idris.baba@rgchst.edu.ng"
+      "hodEmail": "idris.baba@rgchst.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-6",
@@ -198,7 +100,9 @@
       "code": "PHT",
       "name": "Department of Pharmacy Technician",
       "hodName": "Pharm. Kabiru Musa, B.Pharm, MSc",
-      "hodEmail": "kabiru.musa@rgchst.edu.ng"
+      "hodEmail": "kabiru.musa@rgchst.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-7",
@@ -206,7 +110,9 @@
       "code": "EVH",
       "name": "Department of Environmental Health Technology",
       "hodName": "Sanitarian Lawal Garba, MSc, REHO",
-      "hodEmail": "lawal.garba@rigchest.edu.ng"
+      "hodEmail": "lawal.garba@rigchest.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-8",
@@ -214,7 +120,9 @@
       "code": "HIM",
       "name": "Department of Health Information Management",
       "hodName": "Mrs. Halima Zubairu, HND, BSc",
-      "hodEmail": "halima.zubairu@rigchest.edu.ng"
+      "hodEmail": "halima.zubairu@rigchest.edu.ng",
+      "isActive": true,
+      "status": "active"
     },
     {
       "id": "dept-9",
@@ -222,7 +130,9 @@
       "code": "DNT",
       "name": "Department of Dental Health Therapy",
       "hodName": "Dr. Nura Yakubu, BDS",
-      "hodEmail": "nura.yakubu@rigchest.edu.ng"
+      "hodEmail": "nura.yakubu@rigchest.edu.ng",
+      "isActive": true,
+      "status": "active"
     }
   ],
   "programmes": [
@@ -408,7 +318,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-1",
-      "lecturerName": "Hajiya Amina Bello, MSc"
+      "lecturerName": "Hajiya Amina Bello, MSc",
+      "isActive": true
     },
     {
       "id": "crs-2",
@@ -421,7 +332,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-2",
-      "lecturerName": "Dr. Sani Mustapha, MBBS"
+      "lecturerName": "Dr. Sani Mustapha, MBBS",
+      "isActive": true
     },
     {
       "id": "crs-3",
@@ -434,7 +346,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-2",
-      "lecturerName": "Dr. Sani Mustapha, MBBS"
+      "lecturerName": "Dr. Sani Mustapha, MBBS",
+      "isActive": true
     },
     {
       "id": "crs-4",
@@ -447,7 +360,8 @@
       "semester": 1,
       "courseType": "General",
       "lecturerId": "staff-3",
-      "lecturerName": "Mal. Bashir Lawan, MSc"
+      "lecturerName": "Mal. Bashir Lawan, MSc",
+      "isActive": true
     },
     {
       "id": "crs-5",
@@ -460,7 +374,8 @@
       "semester": 1,
       "courseType": "General",
       "lecturerId": "staff-3",
-      "lecturerName": "Mal. Bashir Lawan, MSc"
+      "lecturerName": "Mal. Bashir Lawan, MSc",
+      "isActive": true
     },
     {
       "id": "crs-6",
@@ -473,7 +388,8 @@
       "semester": 1,
       "courseType": "General",
       "lecturerId": "staff-4",
-      "lecturerName": "Mrs. Aisha Haruna, MA"
+      "lecturerName": "Mrs. Aisha Haruna, MA",
+      "isActive": true
     },
     {
       "id": "crs-7",
@@ -486,7 +402,8 @@
       "semester": 1,
       "courseType": "Clinical",
       "lecturerId": "staff-1",
-      "lecturerName": "Hajiya Amina Bello, MSc"
+      "lecturerName": "Hajiya Amina Bello, MSc",
+      "isActive": true
     },
     {
       "id": "crs-8",
@@ -499,7 +416,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-5",
-      "lecturerName": "Mal. Mukhtar Danladi, MPH"
+      "lecturerName": "Mal. Mukhtar Danladi, MPH",
+      "isActive": true
     },
     {
       "id": "crs-9",
@@ -512,7 +430,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-6",
-      "lecturerName": "Mal. Idris Baba, AMLSCN"
+      "lecturerName": "Mal. Idris Baba, AMLSCN",
+      "isActive": true
     },
     {
       "id": "crs-10",
@@ -525,7 +444,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-7",
-      "lecturerName": "Pharm. Kabiru Musa, MSc"
+      "lecturerName": "Pharm. Kabiru Musa, MSc",
+      "isActive": true
     },
     {
       "id": "crs-11",
@@ -538,7 +458,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-1",
-      "lecturerName": "Hajiya Amina Bello, MSc"
+      "lecturerName": "Hajiya Amina Bello, MSc",
+      "isActive": true
     },
     {
       "id": "crs-12",
@@ -551,7 +472,8 @@
       "semester": 1,
       "courseType": "Core",
       "lecturerId": "staff-6",
-      "lecturerName": "Mal. Idris Baba, AMLSCN"
+      "lecturerName": "Mal. Idris Baba, AMLSCN",
+      "isActive": true
     },
     {
       "id": "crs-13",
@@ -564,7 +486,8 @@
       "semester": 1,
       "courseType": "Clinical",
       "lecturerId": "staff-8",
-      "lecturerName": "Sister Hauwa Abubakar, RN"
+      "lecturerName": "Sister Hauwa Abubakar, RN",
+      "isActive": true
     }
   ],
   "students": [
@@ -950,7 +873,11 @@
       "lecturerId": "staff-1",
       "lecturerName": "Hajiya Amina Bello, MSc",
       "updatedAt": "2025-07-20T12:00:00Z",
-      "publishedAt": "2025-08-01T08:00:00Z"
+      "publishedAt": "2025-08-01T08:00:00Z",
+      "departmentId": "dept-1",
+      "sourceType": "manual",
+      "approvalHistory": [],
+      "correctionHistory": []
     },
     {
       "id": "res-2",
@@ -974,7 +901,11 @@
       "lecturerId": "staff-2",
       "lecturerName": "Dr. Sani Mustapha, MBBS",
       "updatedAt": "2025-07-20T12:00:00Z",
-      "publishedAt": "2025-08-01T08:00:00Z"
+      "publishedAt": "2025-08-01T08:00:00Z",
+      "departmentId": "dept-1",
+      "sourceType": "manual",
+      "approvalHistory": [],
+      "correctionHistory": []
     },
     {
       "id": "res-3",
@@ -998,7 +929,11 @@
       "lecturerId": "staff-2",
       "lecturerName": "Dr. Sani Mustapha, MBBS",
       "updatedAt": "2025-07-20T12:00:00Z",
-      "publishedAt": "2025-08-01T08:00:00Z"
+      "publishedAt": "2025-08-01T08:00:00Z",
+      "departmentId": "dept-1",
+      "sourceType": "manual",
+      "approvalHistory": [],
+      "correctionHistory": []
     },
     {
       "id": "res-4",
@@ -1023,7 +958,11 @@
       "lecturerId": "staff-1",
       "lecturerName": "Hajiya Amina Bello, MSc",
       "updatedAt": "2025-07-20T12:00:00Z",
-      "publishedAt": "2025-08-01T08:00:00Z"
+      "publishedAt": "2025-08-01T08:00:00Z",
+      "departmentId": "dept-1",
+      "sourceType": "manual",
+      "approvalHistory": [],
+      "correctionHistory": []
     }
   ],
   "invoices": [
@@ -1284,7 +1223,45 @@
           "correctOptionIndex": 1,
           "explanation": "Active listening involves focused non-verbal engagement, reflection, and validating patient verbalization."
         }
-      ]
+      ],
+      "departmentId": "dept-1",
+      "level": 100,
+      "session": "2025/2026",
+      "examType": "Test",
+      "status": "active",
+      "isActive": true,
+      "totalMarks": 10,
+      "passMark": 6,
+      "examDate": "2025-03-01",
+      "settings": {
+        "randomizeQuestions": false,
+        "randomizeOptions": false,
+        "navigationRule": "free",
+        "attemptLimit": 1,
+        "autoSubmitOnTimeout": true,
+        "resultVisibility": "immediate",
+        "allowPauseResume": true,
+        "maxTabSwitchWarnings": 3,
+        "deliveryMode": "hybrid"
+      },
+      "assignmentRules": {
+        "courseIds": [
+          "crs-1"
+        ],
+        "departmentIds": [
+          "dept-1"
+        ],
+        "levels": [
+          100
+        ],
+        "sessions": [
+          "2025/2026"
+        ],
+        "approvedGroupIds": [],
+        "explicitStudentIds": [],
+        "requireRegistered": false,
+        "requireFeeClearance": false
+      }
     }
   ],
   "examAttempts": [
@@ -1342,7 +1319,9 @@
       "percentage": 100,
       "totalQuestions": 10,
       "passed": true,
-      "status": "submitted"
+      "status": "submitted",
+      "syncMode": "online",
+      "syncStatus": "synced"
     }
   ],
   "attendanceRecords": [
@@ -2006,6 +1985,270 @@
   ],
   "auditLogs": [
     {
+      "id": "aud-1797247446905-565",
+      "userId": "usr-admin",
+      "userName": "wizardmaster979@gmail.com",
+      "userRole": "super_admin",
+      "action": "Super Admin Logout",
+      "module": "Authentication",
+      "details": "Terminated active session cleanly.",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-14T11:24:06.905Z"
+    },
+    {
+      "id": "aud-1797247446884-161",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-14T11:24:06.884Z"
+    },
+    {
+      "id": "aud-1797247446667-786",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Super Admin CPanel Login",
+      "module": "Authentication",
+      "details": "Authenticated successfully as super_admin (session expires 2026-12-14T11:54:06.659Z)",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-14T11:24:06.667Z"
+    },
+    {
+      "id": "aud-1797246679557-282",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:11:19.557Z"
+    },
+    {
+      "id": "aud-1797246676242-389",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:11:16.242Z"
+    },
+    {
+      "id": "aud-1797246673344-59",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:11:13.344Z"
+    },
+    {
+      "id": "aud-1797246667876-574",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:11:07.876Z"
+    },
+    {
+      "id": "aud-1797246630639-382",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:10:30.639Z"
+    },
+    {
+      "id": "aud-1797246625352-381",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:10:25.352Z"
+    },
+    {
+      "id": "aud-1797246622434-324",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:10:22.434Z"
+    },
+    {
+      "id": "aud-1797246605120-272",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:10:05.120Z"
+    },
+    {
+      "id": "aud-1797246589969-965",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:09:49.969Z"
+    },
+    {
+      "id": "aud-1797246582731-230",
+      "userId": "usr-admin",
+      "userName": "Abdullahi Saidu Yakasai",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for wizardmaster979@gmail.com",
+      "ipAddress": "169.254.169.126",
+      "timestamp": "2026-12-14T11:09:42.731Z"
+    },
+    {
+      "id": "aud-1797149235873-249",
+      "userId": "usr-admin",
+      "userName": "admin@rgchst.edu.ng",
+      "userRole": "super_admin",
+      "action": "Super Admin Logout",
+      "module": "Authentication",
+      "details": "Super Admin terminated active session cleanly.",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:07:15.873Z"
+    },
+    {
+      "id": "aud-1797149235774-410",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Super Admin CPanel Login",
+      "module": "Authentication",
+      "details": "Authenticated to Super Admin CPanel (session expires 2026-12-13T08:37:15.773Z)",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:07:15.774Z"
+    },
+    {
+      "id": "aud-1797149235694-619",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for admin@rgchst.edu.ng",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:07:15.694Z"
+    },
+    {
+      "id": "aud-1797149216088-763",
+      "userId": "usr-admin",
+      "userName": "admin@rgchst.edu.ng",
+      "userRole": "super_admin",
+      "action": "Super Admin Logout",
+      "module": "Authentication",
+      "details": "Super Admin terminated active session cleanly.",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:06:56.088Z"
+    },
+    {
+      "id": "aud-1797149215999-266",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Super Admin CPanel Login",
+      "module": "Authentication",
+      "details": "Authenticated to Super Admin CPanel (session expires 2026-12-13T08:36:55.999Z)",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:06:55.999Z"
+    },
+    {
+      "id": "aud-1797149215925-421",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for admin@rgchst.edu.ng",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:06:55.925Z"
+    },
+    {
+      "id": "aud-1797149041418-602",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Super Admin Provisioned (CLI)",
+      "module": "Security",
+      "details": "Updated scrypt credential hash for admin@rgchst.edu.ng",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-13T08:04:01.418Z"
+    },
+    {
+      "id": "aud-1797091846628-137",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Super Admin CPanel Login",
+      "module": "Authentication",
+      "details": "Authenticated to Super Admin CPanel (session expires 2026-12-12T16:10:51.627Z)",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-12T16:10:46.628Z"
+    },
+    {
+      "id": "aud-1797091840052-801",
+      "userId": "usr-admin",
+      "userName": "admin@rgchst.edu.ng",
+      "userRole": "super_admin",
+      "action": "Super Admin Logout",
+      "module": "Authentication",
+      "details": "Super Admin terminated active session cleanly.",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-12T16:10:40.052Z"
+    },
+    {
+      "id": "aud-1797091840048-538",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Super Admin CPanel Login",
+      "module": "Authentication",
+      "details": "Authenticated to Super Admin CPanel (session expires 2026-12-12T16:40:40.048Z)",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-12T16:10:40.048Z"
+    },
+    {
+      "id": "aud-1797091840044-107",
+      "userId": "usr-admin",
+      "userName": "Dr. Mansur Aliyu Gerawa",
+      "userRole": "super_admin",
+      "action": "Failed Super Admin Login",
+      "module": "Security",
+      "details": "Incorrect password attempt for admin@rgchst.edu.ng",
+      "ipAddress": "127.0.0.1",
+      "timestamp": "2026-12-12T16:10:40.044Z"
+    },
+    {
       "id": "aud-1789026455799-692",
       "userId": "usr-student-1",
       "userName": "Fatima Zahra Umar",
@@ -2147,7 +2390,73 @@
         "gradePoint": 0,
         "description": "Fail"
       }
-    ]
+    ],
+    "directorName": "Eng. Nuhu Bala",
+    "directorTitle": "School Director",
+    "ictOfficerName": "Abdullahi Saidu Yakasai",
+    "ictOfficerTitle": "Chief ICT Officer & Head of Digital Infrastructure",
+    "aiProviderMode": "auto",
+    "gradingPolicy": {
+      "isConfigured": false,
+      "enableGpaCgpa": false
+    },
+    "abbreviation": "RICHEST",
+    "mission": "To provide world-class, accessible, and practical healthcare education through cutting-edge simulation technologies, rigorous clinical practicum, and dedicated faculty, preparing certified health champions equipped to transform public health systems.",
+    "vision": "To be the foremost center of excellence in healthcare workforce training, clinical research, and community health development in Northern Nigeria.",
+    "branding": {
+      "primaryColor": "#062E22",
+      "secondaryColor": "#10B981",
+      "dashboardTheme": "forest_green_light",
+      "watermarkText": "RGCHEST KANO OFFICIAL RECORD",
+      "showWatermark": false,
+      "headerStyle": "forest_bar",
+      "footerTagline": "Knowledge For Serving Humanity — Accredited Health Education Institution",
+      "portalIdentityName": "RICHEST Portal & Academic Management System"
+    },
+    "academicSettings": {
+      "registrationStartDate": "",
+      "registrationEndDate": "",
+      "examPeriodStartDate": "",
+      "examPeriodEndDate": "",
+      "calendarSummaryNote": "Academic calendar dates follow Governing Council approvals."
+    },
+    "admissionSettings": {
+      "applicationStartDate": "",
+      "applicationEndDate": "",
+      "generalRequirements": "Five (5) O-Level credits in English Language, Mathematics, Biology, Chemistry, and Physics (WAEC/NECO/NABTEB) in not more than two sittings unless programme rules specify otherwise.",
+      "defaultConditions": "Provisional admission is subject to credential verification, medical fitness clearance, and formal registration before closing date.",
+      "approvalWorkflow": "admissions_officer_then_registrar",
+      "admissionAnnouncement": ""
+    },
+    "cbtSettings": {
+      "defaultDurationMinutes": 60,
+      "defaultNavigationRule": "free",
+      "defaultRandomizeQuestions": true,
+      "defaultRandomizeOptions": true,
+      "defaultAutoSubmitOnTimeout": true,
+      "defaultResultVisibility": "after_close",
+      "defaultInstructions": "Read every question carefully. Do not refresh the browser or open external tabs during active examination sessions.",
+      "onlineEnabled": true,
+      "offlineSyncEnabled": true,
+      "offlineSyncIntervalMinutes": 5
+    },
+    "resultsSettings": {
+      "approvalWorkflow": "lecturer_hod_exam_publish",
+      "defaultPublishedVisibleToStudents": true,
+      "resultSheetHeaderNote": "Official Senate/Academic Board Approved Result Record",
+      "includeGradeBreakdownOnSheet": true,
+      "showRankOrStanding": false
+    },
+    "notificationSettings": {
+      "systemAnnouncementEnabled": true,
+      "admissionNotificationsEnabled": true,
+      "examAnnouncementsEnabled": true,
+      "resultPublicationAlertsEnabled": true,
+      "adminAlertsEnabled": true,
+      "maintenanceAnnouncementsEnabled": true,
+      "bannerAnnouncement": "",
+      "maintenanceNotice": ""
+    }
   },
   "practicalPostings": [
     {
@@ -2939,8 +3248,8 @@
       "cta1Label": "Apply for 2025/2026 Admission",
       "cta1TargetView": "admission_wizard",
       "cta1Active": true,
-      "cta2Label": "Student & Staff Portal",
-      "cta2TargetView": "portal_login",
+      "cta2Label": "Super Admin CPanel",
+      "cta2TargetView": "admin_portal",
       "cta2Active": true,
       "backgroundImageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1920&auto=format&fit=crop&q=80",
       "announcementTickerActive": true
@@ -3422,53 +3731,104 @@
     "alumniPortal": true,
     "maintenanceMode": false,
     "maintenanceNotice": "RIGCHEST Kano Portal is currently undergoing scheduled institutional server optimization.",
-    "maintenanceUntil": "2026-09-15T06:00:00Z"
+    "maintenanceUntil": "2026-09-15T06:00:00Z",
+    "admissionStatusChecker": true,
+    "practicalPostings": true,
+    "programmesDirectory": true,
+    "staffDirectory": true,
+    "academicCalendar": true,
+    "newsAndEvents": true,
+    "facilityReservation": true,
+    "campusMap": true,
+    "downloadCenter": true,
+    "documentVerification": true,
+    "level100StudentsList": true,
+    "newsletterSignup": true,
+    "provostOffice": true,
+    "directorOffice": true,
+    "ictDepartment": true,
+    "aiAssistant": true,
+    "remitaLookup": true,
+    "emergencyHelpFab": true,
+    "darkModeToggle": true,
+    "roleSwitcherBar": false
   },
   "rolesAndPermissions": [
     {
       "role": "super_admin",
-      "displayName": "Super Administrator (Root Authority)",
-      "description": "Root authority with unrestricted CRUD power over all website content, CMS pages, student records, staff accounts, academic results, finance, and system settings.",
+      "displayName": "Super Admin",
+      "description": "Highest governance authority with full control over administrator accounts, RBAC policies, academic operations, security logs, and system settings.",
       "permissions": [
-        "website.homepage.edit",
-        "website.pages.create",
-        "website.pages.edit",
-        "website.pages.delete",
-        "website.pages.publish",
-        "website.menus.manage",
-        "website.buttons.manage",
-        "website.media.manage",
-        "academics.faculties.manage",
-        "academics.departments.manage",
-        "academics.programmes.manage",
-        "academics.courses.manage",
-        "academics.sessions.manage",
-        "results.view",
-        "results.edit",
-        "results.approve",
-        "results.publish",
-        "results.lock",
-        "students.view",
-        "students.create",
-        "students.edit",
-        "students.delete",
-        "students.suspend",
-        "students.export",
-        "staff.view",
-        "staff.create",
-        "staff.edit",
-        "staff.delete",
-        "finance.view",
-        "finance.manage",
-        "finance.reports",
-        "announcements.broadcast",
-        "notifications.send",
-        "settings.general.edit",
-        "settings.branding.edit",
-        "settings.features.toggle",
-        "settings.backup.export",
-        "settings.backup.restore",
-        "audit.view"
+        "dashboard_access.view",
+        "student_registration.view",
+        "student_registration.create",
+        "student_registration.edit",
+        "student_registration.approve",
+        "student_registration.delete",
+        "student_records.view",
+        "student_records.create",
+        "student_records.edit",
+        "student_records.approve",
+        "student_records.delete",
+        "admission_management.view",
+        "admission_management.create",
+        "admission_management.edit",
+        "admission_management.approve",
+        "admission_management.delete",
+        "course_management.view",
+        "course_management.create",
+        "course_management.edit",
+        "course_management.approve",
+        "course_management.delete",
+        "department_management.view",
+        "department_management.create",
+        "department_management.edit",
+        "department_management.approve",
+        "department_management.delete",
+        "academic_session.view",
+        "academic_session.create",
+        "academic_session.edit",
+        "academic_session.approve",
+        "academic_session.delete",
+        "cbt_exam_creation.view",
+        "cbt_exam_creation.create",
+        "cbt_exam_creation.edit",
+        "cbt_exam_creation.approve",
+        "cbt_exam_creation.delete",
+        "question_bank.view",
+        "question_bank.create",
+        "question_bank.edit",
+        "question_bank.approve",
+        "question_bank.delete",
+        "exam_monitoring.view",
+        "exam_monitoring.create",
+        "exam_monitoring.edit",
+        "exam_monitoring.approve",
+        "result_processing.view",
+        "result_processing.create",
+        "result_processing.edit",
+        "result_processing.approve",
+        "result_processing.delete",
+        "result_approval.view",
+        "result_approval.approve",
+        "document_generation.view",
+        "document_generation.create",
+        "document_generation.edit",
+        "document_generation.approve",
+        "document_generation.delete",
+        "document_templates.view",
+        "document_templates.create",
+        "document_templates.edit",
+        "document_templates.approve",
+        "document_templates.delete",
+        "reports.view",
+        "reports.create",
+        "reports.edit",
+        "system_settings.view",
+        "system_settings.create",
+        "system_settings.edit",
+        "system_settings.approve",
+        "system_settings.delete"
       ]
     },
     {
@@ -3532,12 +3892,22 @@
     },
     {
       "role": "lecturer",
-      "displayName": "Course Lecturer / Faculty",
-      "description": "Course delivery, lecture notes, CBT question banks, and student continuous assessment score uploads.",
+      "displayName": "Lecturer",
+      "description": "Prepares course CBT examinations, authors question banks, and submits draft continuous assessment and examination scores for moderation.",
       "permissions": [
-        "results.view",
-        "results.edit",
-        "students.view"
+        "dashboard_access.view",
+        "student_records.view",
+        "course_management.view",
+        "cbt_exam_creation.view",
+        "cbt_exam_creation.create",
+        "cbt_exam_creation.edit",
+        "question_bank.view",
+        "question_bank.create",
+        "question_bank.edit",
+        "result_processing.view",
+        "result_processing.create",
+        "result_processing.edit",
+        "reports.view"
       ]
     },
     {
@@ -3548,6 +3918,125 @@
         "student.portal.access",
         "student.results.view",
         "student.payments.make"
+      ]
+    },
+    {
+      "role": "admin",
+      "displayName": "Admin",
+      "description": "Operational college administrator overseeing student records, admissions, courses, departments, documents, and institutional reports without root privilege control.",
+      "permissions": [
+        "dashboard_access.view",
+        "student_registration.view",
+        "student_registration.create",
+        "student_registration.edit",
+        "student_records.view",
+        "student_records.create",
+        "student_records.edit",
+        "admission_management.view",
+        "admission_management.edit",
+        "course_management.view",
+        "course_management.create",
+        "course_management.edit",
+        "department_management.view",
+        "department_management.edit",
+        "academic_session.view",
+        "academic_session.edit",
+        "document_generation.view",
+        "document_generation.create",
+        "document_templates.view",
+        "reports.view",
+        "reports.create"
+      ]
+    },
+    {
+      "role": "cbt_coordinator",
+      "displayName": "CBT Coordinator",
+      "description": "Coordinates computer-based examinations, configures CBT schedules and question banks, and oversees live examination hall monitoring.",
+      "permissions": [
+        "dashboard_access.view",
+        "course_management.view",
+        "cbt_exam_creation.view",
+        "cbt_exam_creation.create",
+        "cbt_exam_creation.edit",
+        "cbt_exam_creation.approve",
+        "question_bank.view",
+        "question_bank.create",
+        "question_bank.edit",
+        "question_bank.approve",
+        "question_bank.delete",
+        "exam_monitoring.view",
+        "exam_monitoring.create",
+        "exam_monitoring.edit",
+        "exam_monitoring.approve",
+        "reports.view"
+      ]
+    },
+    {
+      "role": "admissions_officer",
+      "displayName": "Admissions Officer",
+      "description": "Handles prospective applicant screening, credential verification, student registration intake, and admission letter generation.",
+      "permissions": [
+        "dashboard_access.view",
+        "student_registration.view",
+        "student_registration.create",
+        "student_registration.edit",
+        "student_registration.approve",
+        "student_records.view",
+        "student_records.create",
+        "admission_management.view",
+        "admission_management.create",
+        "admission_management.edit",
+        "admission_management.approve",
+        "document_generation.view",
+        "document_generation.create",
+        "reports.view"
+      ]
+    },
+    {
+      "role": "exam_officer",
+      "displayName": "Examination Officer",
+      "description": "Oversees examination monitoring, semester score collation, result verification and approval workflows, and official result statements.",
+      "permissions": [
+        "dashboard_access.view",
+        "student_records.view",
+        "course_management.view",
+        "academic_session.view",
+        "exam_monitoring.view",
+        "exam_monitoring.edit",
+        "exam_monitoring.approve",
+        "result_processing.view",
+        "result_processing.create",
+        "result_processing.edit",
+        "result_processing.approve",
+        "result_approval.view",
+        "result_approval.approve",
+        "document_generation.view",
+        "document_generation.create",
+        "reports.view",
+        "reports.create"
+      ]
+    },
+    {
+      "role": "department_admin",
+      "displayName": "Department Administrator",
+      "description": "Manages departmental student records, course allocations, departmental administration, and assessment score review within an assigned department.",
+      "permissions": [
+        "dashboard_access.view",
+        "student_registration.view",
+        "student_registration.edit",
+        "student_records.view",
+        "student_records.edit",
+        "course_management.view",
+        "course_management.create",
+        "course_management.edit",
+        "department_management.view",
+        "department_management.edit",
+        "academic_session.view",
+        "exam_monitoring.view",
+        "result_processing.view",
+        "result_processing.create",
+        "result_processing.edit",
+        "reports.view"
       ]
     }
   ],
@@ -3614,6 +4103,1138 @@
       "amount": 130000,
       "session": "2025/2026",
       "isCompulsory": true
+    }
+  ],
+  "academicLevels": [
+    {
+      "id": "lvl-100",
+      "level": 100,
+      "name": "100 Level",
+      "description": "Foundation year across accredited health science diplomas and certificates.",
+      "nextLevel": 200,
+      "minCreditsForProgression": 24,
+      "minCgpaForProgression": 1.5,
+      "requiresApprovalWorkflow": true,
+      "isActive": true
+    },
+    {
+      "id": "lvl-200",
+      "level": 200,
+      "name": "200 Level",
+      "description": "Intermediate clinical postings, diagnostic practicals, and core departmental modules.",
+      "nextLevel": 300,
+      "minCreditsForProgression": 48,
+      "minCgpaForProgression": 1.5,
+      "requiresApprovalWorkflow": true,
+      "isActive": true
+    },
+    {
+      "id": "lvl-300",
+      "level": 300,
+      "name": "300 Level",
+      "description": "Final qualifying professional year, licensing council indexing, and clinical preceptorship.",
+      "nextLevel": null,
+      "minCreditsForProgression": 72,
+      "minCgpaForProgression": 1.5,
+      "requiresApprovalWorkflow": true,
+      "isActive": true
+    }
+  ],
+  "academicSessions": [
+    {
+      "id": "sess-2025-2026",
+      "name": "2025/2026",
+      "startDate": "2025-10-01",
+      "endDate": "2026-08-31",
+      "currentSemester": 1,
+      "isCurrent": true,
+      "isActive": true,
+      "admissionOpen": true,
+      "courseRegistrationOpen": true,
+      "description": "Current active academic session.",
+      "createdAt": "2026-12-13T09:20:26.307Z"
+    }
+  ],
+  "cbtExamCategories": [
+    {
+      "id": "cat-test",
+      "code": "TEST",
+      "name": "Test",
+      "description": "Continuous assessment, mid-semester tests, and diagnostic quizzes.",
+      "defaultWeightPercent": 30,
+      "isDefault": true,
+      "isActive": true,
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "cat-exam",
+      "code": "EXAM",
+      "name": "Examination",
+      "description": "Formal semester CBT examinations and final qualifying assessments.",
+      "defaultWeightPercent": 70,
+      "isDefault": true,
+      "isActive": true,
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "cat-classwork",
+      "code": "CLASSWORK",
+      "name": "Classwork",
+      "description": "Supervised in-class exercises, ward drills, and practical checks.",
+      "defaultWeightPercent": 10,
+      "isDefault": true,
+      "isActive": true,
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    }
+  ],
+  "cbtQuestionBank": [
+    {
+      "id": "q-1",
+      "questionText": "Who is internationally recognized as the pioneer founder of modern professional nursing?",
+      "questionType": "multiple_choice",
+      "options": [
+        "Florence Nightingale",
+        "Mary Seacole",
+        "Virginia Henderson",
+        "Dorothea Orem"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Florence Nightingale established the foundation of modern professional nursing during the Crimean War in 1854.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-2",
+      "questionText": "What is the first step in the 5-stage Nursing Process cycle?",
+      "questionType": "multiple_choice",
+      "options": [
+        "Nursing Diagnosis",
+        "Assessment",
+        "Planning",
+        "Implementation"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Assessment is the systematic collection, verification, and analysis of patient data.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-3",
+      "questionText": "Which vital sign parameter reflects the arterial blood pressure during ventricular contraction?",
+      "questionType": "multiple_choice",
+      "options": [
+        "Diastolic pressure",
+        "Pulse pressure",
+        "Systolic pressure",
+        "Mean arterial pressure"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Systolic pressure measures the maximum force exerted against arterial walls during left ventricular systole.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-4",
+      "questionText": "Normal resting adult respiratory rate typically ranges between:",
+      "questionType": "multiple_choice",
+      "options": [
+        "8 - 12 breaths/min",
+        "12 - 20 breaths/min",
+        "24 - 32 breaths/min",
+        "35 - 45 breaths/min"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "The standard normal adult respiratory rate at rest is 12 to 20 cycles per minute.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-5",
+      "questionText": "Medical asepsis (clean technique) aims primarily to:",
+      "questionType": "multiple_choice",
+      "options": [
+        "Eliminate all spores completely",
+        "Reduce the number and transfer of pathogens",
+        "Sterilize all surgical instruments",
+        "Replace personal protective equipment"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Medical asepsis focuses on reducing pathogen load and preventing cross-transmission through hand hygiene and clean practices.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-6",
+      "questionText": "Which regulatory body governs nursing education and practice licensing across Nigeria?",
+      "questionType": "multiple_choice",
+      "options": [
+        "Medical and Dental Council of Nigeria (MDCN)",
+        "Nursing and Midwifery Council of Nigeria (NMCN)",
+        "Pharmacists Council of Nigeria (PCN)",
+        "National Universities Commission (NUC)"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "NMCN (Nursing and Midwifery Council of Nigeria) is the statutory body regulating nursing and midwifery.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-7",
+      "questionText": "The anatomical site most commonly utilized for measuring radial pulse in conscious adults is:",
+      "questionType": "multiple_choice",
+      "options": [
+        "Inner wrist along thumb line",
+        "Carotid triangle in the neck",
+        "Apex of the heart with stethoscope",
+        "Popliteal fossa behind knee"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "The radial pulse is palpated on the thumb side of the inner wrist over the radial artery.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-8",
+      "questionText": "True or False: Hand hygiene performed with soap and water for at least 20 seconds is the single most effective barrier against nosocomial infections.",
+      "questionType": "true_false",
+      "options": [
+        "True",
+        "False"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Correct hand washing is the cornerstone of standard infection control.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-9",
+      "questionText": "When administering intramuscular (IM) injection in the deltoid muscle, the recommended needle angle is:",
+      "questionType": "multiple_choice",
+      "options": [
+        "15 degrees",
+        "45 degrees",
+        "90 degrees",
+        "180 degrees"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Intramuscular injections must be delivered at a 90-degree angle directly into muscle tissue.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    },
+    {
+      "id": "q-10",
+      "questionText": "Which of the following describes the therapeutic communication technique of \"Active Listening\"?",
+      "questionType": "multiple_choice",
+      "options": [
+        "Interrupting the patient frequently to give medical facts",
+        "Maintaining eye contact, nodding, and summarizing patient concerns",
+        "Staring at the computer monitor without looking at the patient",
+        "Giving immediate unsolicited personal advice"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Active listening involves focused non-verbal engagement, reflection, and validating patient verbalization.",
+      "marks": 1,
+      "courseId": "crs-1",
+      "courseCode": "NUR 101",
+      "departmentId": "dept-1",
+      "level": 100,
+      "topic": "Foundations of Professional Nursing",
+      "difficulty": "medium",
+      "isActive": true,
+      "createdBy": "Hajiya Amina Bello, MSc",
+      "createdAt": "2026-12-13T09:46:51.372Z"
+    }
+  ],
+  "cbtStudentGroups": [],
+  "cbtSessions": [],
+  "cbtEvents": [],
+  "cbtOfflinePackages": [],
+  "documentBranding": {
+    "logoMode": "official_seal",
+    "logoUrl": "",
+    "schoolTitle": "HAJIYA RAKIYA GERAWA COLLEGE OF HEALTH SCIENCE AND TECHNOLOGY",
+    "schoolSubtitle": "KANO STATE, FEDERAL REPUBLIC OF NIGERIA",
+    "schoolAddress": "Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria",
+    "schoolMotto": "Knowledge For Serving Humanity",
+    "accreditationLine": "OFFICE OF THE REGISTRAR • ACADEMIC AFFAIRS DIVISION",
+    "registrarSignatoryName": "Mal. Abubakar Sadiq Umar, MNIM",
+    "registrarSignatoryTitle": "Registrar & Secretary to Academic Board",
+    "registrarSignatureUrl": "",
+    "provostSignatoryName": "Ismail Abdulrasheed",
+    "provostSignatoryTitle": "Provost & Chief Executive Officer",
+    "provostSignatureUrl": "",
+    "officialStampUrl": "",
+    "officialStampLabel": "OFFICIAL REGISTRY SEAL",
+    "securityHotline": "+234 803 123 4567",
+    "numbering": {
+      "admissionLetterPrefix": "RIGCHEST/ADM",
+      "statementOfResultsPrefix": "RIGCHEST/SOR",
+      "schoolCertificatePrefix": "RIGCHEST/CERT",
+      "studentIdCardPrefix": "RIG-ID",
+      "includeYear": true,
+      "nextSequence": 1001
+    },
+    "updatedBy": "System Initialization",
+    "updatedAt": "2026-12-14T10:27:23.895Z"
+  },
+  "documentTemplates": [
+    {
+      "id": "tpl-adm-default",
+      "documentType": "admission_letter",
+      "name": "Official RICHEST Admission Offer Letter",
+      "description": "Modernized A4 official admission letter preserving the college sample clauses and academic board seal.",
+      "status": "published",
+      "isDefault": true,
+      "currentVersion": 1,
+      "publishedVersion": 1,
+      "content": {
+        "title": "OFFICIAL OFFER OF PROVISIONAL ADMISSION",
+        "headerSubtitle": "OFFICE OF THE REGISTRAR • CENTRAL ADMISSIONS DIRECTORATE",
+        "subjectHeading": "OFFER OF PROVISIONAL ADMISSION",
+        "introText": "I am pleased to inform you that following your satisfactory performance in the College Entrance Screening Exercise, the Academic Board of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano State, Nigeria has approved your provisional admission into the programme specified below:",
+        "bodyClauses": [
+          "1. Satisfactory verification of original O-Level academic credentials (WAEC/NECO/NABTEB with credit passes in English Language, Mathematics, Biology, Chemistry, and Physics in not more than two sittings).",
+          "2. Production of a valid Certificate of Medical Fitness from an accredited government health facility.",
+          "3. Prompt payment of the prescribed Institutional Acceptance and Registration Fees via the College Portal and reporting to the Admissions Office with original credentials, birth certificate/declaration of age, and state of origin certificate for final clearance."
+        ],
+        "footerNote": "Issued strictly on the authority of the Academic Board, RGCHEST Kano.",
+        "accentColor": "#062E22",
+        "showQrCode": true,
+        "showPassportPhoto": false,
+        "showOfficialStamp": true,
+        "showSecondarySignature": false,
+        "version": 1,
+        "savedBy": "System Initialization",
+        "savedAt": "2026-12-14T10:27:23.896Z",
+        "changeNote": "Initial RICHEST official template baseline"
+      },
+      "versions": [
+        {
+          "title": "OFFICIAL OFFER OF PROVISIONAL ADMISSION",
+          "headerSubtitle": "OFFICE OF THE REGISTRAR • CENTRAL ADMISSIONS DIRECTORATE",
+          "subjectHeading": "OFFER OF PROVISIONAL ADMISSION",
+          "introText": "I am pleased to inform you that following your satisfactory performance in the College Entrance Screening Exercise, the Academic Board of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano State, Nigeria has approved your provisional admission into the programme specified below:",
+          "bodyClauses": [
+            "1. Satisfactory verification of original O-Level academic credentials (WAEC/NECO/NABTEB with credit passes in English Language, Mathematics, Biology, Chemistry, and Physics in not more than two sittings).",
+            "2. Production of a valid Certificate of Medical Fitness from an accredited government health facility.",
+            "3. Prompt payment of the prescribed Institutional Acceptance and Registration Fees via the College Portal and reporting to the Admissions Office with original credentials, birth certificate/declaration of age, and state of origin certificate for final clearance."
+          ],
+          "footerNote": "Issued strictly on the authority of the Academic Board, RGCHEST Kano.",
+          "accentColor": "#062E22",
+          "showQrCode": true,
+          "showPassportPhoto": false,
+          "showOfficialStamp": true,
+          "showSecondarySignature": false,
+          "version": 1,
+          "savedBy": "System Initialization",
+          "savedAt": "2026-12-14T10:27:23.896Z",
+          "changeNote": "Initial RICHEST official template baseline"
+        }
+      ],
+      "createdBy": "System Initialization",
+      "createdAt": "2026-12-14T10:27:23.896Z",
+      "updatedAt": "2026-12-14T10:27:23.896Z"
+    },
+    {
+      "id": "tpl-sor-default",
+      "documentType": "statement_of_results",
+      "name": "Official Statement of Academic Results",
+      "description": "Verifiable A4 Statement of Results powered exclusively by approved institutional result entries.",
+      "status": "published",
+      "isDefault": true,
+      "currentVersion": 1,
+      "publishedVersion": 1,
+      "content": {
+        "title": "OFFICIAL STATEMENT OF ACADEMIC RESULTS",
+        "headerSubtitle": "EXAMINATIONS & ACADEMIC RECORDS UNIT • OFFICE OF THE REGISTRAR",
+        "subjectHeading": "CERTIFIED ACADEMIC PERFORMANCE TRANSCRIPT SLIP",
+        "introText": "This is to certify that the candidate whose particulars and approved examination records appear below is a bonafide student of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano.",
+        "bodyClauses": [
+          "All grades, credit units, and scores reflected herein are drawn strictly from Senate/Academic Board approved records.",
+          "Any alteration, erasure, or unverified reproduction renders this statement null and void."
+        ],
+        "footerNote": "Authentic only when verified online via the Official Verification Portal with raised seal.",
+        "accentColor": "#062E22",
+        "showQrCode": true,
+        "showPassportPhoto": true,
+        "showOfficialStamp": true,
+        "showSecondarySignature": false,
+        "version": 1,
+        "savedBy": "System Initialization",
+        "savedAt": "2026-12-14T10:27:23.896Z",
+        "changeNote": "Initial RICHEST official template baseline"
+      },
+      "versions": [
+        {
+          "title": "OFFICIAL STATEMENT OF ACADEMIC RESULTS",
+          "headerSubtitle": "EXAMINATIONS & ACADEMIC RECORDS UNIT • OFFICE OF THE REGISTRAR",
+          "subjectHeading": "CERTIFIED ACADEMIC PERFORMANCE TRANSCRIPT SLIP",
+          "introText": "This is to certify that the candidate whose particulars and approved examination records appear below is a bonafide student of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano.",
+          "bodyClauses": [
+            "All grades, credit units, and scores reflected herein are drawn strictly from Senate/Academic Board approved records.",
+            "Any alteration, erasure, or unverified reproduction renders this statement null and void."
+          ],
+          "footerNote": "Authentic only when verified online via the Official Verification Portal with raised seal.",
+          "accentColor": "#062E22",
+          "showQrCode": true,
+          "showPassportPhoto": true,
+          "showOfficialStamp": true,
+          "showSecondarySignature": false,
+          "version": 1,
+          "savedBy": "System Initialization",
+          "savedAt": "2026-12-14T10:27:23.896Z",
+          "changeNote": "Initial RICHEST official template baseline"
+        }
+      ],
+      "createdBy": "System Initialization",
+      "createdAt": "2026-12-14T10:27:23.896Z",
+      "updatedAt": "2026-12-14T10:27:23.896Z"
+    },
+    {
+      "id": "tpl-cert-default",
+      "documentType": "school_certificate",
+      "name": "Official Academic Qualification Certificate",
+      "description": "Formal A4 institutional certificate bearing Provost & Registrar dual attestation and serial verification.",
+      "status": "published",
+      "isDefault": true,
+      "currentVersion": 1,
+      "publishedVersion": 1,
+      "content": {
+        "title": "COLLEGE CERTIFICATE OF QUALIFICATION",
+        "headerSubtitle": "BY AUTHORITY OF THE GOVERNING COUNCIL & ACADEMIC BOARD",
+        "subjectHeading": "THIS IS TO CERTIFY THAT",
+        "introText": "Having completed the prescribed course of study and satisfied all institutional, clinical, and examination requirements of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano, is hereby awarded the qualification specified below:",
+        "bodyClauses": [
+          "Conferred with all rights, privileges, and professional responsibilities appertaining to this qualification."
+        ],
+        "footerNote": "Verify certificate authenticity using the serial reference or QR code.",
+        "accentColor": "#062E22",
+        "showQrCode": true,
+        "showPassportPhoto": false,
+        "showOfficialStamp": true,
+        "showSecondarySignature": true,
+        "version": 1,
+        "savedBy": "System Initialization",
+        "savedAt": "2026-12-14T10:27:23.896Z",
+        "changeNote": "Initial RICHEST official template baseline"
+      },
+      "versions": [
+        {
+          "title": "COLLEGE CERTIFICATE OF QUALIFICATION",
+          "headerSubtitle": "BY AUTHORITY OF THE GOVERNING COUNCIL & ACADEMIC BOARD",
+          "subjectHeading": "THIS IS TO CERTIFY THAT",
+          "introText": "Having completed the prescribed course of study and satisfied all institutional, clinical, and examination requirements of Hajiya Rakiya Gerawa College of Health Science and Technology, Kano, is hereby awarded the qualification specified below:",
+          "bodyClauses": [
+            "Conferred with all rights, privileges, and professional responsibilities appertaining to this qualification."
+          ],
+          "footerNote": "Verify certificate authenticity using the serial reference or QR code.",
+          "accentColor": "#062E22",
+          "showQrCode": true,
+          "showPassportPhoto": false,
+          "showOfficialStamp": true,
+          "showSecondarySignature": true,
+          "version": 1,
+          "savedBy": "System Initialization",
+          "savedAt": "2026-12-14T10:27:23.896Z",
+          "changeNote": "Initial RICHEST official template baseline"
+        }
+      ],
+      "createdBy": "System Initialization",
+      "createdAt": "2026-12-14T10:27:23.896Z",
+      "updatedAt": "2026-12-14T10:27:23.896Z"
+    },
+    {
+      "id": "tpl-id-default",
+      "documentType": "student_id_card",
+      "name": "Official Student Smart Identity Card (Front & Back)",
+      "description": "Standard CR-80 landscape institutional student ID layout with biometric photo, serial number, and QR verification.",
+      "status": "published",
+      "isDefault": true,
+      "currentVersion": 1,
+      "publishedVersion": 1,
+      "content": {
+        "title": "STUDENT IDENTITY CARD",
+        "headerSubtitle": "HAJIYA RAKIYA GERAWA COLLEGE OF HEALTH SCIENCE & TECHNOLOGY",
+        "subjectHeading": "OFFICIAL STUDENT PASS",
+        "introText": "This card remains the property of RGCHEST Kano and is non-transferable.",
+        "bodyClauses": [
+          "1. Must be presented upon request during CBT Examinations, Clinical Hospital Rotations, and Campus Access Checks.",
+          "2. If found, please return to the Office of the Registrar, Plot 14-22 Gerawa Health Sciences Complex, Kano."
+        ],
+        "footerNote": "Knowledge For Serving Humanity",
+        "accentColor": "#062E22",
+        "showQrCode": true,
+        "showPassportPhoto": true,
+        "showOfficialStamp": false,
+        "showSecondarySignature": false,
+        "version": 1,
+        "savedBy": "System Initialization",
+        "savedAt": "2026-12-14T10:27:23.896Z",
+        "changeNote": "Initial RICHEST official template baseline"
+      },
+      "versions": [
+        {
+          "title": "STUDENT IDENTITY CARD",
+          "headerSubtitle": "HAJIYA RAKIYA GERAWA COLLEGE OF HEALTH SCIENCE & TECHNOLOGY",
+          "subjectHeading": "OFFICIAL STUDENT PASS",
+          "introText": "This card remains the property of RGCHEST Kano and is non-transferable.",
+          "bodyClauses": [
+            "1. Must be presented upon request during CBT Examinations, Clinical Hospital Rotations, and Campus Access Checks.",
+            "2. If found, please return to the Office of the Registrar, Plot 14-22 Gerawa Health Sciences Complex, Kano."
+          ],
+          "footerNote": "Knowledge For Serving Humanity",
+          "accentColor": "#062E22",
+          "showQrCode": true,
+          "showPassportPhoto": true,
+          "showOfficialStamp": false,
+          "showSecondarySignature": false,
+          "version": 1,
+          "savedBy": "System Initialization",
+          "savedAt": "2026-12-14T10:27:23.896Z",
+          "changeNote": "Initial RICHEST official template baseline"
+        }
+      ],
+      "createdBy": "System Initialization",
+      "createdAt": "2026-12-14T10:27:23.896Z",
+      "updatedAt": "2026-12-14T10:27:23.896Z"
+    }
+  ],
+  "generatedDocuments": [],
+  "systemSettingsVersions": [
+    {
+      "id": "cfg-v1-baseline",
+      "version": 1,
+      "section": "Baseline Configuration",
+      "summary": "Initial verified RICHEST institutional configuration snapshot",
+      "changeNote": "System initialization baseline",
+      "savedBy": "System Initialization",
+      "savedByRole": "super_admin",
+      "savedAt": "2026-12-14T10:41:56.078Z",
+      "snapshot": {
+        "settings": {
+          "institutionName": "Richest Gerawa College of Health Science and Technology Kano (RIGCHEST)",
+          "shortName": "RIGCHEST KANO",
+          "motto": "Knowledge For Serving Humanity",
+          "address": "Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria",
+          "state": "Kano State",
+          "email": "admissions@rigchest.edu.ng",
+          "phone": "+234 803 123 4567 / +234 809 987 6543",
+          "website": "https://rigchest.edu.ng",
+          "currentSession": "2025/2026",
+          "currentSemester": 1,
+          "admissionOpen": true,
+          "courseRegistrationOpen": true,
+          "cbtActive": true,
+          "matricFormat": "RIGCHEST/{PROG}/{YEAR}/{SEQ}",
+          "appNumberFormat": "RIGCHEST/APP/{YEAR}/{SEQ}",
+          "currency": "NGN",
+          "provostName": "Ismail Abdulrasheed",
+          "provostTitle": "Provost & Chief Executive Officer",
+          "registrarName": "Mal. Abubakar Sadiq Umar, MNIM",
+          "bursarName": "Hajiya Maryam Garba Kano, FCNA",
+          "gradingScale": [
+            {
+              "grade": "A",
+              "minScore": 70,
+              "maxScore": 100,
+              "gradePoint": 5,
+              "description": "Excellent"
+            },
+            {
+              "grade": "B",
+              "minScore": 60,
+              "maxScore": 69,
+              "gradePoint": 4,
+              "description": "Very Good"
+            },
+            {
+              "grade": "C",
+              "minScore": 50,
+              "maxScore": 59,
+              "gradePoint": 3,
+              "description": "Good"
+            },
+            {
+              "grade": "D",
+              "minScore": 45,
+              "maxScore": 49,
+              "gradePoint": 2,
+              "description": "Pass"
+            },
+            {
+              "grade": "E",
+              "minScore": 40,
+              "maxScore": 44,
+              "gradePoint": 1,
+              "description": "Poor Pass"
+            },
+            {
+              "grade": "F",
+              "minScore": 0,
+              "maxScore": 39,
+              "gradePoint": 0,
+              "description": "Fail"
+            }
+          ],
+          "directorName": "Eng. Nuhu Bala",
+          "directorTitle": "School Director",
+          "ictOfficerName": "Engr. Ibrahim Farouk",
+          "ictOfficerTitle": "Chief ICT Officer & Head of Digital Infrastructure",
+          "aiProviderMode": "auto",
+          "gradingPolicy": {
+            "isConfigured": false,
+            "enableGpaCgpa": false
+          },
+          "abbreviation": "RICHEST",
+          "mission": "To provide world-class, accessible, and practical healthcare education through cutting-edge simulation technologies, rigorous clinical practicum, and dedicated faculty, preparing certified health champions equipped to transform public health systems.",
+          "vision": "To be the foremost center of excellence in healthcare workforce training, clinical research, and community health development in Northern Nigeria.",
+          "branding": {
+            "primaryColor": "#062E22",
+            "secondaryColor": "#10B981",
+            "dashboardTheme": "forest_green_light",
+            "watermarkText": "RGCHEST KANO OFFICIAL RECORD",
+            "showWatermark": false,
+            "headerStyle": "forest_bar",
+            "footerTagline": "Knowledge For Serving Humanity — Accredited Health Education Institution",
+            "portalIdentityName": "RICHEST Portal & Academic Management System"
+          },
+          "academicSettings": {
+            "registrationStartDate": "",
+            "registrationEndDate": "",
+            "examPeriodStartDate": "",
+            "examPeriodEndDate": "",
+            "calendarSummaryNote": "Academic calendar dates follow Governing Council approvals."
+          },
+          "admissionSettings": {
+            "applicationStartDate": "",
+            "applicationEndDate": "",
+            "generalRequirements": "Five (5) O-Level credits in English Language, Mathematics, Biology, Chemistry, and Physics (WAEC/NECO/NABTEB) in not more than two sittings unless programme rules specify otherwise.",
+            "defaultConditions": "Provisional admission is subject to credential verification, medical fitness clearance, and formal registration before closing date.",
+            "approvalWorkflow": "admissions_officer_then_registrar",
+            "admissionAnnouncement": ""
+          },
+          "cbtSettings": {
+            "defaultDurationMinutes": 60,
+            "defaultNavigationRule": "free",
+            "defaultRandomizeQuestions": true,
+            "defaultRandomizeOptions": true,
+            "defaultAutoSubmitOnTimeout": true,
+            "defaultResultVisibility": "after_close",
+            "defaultInstructions": "Read every question carefully. Do not refresh the browser or open external tabs during active examination sessions.",
+            "onlineEnabled": true,
+            "offlineSyncEnabled": true,
+            "offlineSyncIntervalMinutes": 5
+          },
+          "resultsSettings": {
+            "approvalWorkflow": "lecturer_hod_exam_publish",
+            "defaultPublishedVisibleToStudents": true,
+            "resultSheetHeaderNote": "Official Senate/Academic Board Approved Result Record",
+            "includeGradeBreakdownOnSheet": true,
+            "showRankOrStanding": false
+          },
+          "notificationSettings": {
+            "systemAnnouncementEnabled": true,
+            "admissionNotificationsEnabled": true,
+            "examAnnouncementsEnabled": true,
+            "resultPublicationAlertsEnabled": true,
+            "adminAlertsEnabled": true,
+            "maintenanceAnnouncementsEnabled": true,
+            "bannerAnnouncement": "",
+            "maintenanceNotice": ""
+          }
+        },
+        "featureFlags": {
+          "admissionsPortal": true,
+          "studentRegistration": true,
+          "courseRegistration": true,
+          "resultsChecking": true,
+          "cbtExaminations": true,
+          "onlinePayments": true,
+          "digitalLibrary": true,
+          "eclassrooms": true,
+          "alumniPortal": true,
+          "maintenanceMode": false,
+          "maintenanceNotice": "RIGCHEST Kano Portal is currently undergoing scheduled institutional server optimization.",
+          "maintenanceUntil": "2026-09-15T06:00:00Z",
+          "admissionStatusChecker": true,
+          "practicalPostings": true,
+          "programmesDirectory": true,
+          "staffDirectory": true,
+          "academicCalendar": true,
+          "newsAndEvents": true,
+          "facilityReservation": true,
+          "campusMap": true,
+          "downloadCenter": true,
+          "documentVerification": true,
+          "level100StudentsList": true,
+          "newsletterSignup": true,
+          "provostOffice": true,
+          "directorOffice": true,
+          "ictDepartment": true,
+          "aiAssistant": true,
+          "remitaLookup": true,
+          "emergencyHelpFab": true,
+          "darkModeToggle": true,
+          "roleSwitcherBar": false
+        },
+        "documentBranding": {
+          "logoMode": "official_seal",
+          "logoUrl": "",
+          "schoolTitle": "HAJIYA RAKIYA GERAWA COLLEGE OF HEALTH SCIENCE AND TECHNOLOGY",
+          "schoolSubtitle": "KANO STATE, FEDERAL REPUBLIC OF NIGERIA",
+          "schoolAddress": "Plot 14-22 Gerawa Health Sciences Complex, Along Zaria Road, Kano State, Nigeria",
+          "schoolMotto": "Knowledge For Serving Humanity",
+          "accreditationLine": "OFFICE OF THE REGISTRAR • ACADEMIC AFFAIRS DIVISION",
+          "registrarSignatoryName": "Mal. Abubakar Sadiq Umar, MNIM",
+          "registrarSignatoryTitle": "Registrar & Secretary to Academic Board",
+          "registrarSignatureUrl": "",
+          "provostSignatoryName": "Ismail Abdulrasheed",
+          "provostSignatoryTitle": "Provost & Chief Executive Officer",
+          "provostSignatureUrl": "",
+          "officialStampUrl": "",
+          "officialStampLabel": "OFFICIAL REGISTRY SEAL",
+          "securityHotline": "+234 803 123 4567",
+          "numbering": {
+            "admissionLetterPrefix": "RIGCHEST/ADM",
+            "statementOfResultsPrefix": "RIGCHEST/SOR",
+            "schoolCertificatePrefix": "RIGCHEST/CERT",
+            "studentIdCardPrefix": "RIG-ID",
+            "includeYear": true,
+            "nextSequence": 1001
+          },
+          "updatedBy": "System Initialization",
+          "updatedAt": "2026-12-14T10:27:23.895Z"
+        },
+        "homepageConfig": {
+          "hero": {
+            "badgeText": "NMCN, WAHEB & MLSCN ACCREDITED HEALTH INSTITUTION",
+            "badgeActive": true,
+            "titlePrefix": "Hajiya Rakiya Gerawa College of",
+            "titleHighlight": "Health Science & Technology",
+            "titleSuffix": "Kano (RIGCHEST)",
+            "description": "Knowledge For Serving Humanity. Premier institution in Northern Nigeria cultivating professional excellence in Community Health, Nursing Science, Medical Laboratory, Pharmacy Technician, Environmental Health, and Dental Health Sciences.",
+            "cta1Label": "Apply for 2025/2026 Admission",
+            "cta1TargetView": "admission_wizard",
+            "cta1Active": true,
+            "cta2Label": "Super Admin CPanel",
+            "cta2TargetView": "admin_portal",
+            "cta2Active": true,
+            "backgroundImageUrl": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1920&auto=format&fit=crop&q=80",
+            "announcementTickerActive": true
+          },
+          "stats": [
+            {
+              "id": "stat-1",
+              "label": "Accredited Health Programmes",
+              "value": "14",
+              "suffix": "+",
+              "iconName": "Award",
+              "description": "Fully certified by professional statutory regulatory boards",
+              "order": 1
+            },
+            {
+              "id": "stat-2",
+              "label": "Practicing Health Alumni",
+              "value": "4850",
+              "suffix": "+",
+              "iconName": "GraduationCap",
+              "description": "Deployed across state general hospitals, primary healthcare centers & private clinics",
+              "order": 2
+            },
+            {
+              "id": "stat-3",
+              "label": "Licensing Board Pass Rate",
+              "value": "99.2",
+              "suffix": "%",
+              "iconName": "ShieldCheck",
+              "description": "First-attempt pass rate in national professional licensing council examinations",
+              "order": 3
+            },
+            {
+              "id": "stat-4",
+              "label": "Partner Teaching & Specialist Hospitals",
+              "value": "8",
+              "suffix": "",
+              "iconName": "Building2",
+              "description": "Clinical practicum at AKTH, Murtala Specialist, Sir Sunusi, & Waziri Shehu",
+              "order": 4
+            },
+            {
+              "id": "stat-5",
+              "label": "Active Student Population",
+              "value": "1850",
+              "suffix": "",
+              "iconName": "Users",
+              "description": "Undergraduate student healthcare cadets across 3 faculties",
+              "order": 5
+            },
+            {
+              "id": "stat-6",
+              "label": "Clinical & Academic Preceptors",
+              "value": "120",
+              "suffix": "+",
+              "iconName": "Stethoscope",
+              "description": "Senior medical doctors, nursing preceptors & laboratory specialists",
+              "order": 6
+            }
+          ],
+          "welcome": {
+            "sectionTitle": "Office of the Provost & Chief Executive Officer",
+            "sectionSubtitle": "Leadership, Integrity and Compassionate Healthcare Education",
+            "officerName": "Ismail Abdulrasheed",
+            "officerTitle": "Provost & Chief Executive Officer",
+            "officerGreeting": "Welcome to Hajiya Rakiya Gerawa College of Health Science & Technology, Kano",
+            "officerBio": "At RIGCHEST Kano, our commitment transcends basic classroom instruction. We equip each student with the clinical skills, medical ethics, and technological agility required to conquer real-world healthcare emergencies across Nigeria and Sub-Saharan Africa.",
+            "officerImageUrl": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&auto=format&fit=crop&q=80",
+            "quote": "Healthcare is a sacred trust. When you wear our coat, you carry the healing hands and hope of entire communities.",
+            "signatureUrl": ""
+          },
+          "sectionVisibility": {
+            "ticker": true,
+            "hero": true,
+            "stats": true,
+            "welcome": true,
+            "programmes": true,
+            "departments": true,
+            "billboard": true,
+            "feeds": true,
+            "quickLinks": true,
+            "faq": true,
+            "map": true
+          }
+        },
+        "navigationMenus": [
+          {
+            "id": "menu-home",
+            "label": "Home",
+            "targetViewOrUrl": "public_home",
+            "isExternal": false,
+            "order": 1,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "Home"
+          },
+          {
+            "id": "menu-about",
+            "label": "About Us",
+            "targetViewOrUrl": "about_us",
+            "isExternal": false,
+            "order": 2,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "Building2",
+            "subItems": [
+              {
+                "id": "sub-about-main",
+                "label": "College Overview",
+                "targetViewOrUrl": "about_us"
+              },
+              {
+                "id": "sub-staff-dir",
+                "label": "Faculty & Staff Directory",
+                "targetViewOrUrl": "staff_directory"
+              },
+              {
+                "id": "sub-campus-map",
+                "label": "Interactive Campus Map",
+                "targetViewOrUrl": "campus_map"
+              },
+              {
+                "id": "sub-alumni",
+                "label": "Alumni Network",
+                "targetViewOrUrl": "alumni_connection"
+              }
+            ]
+          },
+          {
+            "id": "menu-academics",
+            "label": "Academics & Faculties",
+            "targetViewOrUrl": "programmes",
+            "isExternal": false,
+            "order": 3,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "BookOpen",
+            "subItems": [
+              {
+                "id": "sub-prog-list",
+                "label": "All Accredited Programmes",
+                "targetViewOrUrl": "programmes"
+              },
+              {
+                "id": "sub-acad-calendar",
+                "label": "2025/2026 Academic Calendar",
+                "targetViewOrUrl": "academic_calendar"
+              },
+              {
+                "id": "sub-eclass",
+                "label": "E-Classroom & Study Modules",
+                "targetViewOrUrl": "eclass_portal"
+              },
+              {
+                "id": "sub-library",
+                "label": "Digital Medical Library",
+                "targetViewOrUrl": "digital_library"
+              }
+            ]
+          },
+          {
+            "id": "menu-admissions",
+            "label": "Admissions",
+            "targetViewOrUrl": "admission_portal",
+            "isExternal": false,
+            "order": 4,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "GraduationCap",
+            "subItems": [
+              {
+                "id": "sub-adm-portal",
+                "label": "Admissions Overview",
+                "targetViewOrUrl": "admission_portal"
+              },
+              {
+                "id": "sub-apply-online",
+                "label": "Start Online Application",
+                "targetViewOrUrl": "admission_wizard"
+              },
+              {
+                "id": "sub-check-status",
+                "label": "Check Admission Status",
+                "targetViewOrUrl": "admission_status_checker"
+              },
+              {
+                "id": "sub-verify-creds",
+                "label": "Credential Verification",
+                "targetViewOrUrl": "verify_portal"
+              }
+            ]
+          },
+          {
+            "id": "menu-news",
+            "label": "News & Bulletins",
+            "targetViewOrUrl": "news_events",
+            "isExternal": false,
+            "order": 5,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "Calendar"
+          },
+          {
+            "id": "menu-downloads",
+            "label": "Download Center",
+            "targetViewOrUrl": "download_center",
+            "isExternal": false,
+            "order": 6,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "Download"
+          },
+          {
+            "id": "menu-contact",
+            "label": "Contact",
+            "targetViewOrUrl": "contact_us",
+            "isExternal": false,
+            "order": 7,
+            "isVisible": true,
+            "menuLocation": "header",
+            "iconName": "Mail"
+          }
+        ]
+      }
+    }
+  ],
+  "databaseBackups": [],
+  "backupPolicy": {
+    "autoBackupEnabled": true,
+    "scheduleIntervalHours": 24,
+    "retentionCount": 15,
+    "retentionDays": 30,
+    "encryptBackups": true,
+    "includeStorageMetadata": true,
+    "notifyOnFailure": true
+  },
+  "databaseRestoreHistory": [],
+  "storageBuckets": [
+    {
+      "key": "student_photographs",
+      "label": "Student Photographs",
+      "description": "Official student passport portraits used across SIMS, ID cards, and exam verification.",
+      "accessLevel": "authenticated_portal",
+      "allowUpload": true,
+      "allowDelete": false
+    },
+    {
+      "key": "admission_documents",
+      "label": "Admission Documents",
+      "description": "Applicant credentials, screening records, and official provisional admission PDFs.",
+      "accessLevel": "private_super_admin",
+      "allowUpload": true,
+      "allowDelete": false
+    },
+    {
+      "key": "result_documents",
+      "label": "Result Documents",
+      "description": "Academic Board statements of results, transcripts, and verified examination sheets.",
+      "accessLevel": "private_super_admin",
+      "allowUpload": true,
+      "allowDelete": false
+    },
+    {
+      "key": "payment_receipts",
+      "label": "Payment Receipts",
+      "description": "Bursary fee payment receipts and invoice settlement confirmations.",
+      "accessLevel": "private_super_admin",
+      "allowUpload": true,
+      "allowDelete": false
+    },
+    {
+      "key": "institutional_media",
+      "label": "Institutional & Portal Media",
+      "description": "Official school seals, branding logos, press photography, and general portal files.",
+      "accessLevel": "public_read_only",
+      "allowUpload": true,
+      "allowDelete": true
+    }
+  ],
+  "storageFiles": [],
+  "cbtSyncHistory": [],
+  "databaseMigrations": [
+    {
+      "id": "mig-001",
+      "version": "001",
+      "name": "core_institutional_schema",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Initialized core faculties, departments, programmes, users, students, results, and settings."
+    },
+    {
+      "id": "mig-002",
+      "version": "002",
+      "name": "cpanel_rbac_and_permissions",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Added 7 administrative role definitions and 16 granular permission categories."
+    },
+    {
+      "id": "mig-003",
+      "version": "003",
+      "name": "student_academic_governance",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Added academic levels, academic sessions, registration oversight, and duplicate guards."
+    },
+    {
+      "id": "mig-004",
+      "version": "004",
+      "name": "cbt_question_bank_and_sync",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Added CBT exam categories, question bank, monitoring sessions, and offline package sync."
+    },
+    {
+      "id": "mig-005",
+      "version": "005",
+      "name": "results_grading_and_corrections",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Added official grading policy, Board approval workflow, and immutable result correction logs."
+    },
+    {
+      "id": "mig-006",
+      "version": "006",
+      "name": "document_studio_and_verification",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Added A4 templates, institutional document branding, and public verification registry."
+    },
+    {
+      "id": "mig-007",
+      "version": "007",
+      "name": "system_settings_versioning",
+      "appliedAt": "2025-01-01T08:00:00.000Z",
+      "status": "Applied",
+      "summary": "Added versioned configuration snapshots, module controls, and safe settings rollback."
+    },
+    {
+      "id": "mig-008",
+      "version": "008",
+      "name": "database_storage_and_backup_control",
+      "appliedAt": "2026-12-14T11:16:54.937Z",
+      "status": "Applied",
+      "summary": "Added encrypted backup governance, isolated restore sandbox, protected storage buckets, and CBT sync logs."
     }
   ]
 }

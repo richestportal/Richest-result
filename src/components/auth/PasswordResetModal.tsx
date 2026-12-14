@@ -40,7 +40,6 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
   const [emailOrId, setEmailOrId] = useState(initialIdentifier);
   const [resolvedEmail, setResolvedEmail] = useState('');
   const [maskedEmail, setMaskedEmail] = useState('');
-  const [demoCode, setDemoCode] = useState<string | null>(null);
 
   // Step 2: Code
   const [verificationCode, setVerificationCode] = useState('');
@@ -68,7 +67,6 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
       setVerificationCode('');
       setNewPassword('');
       setConfirmPassword('');
-      setDemoCode(null);
       setFirebaseSentStatus(null);
     }
   }, [isOpen, initialIdentifier]);
@@ -139,7 +137,6 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
 
       setMaskedEmail(data.email || cleanInput);
       setResolvedEmail(data.rawEmail || cleanInput);
-      setDemoCode(data.demoCode || null);
 
       // 2. Dispatch Firebase Authentication password reset email
       const firebaseRes = await sendInstitutionalPasswordReset(data.rawEmail || cleanInput);
@@ -207,7 +204,6 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
       });
       const data = await res.json();
       if (data.success) {
-        setDemoCode(data.demoCode || null);
         setResendCooldown(60);
         // Also re-trigger Firebase Auth
         await sendInstitutionalPasswordReset(resolvedEmail || emailOrId);
@@ -397,16 +393,16 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
               <div className="space-y-1">
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Mail className="w-4 h-4 text-emerald-600" />
-                  <span>Step 1: Verify Institutional Email or ID</span>
+                  <span>Step 1: Verify Super Admin Email or ID</span>
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Enter your registered institutional email, matriculation number, or applicant reference. We will authenticate your profile and dispatch secure recovery credentials.
+                  Enter your registered Super Admin email or Admin ID to receive recovery credentials.
                 </p>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Email Address / Matriculation / Staff ID
+                  Super Admin Email Address or ID
                 </label>
                 <div className="relative">
                   <input
@@ -414,49 +410,12 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
                     type="text"
                     value={emailOrId}
                     onChange={(e) => setEmailOrId(e.target.value)}
-                    placeholder="e.g. fatima.umar@student.rgchst.edu.ng or RGCHST/NS/2025/0018"
+                    placeholder="Enter registered Super Admin email or ID"
                     autoFocus
                     required
                     className="w-full text-xs pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all shadow-xs"
                   />
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                </div>
-              </div>
-
-              {/* Quick suggestions for rapid demo/testing */}
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700/60 space-y-2">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block">
-                  Quick Select Demo Profiles:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setEmailOrId('fatima.umar@student.rgchst.edu.ng')}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 transition-colors cursor-pointer"
-                  >
-                    Student (Fatima Umar)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmailOrId('RGCHST/NS/2025/0018')}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-teal-700 dark:text-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
-                  >
-                    Matric No (RGCHST/NS/2025/0018)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmailOrId('lecturer@rgchst.edu.ng')}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 transition-colors cursor-pointer"
-                  >
-                    Faculty (Lecturer)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmailOrId('applicant@email.com')}
-                    className="text-[10px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-amber-700 dark:text-amber-300 hover:bg-amber-50 transition-colors cursor-pointer"
-                  >
-                    Applicant
-                  </button>
                 </div>
               </div>
 
@@ -511,25 +470,6 @@ export const PasswordResetModal: React.FC<PasswordResetModalProps> = ({
                   <span className="font-semibold text-slate-800 dark:text-slate-200">{maskedEmail}</span>.
                 </p>
               </div>
-
-              {/* Demo preview helper notification */}
-              {demoCode && (
-                <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50 rounded-xl text-xs text-indigo-900 dark:text-indigo-200 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-indigo-700 dark:text-indigo-300">Generated Code:</span>
-                    <span className="font-mono tracking-widest text-sm font-bold bg-white dark:bg-indigo-900 px-2.5 py-0.5 rounded-md border border-indigo-300 dark:border-indigo-700">
-                      {demoCode}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setVerificationCode(demoCode)}
-                    className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                  >
-                    Auto-fill
-                  </button>
-                </div>
-              )}
 
               {/* Firebase status note */}
               {firebaseSentStatus && (

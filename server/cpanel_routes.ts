@@ -1,5 +1,6 @@
 import { Express, Request, Response } from 'express';
 import { getDatabase, saveDatabase, addAuditLog, resetDatabaseToDefault } from './db';
+import { sanitizeUser } from './super_admin_auth';
 import {
   HomepageConfig,
   WebsitePage,
@@ -70,7 +71,7 @@ export function registerCPanelRoutes(app: Express) {
       rolesAndPermissions: db.rolesAndPermissions || [],
       feeSchedules: db.feeSchedules || [],
       settings: db.settings,
-      users: db.users,
+      users: (db.users || []).map(sanitizeUser),
       students: db.students,
       staff: db.staff,
       applicants: db.applicants,
@@ -85,6 +86,15 @@ export function registerCPanelRoutes(app: Express) {
       events: db.events,
       announcements: db.announcements,
       academicCalendar: db.academicCalendar,
+      timetable: db.timetable || [],
+      libraryBooks: db.libraryBooks || [],
+      libraryLoans: db.libraryLoans || [],
+      cbtExams: db.cbtExams || [],
+      eclassMaterials: db.eclassMaterials || [],
+      eclassAssignments: db.eclassAssignments || [],
+      practicalPostings: db.practicalPostings || [],
+      clinicalFacilities: db.clinicalFacilities || [],
+      supportTickets: db.supportTickets || [],
       auditLogs: db.auditLogs
     });
   });
@@ -734,21 +744,9 @@ export function registerCPanelRoutes(app: Express) {
       }
     } else {
       const studentId = `std-${Date.now()}`;
-      const userId = `usr-st-${Date.now()}`;
+      const userId = `roster-st-${Date.now()}`;
       const matric = student.matricNumber || `RGCHST/${new Date().getFullYear()}/${(db.students.length + 1).toString().padStart(4, '0')}`;
-
-      // Create linked user account
-      const newUser: User = {
-        id: userId,
-        email: student.email || `cadet.${Date.now()}@rgchst.edu.ng`,
-        fullName: `${student.firstName} ${student.lastName}`,
-        role: 'student',
-        phoneNumber: student.phoneNumber || '',
-        departmentId: student.departmentId || 'dept-chew',
-        isActive: true,
-        createdAt: new Date().toISOString()
-      };
-      db.users.push(newUser);
+      const studentEmail = student.email || `student.${Date.now()}@rgchst.edu.ng`;
 
       updatedStudent = {
         id: studentId,
@@ -759,7 +757,7 @@ export function registerCPanelRoutes(app: Express) {
         firstName: student.firstName,
         lastName: student.lastName,
         otherNames: student.otherNames || '',
-        email: newUser.email,
+        email: studentEmail,
         phoneNumber: student.phoneNumber || '',
         gender: student.gender || 'Male',
         dob: student.dateOfBirth || student.dob || '2004-05-12',
@@ -855,20 +853,9 @@ export function registerCPanelRoutes(app: Express) {
       }
     } else {
       const sId = `stf-${Date.now()}`;
-      const uId = `usr-stf-${Date.now()}`;
+      const uId = `dir-stf-${Date.now()}`;
       const staffCode = staff.staffId || `RGCHST/STAFF/${(db.staff.length + 1).toString().padStart(3, '0')}`;
-
-      const newUser: User = {
-        id: uId,
-        email: staff.email || `staff.${Date.now()}@rgchst.edu.ng`,
-        fullName: `${staff.title || ''} ${staff.firstName} ${staff.lastName}`.trim(),
-        role: (staff.role as any) || 'lecturer',
-        phoneNumber: staff.phoneNumber || '',
-        departmentId: staff.departmentId || '',
-        isActive: true,
-        createdAt: new Date().toISOString()
-      };
-      db.users.push(newUser);
+      const staffEmail = staff.email || `staff.${Date.now()}@rgchst.edu.ng`;
 
       const staffFullName = `${staff.title || ''} ${staff.firstName || ''} ${staff.lastName || ''}`.trim() || 'Staff Member';
       const staffPhone = staff.phoneNumber || staff.phone || '';
@@ -884,7 +871,7 @@ export function registerCPanelRoutes(app: Express) {
         title: staff.title || 'MSc',
         firstName: staff.firstName,
         lastName: staff.lastName,
-        email: newUser.email,
+        email: staffEmail,
         phoneNumber: staffPhone,
         departmentId: staff.departmentId || '',
         role: staff.role || 'lecturer',
@@ -1001,36 +988,22 @@ export function registerCPanelRoutes(app: Express) {
     if (caScore !== undefined) result.caScore = Number(caScore);
     if (examScore !== undefined) result.examScore = Number(examScore);
 
-    // Recompute total and grade
-    result.totalScore = result.caScore + result.examScore;
-    if (result.totalScore >= 75) {
-      result.grade = 'A';
-      result.gradePoint = 4.0;
-    } else if (result.totalScore >= 70) {
-      result.grade = 'AB';
-      result.gradePoint = 3.5;
-    } else if (result.totalScore >= 65) {
-      result.grade = 'B';
-      result.gradePoint = 3.25;
-    } else if (result.totalScore >= 60) {
-      result.grade = 'BC';
-      result.gradePoint = 3.0;
-    } else if (result.totalScore >= 55) {
-      result.grade = 'C';
-      result.gradePoint = 2.75;
-    } else if (result.totalScore >= 50) {
-      result.grade = 'CD';
-      result.gradePoint = 2.5;
-    } else if (result.totalScore >= 45) {
-      result.grade = 'D';
-      result.gradePoint = 2.25;
-    } else if (result.totalScore >= 40) {
-      result.grade = 'E';
-      result.gradePoint = 2.0;
-    } else {
-      result.grade = 'F';
-      result.gradePoint = 0.0;
+    // Recompute total, grade, gradePoint, and qualityPoint using active settings.gradingScale
+    const prac = Number(result.practicalScore) || 0;
+    result.totalScore = (Number(result.caScore) || 0) + prac + (Number(result.examScore) || 0);
+    let computedGrade = 'F';
+    let computedGp = 0;
+    for (const scale of db.settings?.gradingScale || []) {
+      if (result.totalScore >= scale.minScore && result.totalScore <= scale.maxScore) {
+        computedGrade = scale.grade;
+        computedGp = scale.gradePoint;
+        break;
+      }
     }
+    result.grade = computedGrade;
+    result.gradePoint = computedGp;
+    result.qualityPoint = (Number(result.creditUnits) || 0) * computedGp;
+    result.updatedAt = new Date().toISOString();
 
     saveDatabase();
 
@@ -1124,5 +1097,332 @@ export function registerCPanelRoutes(app: Express) {
     } catch (err: any) {
       res.status(500).json({ error: 'Failed to restore database: ' + err.message });
     }
+  });
+
+  // 17. Compatibility & Academic CRUD Routes used by AcademicsCPanelView & SecurityRBACView
+  app.post('/api/admin/academics/settings', (req: Request, res: Response) => {
+    const { settings, adminUserId = 'usr-admin' } = req.body;
+    if (!settings || typeof settings !== 'object') {
+      return res.status(400).json({ error: 'Valid academic settings object is required' });
+    }
+    const db = getDatabase();
+    if (settings.currentSession) db.settings.currentSession = String(settings.currentSession).trim();
+    if (settings.currentSemester !== undefined) {
+      db.settings.currentSemester = Number(settings.currentSemester) === 2 ? 2 : 1;
+    }
+    if (settings.courseRegistrationOpen !== undefined) {
+      db.settings.courseRegistrationOpen = Boolean(settings.courseRegistrationOpen);
+      db.settings.isCourseRegistrationOpen = Boolean(settings.courseRegistrationOpen);
+    }
+    if (settings.admissionOpen !== undefined) {
+      db.settings.admissionOpen = Boolean(settings.admissionOpen);
+      db.settings.isAdmissionOpen = Boolean(settings.admissionOpen);
+    }
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Updated Academic Settings', 'Academics', `Session ${db.settings.currentSession}, Semester ${db.settings.currentSemester}`);
+    res.json({ success: true, settings: db.settings });
+  });
+
+  app.post('/api/admin/academics/departments', (req: Request, res: Response) => {
+    const { department, adminUserId = 'usr-admin' } = req.body;
+    if (!department || !department.name || !department.code) {
+      return res.status(400).json({ error: 'Department name and code are required' });
+    }
+    const db = getDatabase();
+    const updatedDept: Department = {
+      id: department.id || `dept-${Date.now()}`,
+      facultyId: department.facultyId || 'fac-1',
+      code: String(department.code).trim().toUpperCase(),
+      name: String(department.name).trim(),
+      hodName: department.hodName ? String(department.hodName).trim() : '',
+      hodEmail: department.hodEmail ? String(department.hodEmail).trim() : '',
+      faculty: department.faculty || '',
+      description: department.description || ''
+    };
+    const idx = db.departments.findIndex(d => d.id === updatedDept.id);
+    if (idx >= 0) db.departments[idx] = { ...db.departments[idx], ...updatedDept };
+    else db.departments.push(updatedDept);
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Saved Department', 'Academics', `Saved department ${updatedDept.code} - ${updatedDept.name}`);
+    res.json({ success: true, department: updatedDept, departments: db.departments });
+  });
+
+  app.post('/api/admin/academics/programmes', (req: Request, res: Response) => {
+    const { programme, adminUserId = 'usr-admin' } = req.body;
+    if (!programme || !programme.name || !programme.code) {
+      return res.status(400).json({ error: 'Programme name and code are required' });
+    }
+    const db = getDatabase();
+    const updatedProg: Programme = {
+      id: programme.id || `prog-${Date.now()}`,
+      departmentId: programme.departmentId || db.departments[0]?.id || 'dept-1',
+      facultyId: programme.facultyId || 'fac-1',
+      code: String(programme.code).trim().toUpperCase(),
+      name: String(programme.name).trim(),
+      degreeType: programme.degreeType || 'ND',
+      degree: programme.degree || 'National Diploma',
+      durationYears: Number(programme.durationYears) || 3,
+      duration: programme.duration || '3 Years (6 Semesters)',
+      annualFee: Number(programme.annualFee) || 165000,
+      acceptanceFee: Number(programme.acceptanceFee) || 25000,
+      totalTuition: Number(programme.totalTuition) || Number(programme.annualFee) || 165000,
+      admissionRequirements: Array.isArray(programme.admissionRequirements) ? programme.admissionRequirements : ['5 O-Level Credits in Science subjects'],
+      requirements: Array.isArray(programme.requirements) ? programme.requirements : ['5 O-Level Credits in Science subjects'],
+      description: programme.description || '',
+      isActive: programme.isActive !== undefined ? Boolean(programme.isActive) : true
+    };
+    const idx = db.programmes.findIndex(p => p.id === updatedProg.id);
+    if (idx >= 0) db.programmes[idx] = { ...db.programmes[idx], ...updatedProg };
+    else db.programmes.push(updatedProg);
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Saved Programme', 'Academics', `Saved programme ${updatedProg.code} - ${updatedProg.name}`);
+    res.json({ success: true, programme: updatedProg, programmes: db.programmes });
+  });
+
+  app.post('/api/admin/academics/courses', (req: Request, res: Response) => {
+    const { course, adminUserId = 'usr-admin' } = req.body;
+    if (!course || !course.code || !course.title) {
+      return res.status(400).json({ error: 'Course code and title are required' });
+    }
+    const db = getDatabase();
+    const idx = db.courses.findIndex(c => c.id === course.id || c.code.toLowerCase() === String(course.code).toLowerCase());
+    const updatedCourse: Course = {
+      id: course.id || `crs-${Date.now()}`,
+      code: String(course.code).trim().toUpperCase(),
+      title: String(course.title).trim(),
+      creditUnits: Number(course.creditUnits || course.credits) || 3,
+      credits: Number(course.creditUnits || course.credits) || 3,
+      departmentId: course.departmentId || 'dept-1',
+      programmeId: course.programmeId || 'prog-1',
+      courseType: (course.courseType as any) || 'Core',
+      level: Number(course.level) || 100,
+      semester: Number(course.semester) === 2 ? 2 : 1,
+      lecturerId: course.lecturerId || 'staff-1',
+      lecturerName: course.lecturerName || course.instructorName || '',
+      description: course.description || ''
+    };
+    if (idx >= 0) db.courses[idx] = updatedCourse;
+    else db.courses.push(updatedCourse);
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Saved Course', 'Academics', `Course ${updatedCourse.code}: ${updatedCourse.title}`);
+    res.json({ success: true, course: updatedCourse, courses: db.courses });
+  });
+
+  app.post('/api/admin/rbac/permissions', (req: Request, res: Response) => {
+    const { rolePermissions, adminUserId = 'usr-admin' } = req.body;
+    if (!Array.isArray(rolePermissions)) {
+      return res.status(400).json({ error: 'rolePermissions array is required' });
+    }
+    const db = getDatabase();
+    db.rolesAndPermissions = rolePermissions.map((r: any) => ({
+      role: r.role,
+      displayName: r.displayName || r.roleTitle || r.role,
+      roleTitle: r.roleTitle || r.displayName || r.role,
+      description: r.description || `${r.roleTitle || r.role} governance permissions`,
+      permissions: r.permissions
+    }));
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Updated RBAC Matrix', 'System Security', `Saved ${db.rolesAndPermissions.length} role permission definitions`);
+    res.json({ success: true, rolesAndPermissions: db.rolesAndPermissions });
+  });
+
+  // 18. Institutional Settings & Leadership Profile
+  app.post('/api/admin/cpanel/settings', (req: Request, res: Response) => {
+    const { settings, adminUserId = 'usr-admin' } = req.body;
+    if (!settings || typeof settings !== 'object') {
+      return res.status(400).json({ error: 'settings payload is required' });
+    }
+    const db = getDatabase();
+    db.settings = {
+      ...db.settings,
+      ...settings,
+      currentSemester: Number(settings.currentSemester ?? db.settings.currentSemester) === 2 ? 2 : 1
+    };
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Updated Institutional Profile', 'System Settings', `Updated institution profile, session (${db.settings.currentSession}), and principal officers`);
+    res.json({ success: true, settings: db.settings });
+  });
+
+  // 19. Academic Calendar CRUD
+  app.post('/api/admin/calendar/upsert', (req: Request, res: Response) => {
+    const { item, adminUserId = 'usr-admin' } = req.body;
+    if (!item || !item.title || !item.startDate) {
+      return res.status(400).json({ error: 'Calendar item title and startDate are required' });
+    }
+    const db = getDatabase();
+    if (!db.academicCalendar) db.academicCalendar = [];
+    const updated = {
+      id: item.id || `cal-${Date.now()}`,
+      title: String(item.title).trim(),
+      session: String(item.session || db.settings.currentSession).trim(),
+      semester: (Number(item.semester) === 2 ? 2 : 1) as 1 | 2,
+      startDate: String(item.startDate).trim(),
+      endDate: String(item.endDate || item.startDate).trim(),
+      category: item.category || 'Academic',
+      description: String(item.description || '').trim()
+    };
+    const idx = db.academicCalendar.findIndex(c => c.id === updated.id);
+    if (idx >= 0) db.academicCalendar[idx] = updated as any;
+    else db.academicCalendar.unshift(updated as any);
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Saved Calendar Milestone', 'Academic Calendar', `${updated.title} (${updated.startDate})`);
+    res.json({ success: true, item: updated, academicCalendar: db.academicCalendar });
+  });
+
+  app.delete('/api/admin/calendar/:id', (req: Request, res: Response) => {
+    const db = getDatabase();
+    db.academicCalendar = (db.academicCalendar || []).filter(c => c.id !== req.params.id);
+    saveDatabase();
+    res.json({ success: true, academicCalendar: db.academicCalendar });
+  });
+
+  // 20. Digital E-Library CRUD
+  app.post('/api/admin/library/upsert', (req: Request, res: Response) => {
+    const { book, adminUserId = 'usr-admin' } = req.body;
+    if (!book || !book.title || !book.author) {
+      return res.status(400).json({ error: 'Book title and author are required' });
+    }
+    const db = getDatabase();
+    if (!db.libraryBooks) db.libraryBooks = [];
+    const updated = {
+      id: book.id || `book-${Date.now()}`,
+      title: String(book.title).trim(),
+      author: String(book.author).trim(),
+      isbn: String(book.isbn || 'ISBN-PENDING').trim(),
+      category: String(book.category || 'General Health').trim(),
+      totalCopies: Math.max(1, Number(book.totalCopies) || 5),
+      availableCopies: Math.max(0, Number(book.availableCopies ?? book.totalCopies) || 5),
+      locationShelf: String(book.locationShelf || 'Shelf A-1').trim(),
+      coverUrl: book.coverUrl || '',
+      digitalUrl: book.digitalUrl || ''
+    };
+    const idx = db.libraryBooks.findIndex(b => b.id === updated.id);
+    if (idx >= 0) db.libraryBooks[idx] = updated;
+    else db.libraryBooks.unshift(updated);
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Saved Library Resource', 'Digital Library', `${updated.title} by ${updated.author}`);
+    res.json({ success: true, book: updated, libraryBooks: db.libraryBooks });
+  });
+
+  app.delete('/api/admin/library/:id', (req: Request, res: Response) => {
+    const db = getDatabase();
+    db.libraryBooks = (db.libraryBooks || []).filter(b => b.id !== req.params.id);
+    saveDatabase();
+    res.json({ success: true, libraryBooks: db.libraryBooks });
+  });
+
+  // 21. E-Classroom Materials CRUD
+  app.post('/api/admin/eclass/material/upsert', (req: Request, res: Response) => {
+    const { material, adminUserId = 'usr-admin' } = req.body;
+    if (!material || !material.title || !material.courseCode) {
+      return res.status(400).json({ error: 'Material title and courseCode are required' });
+    }
+    const db = getDatabase();
+    if (!db.eclassMaterials) db.eclassMaterials = [];
+    const updated = {
+      id: material.id || `mat-${Date.now()}`,
+      courseCode: String(material.courseCode).trim().toUpperCase(),
+      courseTitle: String(material.courseTitle || material.courseCode).trim(),
+      departmentId: material.departmentId || 'dept-1',
+      programmeId: material.programmeId || 'prog-1',
+      title: String(material.title).trim(),
+      description: String(material.description || '').trim(),
+      type: material.type || 'pdf',
+      url: String(material.url || 'https://rigchest.edu.ng/resources/lecture-notes.pdf').trim(),
+      fileSize: material.fileSize || '2.1 MB',
+      uploadedDate: material.uploadedDate || new Date().toISOString().split('T')[0],
+      lecturerName: String(material.lecturerName || 'Academic Faculty').trim(),
+      weekNumber: Math.max(1, Number(material.weekNumber) || 1)
+    };
+    const idx = db.eclassMaterials.findIndex(m => m.id === updated.id);
+    if (idx >= 0) db.eclassMaterials[idx] = updated as any;
+    else db.eclassMaterials.unshift(updated as any);
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Saved E-Class Material', 'E-Classroom', `${updated.courseCode}: ${updated.title}`);
+    res.json({ success: true, material: updated, eclassMaterials: db.eclassMaterials });
+  });
+
+  app.delete('/api/admin/eclass/material/:id', (req: Request, res: Response) => {
+    const db = getDatabase();
+    db.eclassMaterials = (db.eclassMaterials || []).filter(m => m.id !== req.params.id);
+    saveDatabase();
+    res.json({ success: true, eclassMaterials: db.eclassMaterials });
+  });
+
+  // 22. CBT Examinations Toggle & Upsert
+  app.post('/api/admin/cbt/upsert', (req: Request, res: Response) => {
+    const { exam, adminUserId = 'usr-admin' } = req.body;
+    if (!exam || !exam.title || !exam.courseCode) {
+      return res.status(400).json({ error: 'Exam title and courseCode are required' });
+    }
+    const db = getDatabase();
+    if (!db.cbtExams) db.cbtExams = [];
+    const idx = db.cbtExams.findIndex(e => e.id === exam.id);
+    const activeFlag = exam.isActive !== undefined ? Boolean(exam.isActive) : (exam.isPublished !== undefined ? Boolean(exam.isPublished) : true);
+    if (idx >= 0) {
+      db.cbtExams[idx] = {
+        ...db.cbtExams[idx],
+        ...exam,
+        isActive: activeFlag,
+        isPublished: exam.isActive !== undefined ? activeFlag : (exam.isPublished !== undefined ? Boolean(exam.isPublished) : db.cbtExams[idx].isPublished)
+      };
+    } else {
+      const scheduled = exam.scheduledDate || exam.startDate || new Date().toISOString().split('T')[0];
+      const questions = Array.isArray(exam.questions) ? exam.questions : [];
+      const totalMarks = Math.max(10, Number(exam.totalMarks) || 100);
+      const passMark = Math.max(1, Number(exam.passMark) || 50);
+      db.cbtExams.unshift({
+        id: exam.id || `cbt-${Date.now()}`,
+        courseId: exam.courseId || 'crs-1',
+        courseCode: String(exam.courseCode).trim().toUpperCase(),
+        courseTitle: String(exam.courseTitle || exam.title || exam.courseCode).trim(),
+        title: String(exam.title).trim(),
+        instructions: String(exam.instructions || 'Answer all questions within the allotted time.').trim(),
+        durationMinutes: Math.max(10, Number(exam.durationMinutes) || 45),
+        totalQuestions: Number(exam.totalQuestions) || questions.length,
+        passMarkPercentage: Number(exam.passMarkPercentage) || Math.round((passMark / totalMarks) * 100),
+        startDate: exam.startDate || scheduled,
+        endDate: exam.endDate || scheduled,
+        isPublished: activeFlag,
+        isActive: activeFlag,
+        totalMarks,
+        passMark,
+        scheduledDate: scheduled,
+        questions,
+        createdBy: String(exam.createdBy || adminUserId)
+      });
+    }
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Updated CBT Exam', 'CBT Examinations', `${exam.courseCode}: ${exam.title} (Active=${activeFlag})`);
+    res.json({ success: true, cbtExams: db.cbtExams });
+  });
+
+  // 23. Support Tickets Management (SIMS Portal Helpdesk)
+  app.post('/api/admin/support-tickets/respond', (req: Request, res: Response) => {
+    const { ticketId, status, replyText, adminUserId = 'usr-admin' } = req.body;
+    if (!ticketId) {
+      return res.status(400).json({ error: 'ticketId is required' });
+    }
+    const db = getDatabase();
+    if (!db.supportTickets) db.supportTickets = [];
+    const ticket = db.supportTickets.find(t => t.id === ticketId);
+    if (!ticket) {
+      return res.status(404).json({ error: 'Support ticket not found' });
+    }
+    if (status && ['open', 'in_progress', 'resolved'].includes(status)) {
+      ticket.status = status;
+    }
+    if (replyText && String(replyText).trim()) {
+      if (!ticket.replies) ticket.replies = [];
+      ticket.replies.push({
+        sender: 'Super Admin Support Desk',
+        text: String(replyText).trim(),
+        date: new Date().toISOString(),
+        role: 'support'
+      });
+    }
+    saveDatabase();
+    addAuditLog(adminUserId, 'Super Administrator', 'super_admin', 'Updated Support Ticket', 'Support Desk', `Ticket ${ticketId} -> ${ticket.status}`);
+    res.json({ success: true, ticket, supportTickets: db.supportTickets });
   });
 }

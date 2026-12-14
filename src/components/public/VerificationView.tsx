@@ -114,20 +114,31 @@ export const VerificationView: React.FC = () => {
         )}
 
         {record && (
-          <div className="bg-white rounded-2xl border-2 border-emerald-500/40 p-6 sm:p-8 shadow-md space-y-6 animate-in fade-in duration-300">
+          <div className={`bg-white rounded-2xl border-2 ${record.status === 'Revoked' || record.verified === false ? 'border-rose-500/60' : 'border-emerald-500/40'} p-6 sm:p-8 shadow-md space-y-6`}>
             {/* Header Badge */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${record.status === 'Revoked' || record.verified === false ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}`}>
+                  {record.status === 'Revoked' || record.verified === false ? (
+                    <AlertCircle className="w-6 h-6 text-rose-600" />
+                  ) : (
+                    <CheckCircle2 className="w-6 h-6 text-emerald-600" />
+                  )}
                 </div>
                 <div>
-                  <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wide bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    Official Institutional Verification Passed
+                  <span className={`text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border ${record.status === 'Revoked' || record.verified === false ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}`}>
+                    {record.status === 'Revoked' || record.verified === false
+                      ? 'Document Revoked / Invalidated'
+                      : 'Official Institutional Verification Passed'}
                   </span>
                   <h3 className="text-lg font-black text-slate-900 mt-1">
                     {record.documentType}
                   </h3>
+                  {record.status === 'Revoked' && record.revokedReason && (
+                    <p className="text-xs text-rose-700 mt-0.5">
+                      Revocation Reason: {record.revokedReason}
+                    </p>
+                  )}
                 </div>
               </div>
 

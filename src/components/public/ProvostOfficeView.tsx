@@ -247,13 +247,13 @@ export const ProvostOfficeView: React.FC<ProvostOfficeViewProps> = ({ onNavigate
       isProvost: false
     },
     {
-      name: 'Engr. Ibrahim Farouk, MNSE, MCPN',
+      name: 'Abdullahi Saidu Yakasai',
       title: 'Chief ICT Officer & Director of Digital Transformation',
-      qualification: 'B.Eng (Computer), M.Sc (IT), MCPN, CCNA',
+      qualification: 'ICT Officer & Super Administrator',
       role: 'Head of ICT Directorate, CBT Exam Center & SIMS Architecture',
-      email: 'ict@rgchst.edu.ng',
+      email: 'wizardmaster979@gmail.com',
       office: 'ICT Complex & Innovation Wing, Room 104',
-      image: null,
+      image: '/assets/aistudio/Screenshot_2026-12-14-11-53-51-283-edit_com.miui.gallery_d461e76c.jpg',
       isProvost: false,
       targetView: 'ict_department'
     },
@@ -453,14 +453,6 @@ export const ProvostOfficeView: React.FC<ProvostOfficeViewProps> = ({ onNavigate
                 >
                   <Send className="w-4 h-4 text-emerald-400" />
                   <span>Submit Official Memorandum</span>
-                </button>
-
-                <button
-                  onClick={() => onNavigate('provost_portal')}
-                  className="px-4 py-3 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 font-bold text-xs flex items-center gap-1.5 border border-emerald-700/50 cursor-pointer"
-                >
-                  <Award className="w-4 h-4" />
-                  <span>Provost Management Portal</span>
                 </button>
               </div>
             </div>

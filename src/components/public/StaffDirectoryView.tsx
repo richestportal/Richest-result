@@ -20,7 +20,7 @@ import {
   Stethoscope
 } from 'lucide-react';
 import { StaffDirectoryMember } from '../../types';
-import ictOfficerImg from '../../assets/images/ict_officer_photo_1789389565592.jpg';
+const ictOfficerImg = '/assets/aistudio/Screenshot_2026-12-14-11-53-51-283-edit_com.miui.gallery_d461e76c.jpg';
 import provostPortraitImg from '../../assets/images/provost_ceo_portrait_1789390295262.jpg';
 import directorPortraitImg from '../../assets/images/director_nuhu_bala_portrait_1796408695749.jpg';
 
@@ -72,17 +72,17 @@ const SAMPLE_STAFF_MEMBERS: StaffDirectoryMember[] = [
   {
     id: 'staff-ict-1',
     staffId: 'RG-ICT-001',
-    fullName: 'Engr. Ibrahim Farouk, MNSE, MCPN',
+    fullName: 'Abdullahi Saidu Yakasai',
     title: 'Chief ICT Officer & Director of Information Technology',
     rank: 'Chief ICT Officer / Directorate Head',
     department: 'ICT & Digital Services',
     faculty: 'ICT Directorate',
-    email: 'ict@rgchst.edu.ng',
-    phone: '+234 803 123 4567',
+    email: 'wizardmaster979@gmail.com',
+    phone: '+234 906 093 8835',
     officeLocation: 'ICT Complex & Innovation Wing, Ground Floor Room 104',
     specialization: 'Health Informatics, CBT Examination Systems, Network Security & Telehealth',
     qualifications: ['B.Eng Computer Engineering (ABU)', 'M.Sc Information Technology (BUK)', 'MCPN', 'MNSE', 'CCNA', 'CEH'],
-    bio: 'Engr. Ibrahim Farouk leads the ICT Department and digital transformation at Richest Gerawa College of Health Science and Technology Kano State. Under his stewardship, the college deployed a 250-seat computer testing laboratory, automated campus SIMS, high-speed fiber connectivity, and specialized e-learning portals.',
+    bio: 'Abdullahi Saidu Yakasai leads the ICT Department and digital transformation at Richest Gerawa College of Health Science and Technology Kano State. Under his stewardship, the college deployed a 250-seat computer testing laboratory, automated campus SIMS, high-speed fiber connectivity, and specialized e-learning portals.',
     consultationHours: 'Mondays – Fridays: 9:00 AM – 3:30 PM (ICT Room 104)',
     coursesTaught: ['CSC 101 Introduction to Computer Applications in Healthcare', 'HIT 201 Health Information Management & Telemedicine Systems'],
     publicationsCount: 17,

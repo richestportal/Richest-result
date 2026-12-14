@@ -131,10 +131,17 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
   // 6. FAQs State
   const [faqList, setFaqList] = useState<FAQItem[]>(propFaqs);
   const [editingFaq, setEditingFaq] = useState<FAQItem | null>(null);
+  const [confirmDeletePageId, setConfirmDeletePageId] = useState<string | null>(null);
+  const [confirmDeleteMediaId, setConfirmDeleteMediaId] = useState<string | null>(null);
+  const [confirmDeleteFaqId, setConfirmDeleteFaqId] = useState<string | null>(null);
 
   const showNotification = (type: 'success' | 'error', text: string) => {
     setNotice({ type, text });
     setTimeout(() => setNotice(null), 5000);
+  };
+
+  const broadcastUpdate = () => {
+    window.dispatchEvent(new CustomEvent('rigchest:cpanel-updated'));
   };
 
   // Save Homepage Settings
@@ -155,6 +162,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
       });
       if (res.ok) {
         showNotification('success', 'Homepage content updated and live on public website!');
+        window.dispatchEvent(new CustomEvent('rigchest:cpanel-updated'));
         onRefresh();
       } else {
         showNotification('error', 'Failed to save homepage settings.');
@@ -180,6 +188,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
         setPages(d.pages);
         setEditingPage(null);
         showNotification('success', `Page "${pageToSave.title}" saved successfully!`);
+        broadcastUpdate();
         onRefresh();
       } else {
         showNotification('error', 'Failed to save page.');
@@ -193,13 +202,14 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
 
   // Delete Page
   const handleDeletePage = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this page?')) return;
     try {
       const res = await fetch(`/api/admin/cms/pages/${id}`, { method: 'DELETE' });
       if (res.ok) {
         const d = await res.json();
         setPages(d.pages);
+        setConfirmDeletePageId(null);
         showNotification('success', 'Page deleted.');
+        broadcastUpdate();
         onRefresh();
       }
     } catch (e: any) {
@@ -220,6 +230,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
         setMenus(updatedMenus);
         setEditingMenu(null);
         showNotification('success', 'Navigation menus updated!');
+        broadcastUpdate();
         onRefresh();
       }
     } catch (e: any) {
@@ -242,6 +253,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
         const d = await res.json();
         setButtons(d.buttons);
         showNotification('success', `Button "${btn.label}" updated!`);
+        broadcastUpdate();
         onRefresh();
       }
     } catch (e: any) {
@@ -254,7 +266,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
   // Add Media
   const handleAddMedia = async () => {
     if (!newMedia.title || !newMedia.url) {
-      alert('Title and URL are required');
+      showNotification('error', 'Title and URL are required to index a media asset.');
       return;
     }
     setSaving(true);
@@ -270,6 +282,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
         setNewMediaModal(false);
         setNewMedia({ title: '', url: '', category: 'Image', fileSize: '1.5 MB', description: '' });
         showNotification('success', 'Media asset uploaded and indexed!');
+        broadcastUpdate();
         onRefresh();
       }
     } catch (e: any) {
@@ -293,6 +306,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
         setFaqList(d.faqs);
         setEditingFaq(null);
         showNotification('success', 'FAQ updated!');
+        broadcastUpdate();
         onRefresh();
       }
     } catch (e: any) {
@@ -883,13 +897,30 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
                       >
                         <Edit className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => handleDeletePage(page.id)}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition-colors"
-                        title="Delete Page"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {confirmDeletePageId === page.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => handleDeletePage(page.id)}
+                            className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            onClick={() => setConfirmDeletePageId(null)}
+                            className="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[10px] font-bold"
+                          >
+                            Cancel
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => setConfirmDeletePageId(page.id)}
+                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white transition-colors"
+                          title="Delete Page"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -1187,7 +1218,7 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(med.url);
-                      alert('Asset URL copied to clipboard!');
+                      showNotification('success', 'Asset URL copied to clipboard!');
                     }}
                     className="text-teal-400 hover:text-teal-300 flex items-center gap-1 font-semibold"
                   >
@@ -1195,16 +1226,37 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
                     <span>Copy Link</span>
                   </button>
 
-                  <button
-                    onClick={async () => {
-                      if (!window.confirm('Delete this media record?')) return;
-                      await fetch(`/api/admin/cms/media/${med.id}`, { method: 'DELETE' });
-                      setMediaList(mediaList.filter(m => m.id !== med.id));
-                    }}
-                    className="text-slate-500 hover:text-rose-400"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  {confirmDeleteMediaId === med.id ? (
+                    <span className="inline-flex items-center gap-1">
+                      <button
+                        onClick={async () => {
+                          await fetch(`/api/admin/cms/media/${med.id}`, { method: 'DELETE' });
+                          setMediaList(mediaList.filter(m => m.id !== med.id));
+                          setConfirmDeleteMediaId(null);
+                          showNotification('success', 'Media record removed.');
+                          broadcastUpdate();
+                          onRefresh();
+                        }}
+                        className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                      >
+                        Delete
+                      </button>
+                      <button
+                        onClick={() => setConfirmDeleteMediaId(null)}
+                        className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold"
+                      >
+                        No
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setConfirmDeleteMediaId(med.id)}
+                      className="text-slate-500 hover:text-rose-400"
+                      title="Delete Media"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -1312,16 +1364,36 @@ export const WebsiteCMSView: React.FC<WebsiteCMSViewProps> = ({
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      onClick={async () => {
-                        if (!window.confirm('Delete this question?')) return;
-                        await fetch(`/api/admin/cms/faqs/${item.id}`, { method: 'DELETE' });
-                        setFaqList(faqList.filter(f => f.id !== item.id));
-                      }}
-                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmDeleteFaqId === item.id ? (
+                      <span className="inline-flex items-center gap-1">
+                        <button
+                          onClick={async () => {
+                            await fetch(`/api/admin/cms/faqs/${item.id}`, { method: 'DELETE' });
+                            setFaqList(faqList.filter(f => f.id !== item.id));
+                            setConfirmDeleteFaqId(null);
+                            showNotification('success', 'FAQ deleted.');
+                            broadcastUpdate();
+                            onRefresh();
+                          }}
+                          className="px-2 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          onClick={() => setConfirmDeleteFaqId(null)}
+                          className="px-2 py-1 rounded bg-slate-800 text-slate-300 text-[10px] font-bold"
+                        >
+                          Cancel
+                        </button>
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => setConfirmDeleteFaqId(item.id)}
+                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">{item.answer}</p>
