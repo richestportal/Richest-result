@@ -190,5 +190,14 @@ service cloud.firestore {
         && isStr(incoming().status, 2, 80);
       allow update, delete: if false;
     }
+
+    // Immutable Security Audit Logs & Alerts (server-governed only; strictly blocked from client tampering)
+    match /security_audit_logs/{logId} {
+      allow read, write: if false;
+    }
+
+    match /security_alerts/{alertId} {
+      allow read, write: if false;
+    }
   }
 }

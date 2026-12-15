@@ -58,7 +58,7 @@ export const CPanelOverviewView: React.FC<CPanelOverviewViewProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-black uppercase text-emerald-400 tracking-wider">Enterprise Status: Nominal</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
             </div>
             <h3 className="text-base font-black text-white">Institutional SIMS, Web CMS & Examination Engine</h3>
             <p className="text-xs text-slate-300">All institutional modules, database schemas, and student records are operating under super admin authority.</p>

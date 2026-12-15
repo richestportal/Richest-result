@@ -37,6 +37,9 @@ import { EClassPortalView } from './components/eclass/EClassPortalView';
 import { AdminPortal } from './components/admin/AdminPortal';
 import { DigitalLibraryPortal } from './components/library/DigitalLibraryPortal';
 import { SuperAdminRouteShell } from './components/super-admin/SuperAdminRouteShell';
+import { StudentPortal } from './components/student/StudentPortal';
+import { StaffPortal } from './components/staff/StaffPortal';
+import { ApplicantPortal } from './components/applicant/ApplicantPortal';
 
 const VIEW_TO_FLAG: Record<string, keyof FeatureFlags> = {
   admission_portal: 'admissionsPortal',
@@ -167,6 +170,41 @@ function AppContent() {
       case 'privacy_policy':
         return <PrivacyPolicyView onNavigate={setCurrentView} />;
       case 'level100_students':
+        if (!isSuperAdmin) {
+          return (
+            <div className="max-w-lg mx-auto px-4 py-20">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center shadow-lg space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mx-auto text-emerald-700 dark:text-emerald-400">
+                  <ShieldAlert className="w-7 h-7" />
+                </div>
+                <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                  {sessionExpired ? 'Super Admin Session Expired' : 'Super Admin Access Required'}
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {sessionExpired
+                    ? 'Your Super Admin session timed out for security. Please sign in again to continue.'
+                    : 'The 100 Level Students List (Matriculation Roster) has been moved exclusively to the Super Admin CPanel.'}
+                </p>
+                <div className="pt-2 flex flex-wrap justify-center gap-3">
+                  <button
+                    onClick={() => setLoginModalOpen(true)}
+                    className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    <span>Super Admin Sign In</span>
+                  </button>
+                  <button
+                    onClick={() => setCurrentView('public_home')}
+                    className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <Home className="w-4 h-4" />
+                    <span>Return Home</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        }
         return <Level100StudentsView onNavigate={setCurrentView} />;
       case 'admission_portal':
         return <AdmissionLanding onNavigate={setCurrentView} />;
@@ -254,6 +292,15 @@ function AppContent() {
         }
         return <AdminPortal onNavigate={setCurrentView} />;
 
+      case 'student_portal':
+        return <StudentPortal onNavigate={setCurrentView} />;
+
+      case 'staff_portal':
+        return <StaffPortal onNavigate={setCurrentView} />;
+
+      case 'applicant_portal':
+        return <ApplicantPortal onNavigate={setCurrentView} />;
+
       default:
         return <PublicWebsite onNavigate={setCurrentView} onOpenLogin={() => setLoginModalOpen(true)} />;
     }
@@ -264,15 +311,16 @@ function AppContent() {
   }
 
   const isPortalView = currentView === 'admin_portal';
+  const hidePublicHeader = isMaintenanceActive || (isPortalView && isSuperAdmin);
 
-  const showEmergencyFab = featureFlags.emergencyHelpFab !== false;
-  const showAiWidget = featureFlags.aiAssistant !== false;
+  const showEmergencyFab = featureFlags.emergencyHelpFab !== false && !(isPortalView && isSuperAdmin);
+  const showAiWidget = featureFlags.aiAssistant !== false && !(isPortalView && isSuperAdmin);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 selection:bg-emerald-500 selection:text-white relative transition-colors duration-200">
 
       {/* Main Header */}
-      {!isMaintenanceActive && (
+      {!hidePublicHeader && (
         <Header
           currentView={currentView}
           onNavigate={setCurrentView}

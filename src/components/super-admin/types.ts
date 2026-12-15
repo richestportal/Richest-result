@@ -14,6 +14,7 @@ export type SuperAdminModuleKey =
   | 'overview'
   | 'admin_management'
   | 'student_management'
+  | 'level100_roster'
   | 'academic_management'
   | 'cbt_management'
   | 'exam_monitoring'
@@ -49,6 +50,12 @@ export const SUPER_ADMIN_NAV_ITEMS: SuperAdminNavItem[] = [
     label: 'Student Management',
     implemented: true,
     description: 'Enrollment registry, registration oversight, duplicate detection, profile administration, academic history, and validated CSV/Excel import-export.'
+  },
+  {
+    key: 'level100_roster',
+    label: '100 Level Students List (Roster)',
+    implemented: true,
+    description: 'Official 100 Level matriculated students roster, departmental breakdown, catchment ward filters, CSV export, and printable student slips.'
   },
   {
     key: 'academic_management',
@@ -95,14 +102,14 @@ export const SUPER_ADMIN_NAV_ITEMS: SuperAdminNavItem[] = [
   {
     key: 'security_audit_logs',
     label: 'Security & Audit Logs',
-    implemented: false,
-    description: 'Full authentication logs, permission change audits, IP access history, and security alerts.'
+    implemented: true,
+    description: 'Security dashboard, 9x9 RBAC governance, active sessions, account risk control, immutable audit trail, and security test suite.'
   },
   {
     key: 'system_health',
     label: 'System Health',
-    implemented: false,
-    description: 'Backend API diagnostics, storage connectivity checks, and connected service availability.'
+    implemented: true,
+    description: 'Live health probes, performance telemetry, error monitoring, 12-module status, integrations, GitHub Pages deployment, maintenance mode, notifications, and 25-point QA suite.'
   }
 ];
 

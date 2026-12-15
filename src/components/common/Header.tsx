@@ -21,12 +21,10 @@ import {
   Bell,
   Sparkles,
   CreditCard,
-  Users,
   Building2,
   Bot,
   Download,
-  Cpu,
-  MonitorCheck
+  Cpu
 } from 'lucide-react';
 import { GlobalNotifications } from './GlobalNotifications';
 import { RemitaLookupModal } from '../remita/RemitaLookupModal';
@@ -126,17 +124,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               </>
             )}
-            {isEnabled('level100StudentsList') && (
-              <>
-                <span className="text-slate-700">|</span>
-                <button
-                  onClick={() => onNavigate('level100_students')}
-                  className="text-emerald-300 hover:text-white transition-colors flex items-center gap-1 font-bold cursor-pointer"
-                >
-                  <Users className="w-3.5 h-3.5 text-emerald-400" /> 100L Students List
-                </button>
-              </>
-            )}
             {isEnabled('digitalLibrary') && (
               <>
                 <span className="text-slate-700">|</span>
@@ -181,53 +168,41 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               </>
             )}
-            {isEnabled('cbtExaminations') && (
-              <>
-                <span className="text-slate-700">|</span>
-                <a
-                  href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-                  className="text-white bg-emerald-600 hover:bg-emerald-500 transition-colors flex items-center gap-1.5 font-extrabold px-2.5 py-0.5 rounded border border-emerald-400/50 whitespace-nowrap shadow-xs"
-                >
-                  <MonitorCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                  <span>CBT EXAMINATION PORTAL</span>
-                </a>
-              </>
-            )}
           </div>
         </div>
       </div>
 
       {/* Main Brand & Nav Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-        <div className="flex justify-between items-center">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
+        <div className="flex justify-between items-center gap-2">
           {/* Institution Logo & Title */}
           <div
             onClick={() => onNavigate('public_home')}
-            className="flex items-center gap-3 cursor-pointer group"
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0 flex-1 sm:flex-initial"
           >
             {settings?.logoUrl ? (
               <img
                 src={settings.logoUrl}
                 alt={settings?.institutionName || 'Richest Gerawa College'}
-                className="w-11 h-11 object-contain rounded-lg bg-white p-0.5 border border-slate-200"
+                className="w-9 h-9 sm:w-11 sm:h-11 object-contain rounded-lg bg-white p-0.5 border border-slate-200 shrink-0"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <OfficialSealLogo size="md" className="group-hover:scale-105 transition-transform" />
+              <OfficialSealLogo size="md" className="group-hover:scale-105 transition-transform shrink-0" />
             )}
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-slate-900 dark:text-white text-base sm:text-lg leading-tight tracking-tight uppercase">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="font-extrabold text-slate-900 dark:text-white text-xs sm:text-base lg:text-lg leading-tight tracking-tight uppercase truncate">
                   Richest Gerawa College
                 </span>
-                <span className="text-[10px] font-black bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-cyan-300 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-800">
+                <span className="hidden xs:inline-block text-[9px] sm:text-[10px] font-black bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-cyan-300 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-800 shrink-0">
                   {settings?.abbreviation || settings?.shortName?.split(' ')[0] || 'RICHEST'}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 leading-tight tracking-wide uppercase">
+              <p className="text-[10px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-400 leading-tight tracking-wide uppercase truncate">
                 Of Health Science & Technology, Kano
               </p>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">
                 Motto: {settings?.motto || 'Knowledge For Serving Humanity'}
               </p>
             </div>
@@ -264,16 +239,6 @@ export const Header: React.FC<HeaderProps> = ({
                 className={`px-2.5 py-2 rounded-md transition-colors cursor-pointer ${currentView === 'admission_portal' ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 font-extrabold' : 'hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
               >
                 Admission & Fees
-              </button>
-            )}
-
-            {isEnabled('level100StudentsList') && (
-              <button
-                onClick={() => onNavigate('level100_students')}
-                className={`px-2.5 py-2 rounded-md transition-colors cursor-pointer flex items-center gap-1 ${currentView === 'level100_students' ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 font-extrabold' : 'hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
-              >
-                <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>100L Students</span>
               </button>
             )}
 
@@ -336,17 +301,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>Ask AI Guide</span>
               </button>
             )}
-
-            {isEnabled('cbtExaminations') && (
-              <a
-                id="nav-cbt-exam-portal"
-                href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-                className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-emerald-700 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white border border-emerald-500/60 font-extrabold flex items-center gap-1.5 text-[11px] shadow-xs transition-colors whitespace-nowrap"
-              >
-                <MonitorCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>CBT EXAMINATION PORTAL</span>
-              </a>
-            )}
           </nav>
 
           {/* Action CTAs & Auth Controls */}
@@ -369,40 +323,105 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {user?.role === 'super_admin' ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   id="btn-goto-portal"
                   onClick={() => onNavigate('admin_portal')}
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  title="Super Admin CPanel"
                 >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Super Admin CPanel</span>
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">Super Admin </span><span>CPanel</span>
                 </button>
                 <button
                   onClick={() => {
                     logout();
                     onNavigate('public_home');
                   }}
-                  className="text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-400 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 bg-white dark:bg-slate-800 transition-colors cursor-pointer"
+                  className="text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-400 text-xs font-semibold px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 bg-white dark:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : user?.role === 'student' ? (
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button
+                  id="btn-goto-student-portal"
+                  onClick={() => onNavigate('student_portal')}
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  title="Student CBT & Academic Portal"
+                >
+                  <GraduationCap className="w-4 h-4 shrink-0" />
+                  <span>Student Portal</span>
+                </button>
+                <button
+                  onClick={() => {
+                    logout();
+                    onNavigate('public_home');
+                  }}
+                  className="text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-400 text-xs font-semibold px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 bg-white dark:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : user?.role === 'lecturer' || (user?.role as string) === 'staff' ? (
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button
+                  id="btn-goto-staff-portal"
+                  onClick={() => onNavigate('staff_portal')}
+                  className="bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  title="Academic Staff Portal"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Staff Portal</span>
+                </button>
+                <button
+                  onClick={() => {
+                    logout();
+                    onNavigate('public_home');
+                  }}
+                  className="text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-400 text-xs font-semibold px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 bg-white dark:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : user?.role === 'applicant' ? (
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <button
+                  id="btn-goto-applicant-portal"
+                  onClick={() => onNavigate('applicant_portal')}
+                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                  title="Applicant Admission Desk"
+                >
+                  <FileCheck className="w-4 h-4 shrink-0" />
+                  <span>Applicant Desk</span>
+                </button>
+                <button
+                  onClick={() => {
+                    logout();
+                    onNavigate('public_home');
+                  }}
+                  className="text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-400 text-xs font-semibold px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-rose-300 bg-white dark:bg-slate-800 transition-colors cursor-pointer"
                 >
                   Logout
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   id="btn-portal-login"
                   onClick={onOpenLogin}
-                  className="text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500 bg-white dark:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500 bg-white dark:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  title="Institutional Portals Sign In"
                 >
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Super Admin CPanel</span>
+                  <LogIn className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>Portals Sign In</span>
                 </button>
                 {isEnabled('admissionsPortal') && (
                   <button
                     id="btn-apply-now-header"
                     onClick={() => onNavigate('admission_wizard')}
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                    className="hidden md:flex bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-lg shadow-sm items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
                   >
                     <Sparkles className="w-4 h-4 text-emerald-200" />
                     <span>NEW STUDENT APPLICATION</span>
@@ -421,36 +440,11 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </div>
         </div>
-
-        {/* Mobile/Tablet Quick CBT Access Bar (Visible on < lg viewports) */}
-        {isEnabled('cbtExaminations') && (
-          <div className="lg:hidden pt-2.5 mt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-            <a
-              id="mobile-bar-cbt-exam-portal"
-              href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-              className="w-full py-2 px-3 rounded-lg bg-slate-900 dark:bg-emerald-700 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white border border-emerald-500/50 font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs transition-colors whitespace-nowrap"
-            >
-              <MonitorCheck className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>CBT EXAMINATION PORTAL</span>
-            </a>
-          </div>
-        )}
       </div>
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-4 space-y-2 shadow-lg">
-          {isEnabled('cbtExaminations') && (
-            <a
-              id="mobile-cbt-exam-portal"
-              href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-left py-2.5 px-3 rounded-md bg-slate-900 dark:bg-emerald-700 hover:bg-emerald-700 text-white font-extrabold flex items-center gap-2 border border-emerald-500/50 shadow-xs whitespace-nowrap"
-            >
-              <MonitorCheck className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>CBT EXAMINATION PORTAL</span>
-            </a>
-          )}
           <button
             onClick={() => { onNavigate('public_home'); setMobileMenuOpen(false); }}
             className="w-full text-left py-2 px-3 rounded-md text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-700 font-medium"
@@ -504,15 +498,6 @@ export const Header: React.FC<HeaderProps> = ({
               className="w-full text-left py-2 px-3 rounded-md text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-700 font-medium"
             >
               Admission Requirements & Portal
-            </button>
-          )}
-          {isEnabled('level100StudentsList') && (
-            <button
-              onClick={() => { onNavigate('level100_students'); setMobileMenuOpen(false); }}
-              className="w-full text-left py-2 px-3 rounded-md text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 font-bold flex items-center gap-2"
-            >
-              <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>100 Level Students List (Matriculation Roster)</span>
             </button>
           )}
           {isEnabled('downloadCenter') && (

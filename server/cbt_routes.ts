@@ -16,7 +16,7 @@ import {
   User
 } from '../src/types';
 import { addAuditLog, DatabaseSchema, getDatabase, saveDatabase } from './db';
-import { requirePermission, requireSuperAdmin } from './super_admin_auth';
+import { requirePermission, requireSuperAdmin, verifyAdminSessionRequest } from './super_admin_auth';
 import { buildCsvBuffer, buildXlsxBuffer, parseCsvText, parseXlsxBuffer } from './spreadsheet';
 
 function getActor(req: Request): User {
@@ -565,7 +565,14 @@ export function registerBatch4CbtRoutes(app: Express): void {
       });
     }
 
-    if (studentId) {
+    const adminCtx = verifyAdminSessionRequest(req, false);
+    if (!adminCtx.valid) {
+      if (!studentId) {
+        return res.status(403).json({
+          code: 'STUDENT_VERIFICATION_REQUIRED',
+          error: 'Verified student identity or administrator session is required to access examination questions.'
+        });
+      }
       const student = (db.students || []).find((s) => s.id === studentId || s.userId === studentId);
       if (!student) {
         return res.status(403).json({ code: 'STUDENT_NOT_FOUND', error: 'Student account could not be verified.' });
@@ -918,9 +925,10 @@ export function registerBatch4CbtRoutes(app: Express): void {
       return res.status(403).json({ error: `Cannot submit answers because examination is ${eff}.` });
     }
 
-    const student = studentId
-      ? (db.students || []).find((s) => s.id === studentId || s.userId === studentId)
-      : (db.students || [])[0];
+    if (!studentId || typeof studentId !== 'string') {
+      return res.status(400).json({ error: 'Student identity is required to submit CBT answers.' });
+    }
+    const student = (db.students || []).find((s) => s.id === studentId || s.userId === studentId);
 
     if (!student) {
       return res.status(404).json({ error: 'Student record not found.' });

@@ -19,6 +19,7 @@ import {
   DatabaseSchema,
   getDatabase,
   getDatabaseFilePath,
+  recordSecurityAlert,
   replaceDatabaseContents,
   saveDatabase
 } from './db';
@@ -543,6 +544,18 @@ export function executeBackupJob(
       `Failed ${options.backupType} backup "${record.name}": ${record.errorMessage}`,
       options.ip || '127.0.0.1'
     );
+
+    if (db.securityPolicy?.notifySuperAdminOnBackupFailures !== false) {
+      recordSecurityAlert({
+        type: 'backup_failure',
+        severity: 'critical',
+        title: `Database Backup Failed: ${record.name}`,
+        description: `Backup job "${record.name}" (${options.backupType}) failed: ${record.errorMessage}`,
+        accountIdentifier: options.actor.email,
+        targetRecord: record.id,
+        ipAddress: options.ip || '127.0.0.1'
+      });
+    }
   }
 
   return record;

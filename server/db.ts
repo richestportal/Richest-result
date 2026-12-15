@@ -64,7 +64,15 @@ import {
   StorageBucketPolicy,
   StorageFileRecord,
   CbtSyncRunRecord,
-  DatabaseMigrationRecord
+  DatabaseMigrationRecord,
+  SecurityPolicyConfig,
+  SecurityAlertRecord,
+  SecurityAlertType,
+  SecurityAlertSeverity,
+  SystemErrorRecord,
+  MaintenanceHistoryRecord,
+  SystemNotificationRecord,
+  PerformanceSampleRecord
 } from '../src/types';
 import {
   initialHomepageConfig,
@@ -149,6 +157,14 @@ export interface DatabaseSchema {
   storageFiles?: StorageFileRecord[];
   cbtSyncHistory?: CbtSyncRunRecord[];
   databaseMigrations?: DatabaseMigrationRecord[];
+  securityPolicy?: SecurityPolicyConfig;
+  securityAlerts?: SecurityAlertRecord[];
+  systemErrors?: SystemErrorRecord[];
+  maintenanceHistory?: MaintenanceHistoryRecord[];
+  systemNotifications?: SystemNotificationRecord[];
+  performanceSnapshots?: PerformanceSampleRecord[];
+  integrationToggles?: Record<string, boolean>;
+  lastHealthCheckAt?: string;
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -2407,7 +2423,16 @@ function hydrateMissingCPanelEntities(db: DatabaseSchema): boolean {
           ? db.rolesAndPermissions[existingIdx].permissions
           : [];
         const hasModernKeys = existingPerms.some((p: string) => VALID_PERMISSION_KEYS.has(p));
-        if (!hasModernKeys || seeded.role === 'super_admin') {
+        if (seeded.role === 'student' && existingPerms.length > 0) {
+          db.rolesAndPermissions[existingIdx] = {
+            ...seeded,
+            permissions: []
+          };
+          modified = true;
+        } else if (
+          (seeded.role !== 'student' && !hasModernKeys) ||
+          seeded.role === 'super_admin'
+        ) {
           db.rolesAndPermissions[existingIdx] = {
             ...seeded,
             permissions: [...seeded.permissions]
@@ -3159,6 +3184,119 @@ function hydrateMissingCPanelEntities(db: DatabaseSchema): boolean {
     modified = true;
   }
 
+  if (!db.securityPolicy) {
+    db.securityPolicy = {
+      sessionTimeoutMinutes: 30,
+      maxFailedLoginAttempts: 5,
+      lockoutDurationMinutes: 15,
+      passwordMinLength: 10,
+      passwordRequireUppercase: true,
+      passwordRequireNumbers: true,
+      passwordRequireSymbols: true,
+      mfaEnforcement: 'required_for_super_admin',
+      notifySuperAdminOnFailedLogins: true,
+      notifySuperAdminOnSuspiciousActivity: true,
+      notifySuperAdminOnPermissionChanges: true,
+      notifySuperAdminOnBackupFailures: true,
+      loginNotificationEnabled: true,
+      autoSuspendInactiveDays: 90,
+      autoSuspendRuleEnabled: false,
+      enforceIpWhitelist: false,
+      lastUpdated: new Date().toISOString(),
+      updatedBy: 'system'
+    };
+    modified = true;
+  }
+
+  if (!Array.isArray(db.securityAlerts)) {
+    db.securityAlerts = [];
+    modified = true;
+  }
+
+  if (
+    Array.isArray(db.databaseMigrations) &&
+    !db.databaseMigrations.some((m) => m.id === 'mig-009')
+  ) {
+    db.databaseMigrations.push({
+      id: 'mig-009',
+      version: '009',
+      name: 'security_audit_and_rbac_v2',
+      appliedAt: new Date().toISOString(),
+      status: 'Applied',
+      summary:
+        'Expanded RBAC to 9 roles x 9 granular permissions, added persistent security alerts, security policy governance, and lockout telemetry.'
+    });
+    modified = true;
+  }
+
+  if (
+    Array.isArray(db.databaseMigrations) &&
+    !db.databaseMigrations.some((m) => m.id === 'mig-010') &&
+    Array.isArray(db.rolesAndPermissions)
+  ) {
+    const newBatch9Suffixes = ['.publish', '.export', '.print', '.manage'];
+    for (const seeded of seededRoles) {
+      if (seeded.role === 'student') continue;
+      const existing = db.rolesAndPermissions.find((r) => r.role === seeded.role);
+      if (existing && Array.isArray(existing.permissions)) {
+        const currentSet = new Set(existing.permissions);
+        for (const perm of seeded.permissions) {
+          if (newBatch9Suffixes.some((sfx) => perm.endsWith(sfx))) {
+            currentSet.add(perm);
+          }
+        }
+        existing.permissions = Array.from(currentSet);
+      }
+    }
+    db.databaseMigrations.push({
+      id: 'mig-010',
+      version: '010',
+      name: 'rbac_9_actions_sync',
+      appliedAt: new Date().toISOString(),
+      status: 'Applied',
+      summary:
+        'Synced new Batch 9 granular permission actions (.publish, .export, .print, .manage) into existing administrative role baselines.'
+    });
+    modified = true;
+  }
+
+  if (!Array.isArray(db.systemErrors)) {
+    db.systemErrors = [];
+    modified = true;
+  }
+  if (!Array.isArray(db.maintenanceHistory)) {
+    db.maintenanceHistory = [];
+    modified = true;
+  }
+  if (!Array.isArray(db.systemNotifications)) {
+    db.systemNotifications = [];
+    modified = true;
+  }
+  if (!Array.isArray(db.performanceSnapshots)) {
+    db.performanceSnapshots = [];
+    modified = true;
+  }
+  if (!db.integrationToggles || typeof db.integrationToggles !== 'object') {
+    db.integrationToggles = {};
+    modified = true;
+  }
+
+  if (
+    Array.isArray(db.databaseMigrations) &&
+    !db.databaseMigrations.some((m) => m.id === 'mig-011')
+  ) {
+    db.databaseMigrations.push({
+      id: 'mig-011',
+      version: '011',
+      name: 'system_health_integrations_qa',
+      appliedAt: new Date().toISOString(),
+      status: 'Applied',
+      summary:
+        'Added persistent system error tracking, performance snapshot history, maintenance window audit history, and system notification read tracking.'
+    });
+    modified = true;
+  }
+
   return modified;
 }
 
@@ -3222,8 +3360,30 @@ export function resetDatabaseToDefault(): DatabaseSchema {
   return dbInstance;
 }
 
-export function addAuditLog(userId: string, userName: string, userRole: string, action: string, module: string, details: string, ipAddress: string = '127.0.0.1'): void {
+export function addAuditLog(
+  userId: string,
+  userName: string,
+  userRole: string,
+  action: string,
+  module: string,
+  details: string,
+  ipAddress: string = '127.0.0.1',
+  meta?: {
+    result?: 'Success' | 'Failed' | 'Blocked';
+    targetRecord?: string;
+    deviceInfo?: string;
+  }
+): void {
   const db = getDatabase();
+  const lower = action.toLowerCase();
+  const inferredResult: 'Success' | 'Failed' | 'Blocked' =
+    meta?.result ||
+    (lower.includes('blocked') || lower.includes('denied') || lower.includes('unauthorized') || lower.includes('rejected')
+      ? 'Blocked'
+      : lower.includes('fail') || lower.includes('locked') || lower.includes('error')
+        ? 'Failed'
+        : 'Success');
+
   const newLog: AuditLog = {
     id: `aud-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     userId,
@@ -3233,12 +3393,49 @@ export function addAuditLog(userId: string, userName: string, userRole: string, 
     module,
     details,
     ipAddress,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
+    result: inferredResult,
+    ...(meta?.targetRecord ? { targetRecord: meta.targetRecord } : {}),
+    ...(meta?.deviceInfo ? { deviceInfo: meta.deviceInfo } : {})
   };
   db.auditLogs.unshift(newLog);
-  // Keep last 500 logs
-  if (db.auditLogs.length > 500) {
+  // Keep last 1000 logs
+  if (db.auditLogs.length > 1000) {
     db.auditLogs.pop();
   }
   saveDatabase();
 }
+
+export function recordSecurityAlert(params: {
+  type: SecurityAlertType;
+  severity: SecurityAlertSeverity;
+  title: string;
+  description: string;
+  accountIdentifier?: string;
+  targetRecord?: string;
+  ipAddress?: string;
+}): SecurityAlertRecord {
+  const db = getDatabase();
+  if (!Array.isArray(db.securityAlerts)) {
+    db.securityAlerts = [];
+  }
+  const alert: SecurityAlertRecord = {
+    id: `alt-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    type: params.type,
+    severity: params.severity,
+    title: params.title,
+    description: params.description,
+    timestamp: new Date().toISOString(),
+    ...(params.accountIdentifier ? { accountIdentifier: params.accountIdentifier } : {}),
+    ...(params.targetRecord ? { targetRecord: params.targetRecord } : {}),
+    ...(params.ipAddress ? { ipAddress: params.ipAddress } : {}),
+    status: 'active'
+  };
+  db.securityAlerts.unshift(alert);
+  if (db.securityAlerts.length > 200) {
+    db.securityAlerts.pop();
+  }
+  saveDatabase();
+  return alert;
+}
+

@@ -2,14 +2,25 @@ export type AdminRoleKey =
   | 'super_admin'
   | 'admin'
   | 'cbt_coordinator'
-  | 'admissions_officer'
   | 'exam_officer'
+  | 'admissions_officer'
   | 'department_admin'
-  | 'lecturer';
+  | 'lecturer'
+  | 'provost'
+  | 'student';
 
 export type AccountStatus = 'active' | 'inactive' | 'suspended';
 
-export type PermissionAction = 'view' | 'create' | 'edit' | 'approve' | 'delete';
+export type PermissionAction =
+  | 'view'
+  | 'create'
+  | 'edit'
+  | 'delete'
+  | 'approve'
+  | 'publish'
+  | 'export'
+  | 'print'
+  | 'manage';
 
 export type PermissionCategoryKey =
   | 'dashboard_access'
@@ -64,6 +75,11 @@ export interface User {
   passwordHash?: string;
   passwordResetRequired?: boolean;
   lastPasswordResetAt?: string;
+  failedLoginAttempts?: number;
+  lockedUntil?: string | null;
+  lastFailedLoginAt?: string;
+  mfaEnabled?: boolean;
+  lastSecurityReviewAt?: string;
   lastLogin?: string;
   updatedAt?: string;
   createdAt: string;
@@ -1008,6 +1024,9 @@ export interface AuditLog {
   details: string;
   ipAddress: string;
   timestamp: string;
+  result?: 'Success' | 'Failed' | 'Blocked';
+  targetRecord?: string;
+  deviceInfo?: string;
 }
 
 export interface SystemSettings {
@@ -2341,7 +2360,317 @@ export interface DatabaseMigrationRecord {
   summary: string;
 }
 
+// ================= BATCH 9: SECURITY, AUDIT & ACCESS CONTROL =================
+export type SecurityAlertType =
+  | 'failed_login_spike'
+  | 'account_lockout'
+  | 'suspicious_activity'
+  | 'unauthorized_access'
+  | 'permission_change'
+  | 'backup_failure'
+  | 'database_error'
+  | 'security_config_change';
 
+export type SecurityAlertSeverity = 'low' | 'medium' | 'high' | 'critical';
 
+export interface SecurityAlertRecord {
+  id: string;
+  type: SecurityAlertType;
+  severity: SecurityAlertSeverity;
+  title: string;
+  description: string;
+  timestamp: string;
+  accountIdentifier?: string;
+  targetRecord?: string;
+  ipAddress?: string;
+  status: 'active' | 'acknowledged' | 'resolved';
+  acknowledgedBy?: string;
+  acknowledgedAt?: string;
+  resolvedBy?: string;
+  resolvedAt?: string;
+}
 
+export interface SecurityPolicyConfig {
+  sessionTimeoutMinutes: number;
+  maxFailedLoginAttempts: number;
+  lockoutDurationMinutes: number;
+  passwordMinLength: number;
+  passwordRequireUppercase: boolean;
+  passwordRequireNumbers: boolean;
+  passwordRequireSymbols: boolean;
+  mfaEnforcement: 'optional' | 'required_for_super_admin' | 'all_admins';
+  notifySuperAdminOnFailedLogins: boolean;
+  notifySuperAdminOnSuspiciousActivity?: boolean;
+  notifySuperAdminOnPermissionChanges?: boolean;
+  notifySuperAdminOnBackupFailures?: boolean;
+  loginNotificationEnabled?: boolean;
+  autoSuspendInactiveDays: number;
+  autoSuspendRuleEnabled?: boolean;
+  enforceIpWhitelist: boolean;
+  lastUpdated: string;
+  updatedBy: string;
+}
 
+export interface ActiveSessionRecord {
+  id: string;
+  jti: string;
+  sessionRef: string;
+  userId: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  roleDisplayName: string;
+  ipAddress: string;
+  userAgent: string;
+  browser: string;
+  os: string;
+  createdAt: string;
+  lastActive: string;
+  expiresAt: string;
+  isCurrentSession: boolean;
+  isSuspiciousConcurrent: boolean;
+}
+
+export interface AccountRiskRecord {
+  userId: string;
+  email: string;
+  fullName: string;
+  role: UserRole;
+  roleDisplayName?: string;
+  accountStatus: AccountStatus;
+  failedLoginAttempts: number;
+  lockedUntil: string | null;
+  isLocked: boolean;
+  lastLogin: string | null;
+  lastFailedLoginAt?: string | null;
+  daysInactive: number;
+  isInactive: boolean;
+  passwordResetRequired: boolean;
+  activeSessionsCount: number;
+  recentSecurityEventsCount?: number;
+  riskLevel: 'low' | 'medium' | 'high' | 'critical';
+  riskFactors: string[];
+}
+
+export interface UserSecurityHistoryItem {
+  id: string;
+  timestamp: string;
+  action: string;
+  module: string;
+  details: string;
+  result: 'Success' | 'Failed' | 'Blocked';
+  ipAddress: string;
+  deviceInfo?: string;
+}
+
+export interface SecurityOverviewTelemetry {
+  success: boolean;
+  overallStatus: 'SECURE' | 'ELEVATED_RISK' | 'CRITICAL_ALERT';
+  activeSessionsCount: number;
+  failedLoginCount24h: number;
+  suspiciousActivitiesCount: number;
+  unauthorizedAccessCount: number;
+  accountLockoutsCount: number;
+  passwordResetActivitiesCount: number;
+  suspendedAccountsCount: number;
+  inactiveAccountsCount: number;
+  activeAlertsCount?: number;
+  configuredNotificationChannels?: {
+    inAppAuditFeed: boolean;
+    firebasePasswordResetEmail: boolean;
+    smtpConfigured: boolean;
+    smsProviderConfigured: boolean;
+  };
+  policyConfig: SecurityPolicyConfig;
+  recentAlerts: SecurityAlertRecord[];
+  recentAuditLogs: AuditLog[];
+}
+
+export interface SecurityTestSuiteResult {
+  testId: number;
+  name: string;
+  description: string;
+  status: 'passed' | 'failed' | 'warning';
+  details: string;
+  durationMs: number;
+  timestamp: string;
+}
+
+// ================= BATCH 10: SYSTEM HEALTH, INTEGRATIONS & FINAL QA =================
+export type HealthServiceStatus = 'operational' | 'degraded' | 'unavailable' | 'not_configured' | 'maintenance';
+export type ModuleHealthState = 'Operational' | 'Degraded' | 'Unavailable' | 'Maintenance';
+
+export interface SystemErrorRecord {
+  id: string;
+  category: 'api' | 'database' | 'auth' | 'storage' | 'cbt' | 'sync' | 'integration' | 'runtime';
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  timestamp: string;
+  lastOccurredAt: string;
+  module: string;
+  summary: string;
+  details: string;
+  frequency: number;
+  status: 'open' | 'investigating' | 'resolved';
+  assignedTo?: string;
+  adminNotes?: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
+}
+
+export interface MaintenanceHistoryRecord {
+  id: string;
+  action: 'enabled' | 'disabled' | 'updated';
+  announcement: string;
+  startedAt: string;
+  scheduledEnd?: string;
+  endedAt?: string;
+  performedBy: string;
+  performedByRole: string;
+  reason: string;
+  activeExamsAtTime: number;
+}
+
+export interface SystemNotificationRecord {
+  id: string;
+  category: 'critical' | 'maintenance' | 'backup' | 'cbt_exam' | 'sync' | 'integration';
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  title: string;
+  message: string;
+  timestamp: string;
+  channel: 'in_app' | 'public_banner' | 'email' | 'sms';
+  readBy: string[];
+  isRead?: boolean;
+  sourceModule: string;
+}
+
+export interface PerformanceSampleRecord {
+  timestamp: string;
+  apiAvgMs: number;
+  apiMaxMs: number;
+  dbProbeMs: number;
+  requestsCount: number;
+  failedRequestsCount: number;
+  authFailuresCount: number;
+  storageErrorsCount: number;
+  cbtFailuresCount: number;
+  heapUsedMb: number;
+  rssMb: number;
+}
+
+export interface IntegrationItemStatus {
+  key: string;
+  name: string;
+  category: 'database' | 'auth' | 'storage' | 'functions' | 'deployment' | 'messaging' | 'cbt_sync' | 'ai';
+  configured: boolean;
+  enabled: boolean;
+  canToggle: boolean;
+  status: HealthServiceStatus;
+  lastCheckedAt: string | null;
+  lastSuccessfulConnectionAt: string | null;
+  latencyMs: number | null;
+  details: string;
+  errorDetails: string | null;
+  troubleshooting: string;
+}
+
+export interface ModuleHealthItem {
+  key: string;
+  name: string;
+  status: ModuleHealthState;
+  checkedAt: string;
+  latencyMs: number;
+  recordCount: number | null;
+  recentErrorCount: number;
+  details: string;
+}
+
+export interface SystemHealthProbeItem {
+  key: string;
+  label: string;
+  status: HealthServiceStatus;
+  latencyMs: number | null;
+  details: string;
+  checkedAt: string;
+}
+
+export interface DeploymentMonitorInfo {
+  checkedAt: string;
+  repository: string;
+  liveWebsiteUrl: string;
+  liveWebsiteAvailable: boolean;
+  liveWebsiteHttpStatus: number | null;
+  liveWebsiteLatencyMs: number | null;
+  latestDeploymentStatus: string;
+  latestDeploymentDate: string | null;
+  commitSha: string | null;
+  commitMessage: string | null;
+  workflowBuildStatus: string | null;
+  workflowConclusion: string | null;
+  localBuildReady: boolean;
+  localBuildTimestamp: string | null;
+  errorDetails: string | null;
+}
+
+export interface SystemHealthOverviewPayload {
+  success: boolean;
+  checkedAt: string;
+  lastSuccessfulHealthCheck: string | null;
+  overallStatus: 'Operational' | 'Degraded' | 'Maintenance' | 'Critical';
+  probes: SystemHealthProbeItem[];
+  performance: {
+    apiAvgLatencyMs: number;
+    apiP95LatencyMs: number;
+    dbQueryLatencyMs: number;
+    totalRequestsTracked: number;
+    failedApiRequests: number;
+    serverErrors5xx: number;
+    applicationErrors: number;
+    authenticationFailures: number;
+    storageErrors: number;
+    cbtSubmissionFailures: number;
+    pendingSyncAttempts: number;
+    failedSyncAttempts: number;
+    avgSyncDelayMs: number | null;
+    uptimeSeconds: number;
+    memoryRssMb: number;
+    memoryHeapUsedMb: number;
+    memoryHeapTotalMb: number;
+    databaseFileSizeKb: number;
+    history: PerformanceSampleRecord[];
+  };
+  modules: ModuleHealthItem[];
+  integrations: IntegrationItemStatus[];
+  errors: SystemErrorRecord[];
+  maintenance: {
+    active: boolean;
+    announcement: string;
+    startedAt: string | null;
+    scheduledEnd: string;
+    authorizedRoles: string[];
+    securityAndBackupProtected: boolean;
+    activeExamsCount: number;
+    history: MaintenanceHistoryRecord[];
+  };
+  notifications: {
+    unreadCount: number;
+    items: SystemNotificationRecord[];
+    configuredChannels: {
+      inAppPortal: boolean;
+      publicBanner: boolean;
+      firebasePasswordResetEmail: boolean;
+      smtpConfigured: boolean;
+      smsConfigured: boolean;
+    };
+  };
+  deployment: DeploymentMonitorInfo;
+}
+
+export interface RegressionTestResultItem {
+  testId: number;
+  category: string;
+  name: string;
+  status: 'passed' | 'failed' | 'warning';
+  durationMs: number;
+  details: string;
+  timestamp: string;
+}

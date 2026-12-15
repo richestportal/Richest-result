@@ -16,7 +16,8 @@ import {
   Menu,
   X,
   ShieldCheck,
-  ExternalLink
+  ExternalLink,
+  GraduationCap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { SUPER_ADMIN_NAV_ITEMS, SuperAdminModuleKey } from './types';
@@ -30,6 +31,9 @@ import { ResultsManagementView } from './ResultsManagementView';
 import { DocumentManagementView } from './DocumentManagementView';
 import { SystemSettingsView } from './SystemSettingsView';
 import { DatabaseBackupView } from './DatabaseBackupView';
+import { SecurityAuditCentreView } from '../admin/cpanel/views/SecurityAuditCentreView';
+import { Level100StudentsView } from '../public/Level100StudentsView';
+import { SystemHealthIntegrationsView } from './SystemHealthIntegrationsView';
 import { ComingSoonModuleView } from './ComingSoonModuleView';
 
 interface SuperAdminCPanelLayoutProps {
@@ -40,6 +44,7 @@ const MODULE_ICONS: Record<SuperAdminModuleKey, React.ComponentType<{ className?
   overview: LayoutDashboard,
   admin_management: UserCog,
   student_management: Users,
+  level100_roster: GraduationCap,
   academic_management: BookOpen,
   cbt_management: MonitorCheck,
   exam_monitoring: Eye,
@@ -169,7 +174,7 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex overflow-x-hidden">
       {/* Desktop Fixed Forest-Green Sidebar */}
       <aside className="hidden lg:block w-[268px] shrink-0 border-r border-emerald-950 print:hidden">
         <div className="sticky top-0 h-screen">{renderSidebarContent()}</div>
@@ -179,7 +184,7 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex print:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/50"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
           <aside className="relative w-[272px] max-w-[85vw] h-full z-10 shadow-xl">
@@ -189,29 +194,30 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
       )}
 
       {/* Main White/Light Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col overflow-x-hidden">
         {/* Top Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-20 print:hidden">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-16 bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4 sticky top-0 z-20 print:hidden">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="lg:hidden p-2 -ml-1 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2 text-xs text-slate-500 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-slate-500 min-w-0">
               <span className="hidden sm:inline font-medium text-slate-500">Super Admin</span>
               <span className="hidden sm:inline text-slate-300">/</span>
-              <span className="font-bold text-slate-900 text-sm truncate">
+              <span className="font-bold text-slate-900 text-xs sm:text-sm truncate">
                 {currentItem.label}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Desktop Admin info */}
             <div className="hidden sm:flex items-center gap-2.5 text-right pr-3 border-r border-slate-200">
               <div>
                 <p className="text-xs font-semibold text-slate-900">
@@ -239,10 +245,19 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
               )}
             </div>
 
+            {/* Mobile Admin Avatar */}
+            {user?.passportUrl && (
+              <img
+                src={user.passportUrl}
+                alt={user.fullName || 'Super Administrator'}
+                className="sm:hidden w-7 h-7 rounded-full object-cover object-top border border-emerald-700/30 shrink-0"
+              />
+            )}
+
             <button
               type="button"
               onClick={onExitToPublic}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Website</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -251,7 +266,7 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
         </header>
 
         {/* Scrollable Workspace Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 overflow-x-hidden min-w-0">
           <div className="max-w-7xl mx-auto">
             {activeModule === 'overview' ? (
               <SuperAdminOverview />
@@ -259,6 +274,12 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
               <AdminManagementView />
             ) : activeModule === 'student_management' ? (
               <StudentManagementView />
+            ) : activeModule === 'level100_roster' ? (
+              <Level100StudentsView
+                onNavigate={() => setActiveModule('student_management')}
+                isCpanelMode={true}
+                backLabel="Back to Student Management"
+              />
             ) : activeModule === 'academic_management' ? (
               <AcademicManagementView />
             ) : activeModule === 'cbt_management' ? (
@@ -273,6 +294,10 @@ export const SuperAdminCPanelLayout: React.FC<SuperAdminCPanelLayoutProps> = ({
               <SystemSettingsView />
             ) : activeModule === 'database_backup' ? (
               <DatabaseBackupView />
+            ) : activeModule === 'security_audit_logs' ? (
+              <SecurityAuditCentreView />
+            ) : activeModule === 'system_health' ? (
+              <SystemHealthIntegrationsView />
             ) : (
               <ComingSoonModuleView
                 moduleItem={currentItem}

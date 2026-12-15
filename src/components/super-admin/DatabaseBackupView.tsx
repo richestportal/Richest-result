@@ -152,7 +152,7 @@ export const DatabaseBackupView: React.FC = () => {
       )}
 
       {/* Sub-module Navigation Tabs */}
-      <div className="bg-white border border-slate-200 rounded-xl p-1.5 flex flex-wrap gap-1">
+      <div className="bg-white border border-slate-200 rounded-xl p-1.5 flex overflow-x-auto sm:flex-wrap gap-1 scrollbar-none">
         {SUB_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -161,16 +161,16 @@ export const DatabaseBackupView: React.FC = () => {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 active
                   ? 'bg-[#062E22] text-white'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{tab.label}</span>
               {tab.key === 'cbt_sync' && overview.cbtSync.pendingCount + overview.cbtSync.failedCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold tabular-nums">
+                <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold tabular-nums shrink-0">
                   {overview.cbtSync.pendingCount + overview.cbtSync.failedCount}
                 </span>
               )}

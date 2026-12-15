@@ -1,16 +1,13 @@
 import React from 'react';
 import {
   GraduationCap,
-  Users,
   BookOpen,
-  FileCheck,
   ShieldCheck,
   Download,
   ArrowRight,
   ChevronRight,
   Sparkles,
-  Layers,
-  MonitorCheck
+  Layers
 } from 'lucide-react';
 
 interface QuickLinksGridProps {
@@ -47,21 +44,6 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({
 
   const quickLinks: QuickLinkItem[] = [
     {
-      id: 'quick-link-cbt-portal',
-      flagKey: 'cbtExaminations',
-      title: 'CBT EXAMINATION PORTAL',
-      subtitle: 'Computer-Based Testing System',
-      description: 'Direct access to the official RICHEST CBT Examination Portal for scheduled semester assessments, quizzes, and entrance exams.',
-      icon: MonitorCheck,
-      bgLight: 'bg-amber-50 dark:bg-amber-950/60',
-      borderLight: 'border-amber-200 dark:border-amber-800/80',
-      textColor: 'text-amber-700 dark:text-amber-400',
-      badgeBg: 'bg-amber-100 dark:bg-amber-900/80 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700',
-      badgeText: 'Official CBT Gateway',
-      actionText: 'CBT EXAMINATION PORTAL',
-      href: 'https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/'
-    },
-    {
       id: 'quick-link-admission',
       flagKey: 'admissionsPortal',
       title: 'Online Admission & Application',
@@ -94,23 +76,6 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({
       action: () => onNavigate('digital_library'),
       secondaryActionText: 'Research Hub',
       secondaryAction: () => onNavigate('digital_library')
-    },
-    {
-      id: 'quick-link-level100',
-      flagKey: 'level100StudentsList',
-      title: '100 Level Students Registry',
-      subtitle: 'Matriculation & Posting Roster',
-      description: 'Explore the official cohort list of registered 100 level candidates, registration numbers, student slips, and clinical postings.',
-      icon: FileCheck,
-      bgLight: 'bg-teal-50 dark:bg-teal-950/60',
-      borderLight: 'border-teal-200 dark:border-teal-800/80',
-      textColor: 'text-teal-700 dark:text-teal-400',
-      badgeBg: 'bg-teal-100 dark:bg-teal-900/80 text-teal-800 dark:text-teal-300 border-teal-300 dark:border-teal-700',
-      badgeText: 'Official Cohort Roster',
-      actionText: 'View 100L List',
-      action: () => onNavigate('level100_students'),
-      secondaryActionText: 'Print Slips',
-      secondaryAction: () => onNavigate('level100_students')
     },
     {
       id: 'quick-link-verify',
@@ -165,7 +130,7 @@ export const QuickLinksGrid: React.FC<QuickLinksGridProps> = ({
               Quick Links & Direct Access
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-              Instant shortcuts to essential campus gateways — CBT Examination Portal, admissions, digital library, official rosters, downloads, and credential verification.
+              Instant shortcuts to essential campus gateways — admissions, digital library, downloads, and credential verification.
             </p>
           </div>
 

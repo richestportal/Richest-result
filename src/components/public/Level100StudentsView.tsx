@@ -266,9 +266,15 @@ const DEPARTMENT_METADATA: Record<string, { code: string; faculty: string; badge
 
 interface Level100StudentsViewProps {
   onNavigate: (view: string) => void;
+  isCpanelMode?: boolean;
+  backLabel?: string;
 }
 
-export const Level100StudentsView: React.FC<Level100StudentsViewProps> = ({ onNavigate }) => {
+export const Level100StudentsView: React.FC<Level100StudentsViewProps> = ({
+  onNavigate,
+  isCpanelMode = false,
+  backLabel
+}) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
   const [selectedAddress, setSelectedAddress] = useState('ALL');
@@ -364,8 +370,14 @@ export const Level100StudentsView: React.FC<Level100StudentsViewProps> = ({ onNa
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 py-8 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div
+      className={
+        isCpanelMode
+          ? 'bg-slate-50 dark:bg-slate-900 py-4 rounded-2xl border border-slate-200 dark:border-slate-800 transition-colors'
+          : 'min-h-screen bg-slate-50 dark:bg-slate-900 py-8 transition-colors'
+      }
+    >
+      <div className={isCpanelMode ? 'px-4 sm:px-6 space-y-6' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6'}>
 
         {/* Top Breadcrumb & Navigation */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -374,7 +386,7 @@ export const Level100StudentsView: React.FC<Level100StudentsViewProps> = ({ onNa
             className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Portal Home</span>
+            <span>{backLabel || (isCpanelMode ? 'Back to Student Management' : 'Back to Portal Home')}</span>
           </button>
 
           <div className="flex items-center gap-2">

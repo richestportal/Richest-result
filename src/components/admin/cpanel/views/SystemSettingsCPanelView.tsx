@@ -122,7 +122,7 @@ const PUBLIC_SERVICE_FLAGS: FlagItemDef[] = [
   { key: 'campusMap', label: 'Interactive Campus Map', desc: 'Display interactive building directory and emergency assembly points' },
   { key: 'downloadCenter', label: 'Public Download Center', desc: 'Provide downloadable prospectuses, forms, and handbooks' },
   { key: 'documentVerification', label: 'Document & Certificate Verification', desc: 'Enable public verification of transcripts, IDs, and certificates' },
-  { key: 'level100StudentsList', label: '100 Level Matriculation Roster', desc: 'Expose searchable 100 Level matriculated students directory' },
+  { key: 'level100StudentsList', label: '100 Level Matriculation Roster', desc: 'Super Admin CPanel 100 Level matriculated students roster module' },
   { key: 'newsletterSignup', label: 'Footer Newsletter Signup', desc: 'Display email subscription card syncing to Cloud Firestore' }
 ];
 

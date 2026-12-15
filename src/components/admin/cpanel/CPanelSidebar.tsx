@@ -4,6 +4,7 @@ import {
   Globe,
   FileText,
   Menu,
+  X,
   MousePointerClick,
   Image,
   HelpCircle,
@@ -38,6 +39,7 @@ export type CPanelSection =
   | 'academics'
   | 'results'
   | 'students'
+  | 'level100_roster'
   | 'staff'
   | 'admissions'
   | 'finance'
@@ -49,23 +51,31 @@ export type CPanelSection =
   | 'system_settings'
   | 'institution_settings'
   | 'document_center'
-  | 'database_tools';
+  | 'database_tools'
+  | 'system_health';
 
 interface CPanelSidebarProps {
   currentSection: CPanelSection;
   onSelectSection: (section: CPanelSection) => void;
   onOpenPublicSite: () => void;
   isCollapsed?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
   currentSection,
   onSelectSection,
-  onOpenPublicSite
+  onOpenPublicSite,
+  onCloseMobile
 }) => {
   const [cmsOpen, setCmsOpen] = React.useState(true);
   const [academicsOpen, setAcademicsOpen] = React.useState(true);
   const [governanceOpen, setGovernanceOpen] = React.useState(true);
+
+  const handleNav = (section: CPanelSection) => {
+    onSelectSection(section);
+    onCloseMobile?.();
+  };
 
   const isCmsActive = [
     'cms_homepage',
@@ -78,23 +88,35 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
   ].includes(currentSection);
 
   const isAcademicsActive = ['academics', 'results'].includes(currentSection);
-  const isGovernanceActive = ['security', 'audit_logs', 'system_settings', 'database_tools'].includes(currentSection);
+  const isGovernanceActive = ['security', 'audit_logs', 'system_settings', 'institution_settings', 'database_tools', 'system_health'].includes(currentSection);
 
   return (
-    <aside className="w-72 bg-slate-950 text-slate-200 flex flex-col border-r border-slate-800 shrink-0 select-none h-full overflow-y-auto">
+    <aside className="w-72 max-w-[85vw] bg-slate-950 text-slate-200 flex flex-col border-r border-slate-800 shrink-0 select-none h-full overflow-y-auto">
       {/* Brand Header */}
-      <div className="p-4 border-b border-slate-800 flex items-center gap-3 bg-slate-900/60 sticky top-0 z-10 backdrop-blur-md">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-emerald-950/60 font-black text-lg">
-          RG
-        </div>
-        <div className="overflow-hidden">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">Institutional</span>
-            <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black tracking-widest border border-emerald-500/30">C-PANEL</span>
+      <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/60 sticky top-0 z-10 backdrop-blur-md">
+        <div className="flex items-center gap-3 overflow-hidden">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-emerald-950/60 font-black text-lg shrink-0">
+            RG
           </div>
-          <h2 className="text-sm font-black text-white truncate">RIGCHEST Kano</h2>
-          <p className="text-[11px] text-slate-400 truncate">Root Control & CMS Hub</p>
+          <div className="overflow-hidden">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">Institutional</span>
+              <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black tracking-widest border border-emerald-500/30">C-PANEL</span>
+            </div>
+            <h2 className="text-sm font-black text-white truncate">RIGCHEST Kano</h2>
+            <p className="text-[11px] text-slate-400 truncate">Root Control & CMS Hub</p>
+          </div>
         </div>
+        {onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+            aria-label="Close CPanel navigation drawer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {/* Navigation Groups */}
@@ -106,7 +128,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
           </div>
           <button
             id="nav-cpanel-overview"
-            onClick={() => onSelectSection('overview')}
+            onClick={() => handleNav('overview')}
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all ${
               currentSection === 'overview'
                 ? 'bg-emerald-600 text-white font-semibold shadow-md shadow-emerald-950'
@@ -135,7 +157,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
             <div className="mt-1 space-y-0.5 pl-2 border-l border-slate-800">
               <button
                 id="nav-cms-homepage"
-                onClick={() => onSelectSection('cms_homepage')}
+                onClick={() => handleNav('cms_homepage')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_homepage'
                     ? 'bg-teal-600 text-white font-semibold'
@@ -148,7 +170,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-cms-posts"
-                onClick={() => onSelectSection('cms_posts')}
+                onClick={() => handleNav('cms_posts')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_posts'
                     ? 'bg-teal-600 text-white font-semibold shadow-md shadow-teal-950'
@@ -161,7 +183,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-cms-pages"
-                onClick={() => onSelectSection('cms_pages')}
+                onClick={() => handleNav('cms_pages')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_pages'
                     ? 'bg-teal-600 text-white font-semibold'
@@ -174,7 +196,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-cms-menus"
-                onClick={() => onSelectSection('cms_menus')}
+                onClick={() => handleNav('cms_menus')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_menus'
                     ? 'bg-teal-600 text-white font-semibold'
@@ -187,7 +209,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-cms-buttons"
-                onClick={() => onSelectSection('cms_buttons')}
+                onClick={() => handleNav('cms_buttons')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_buttons'
                     ? 'bg-teal-600 text-white font-semibold'
@@ -200,7 +222,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-cms-media"
-                onClick={() => onSelectSection('cms_media')}
+                onClick={() => handleNav('cms_media')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_media'
                     ? 'bg-teal-600 text-white font-semibold'
@@ -213,7 +235,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-cms-faqs"
-                onClick={() => onSelectSection('cms_faqs')}
+                onClick={() => handleNav('cms_faqs')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'cms_faqs'
                     ? 'bg-teal-600 text-white font-semibold'
@@ -244,7 +266,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
             <div className="mt-1 space-y-0.5 pl-2 border-l border-slate-800">
               <button
                 id="nav-academics-main"
-                onClick={() => onSelectSection('academics')}
+                onClick={() => handleNav('academics')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'academics'
                     ? 'bg-blue-600 text-white font-semibold'
@@ -257,7 +279,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-academics-results"
-                onClick={() => onSelectSection('results')}
+                onClick={() => handleNav('results')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'results'
                     ? 'bg-blue-600 text-white font-semibold'
@@ -279,7 +301,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
           <div className="space-y-0.5">
             <button
               id="nav-students"
-              onClick={() => onSelectSection('students')}
+              onClick={() => handleNav('students')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'students'
                   ? 'bg-indigo-600 text-white font-semibold'
@@ -291,8 +313,21 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
             </button>
 
             <button
+              id="nav-level100-roster"
+              onClick={() => handleNav('level100_roster')}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
+                currentSection === 'level100_roster'
+                  ? 'bg-emerald-700 text-white font-semibold'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-900'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4 text-emerald-400" />
+              <span className="truncate">100 Level Students List (Roster)</span>
+            </button>
+
+            <button
               id="nav-staff"
-              onClick={() => onSelectSection('staff')}
+              onClick={() => handleNav('staff')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'staff'
                   ? 'bg-indigo-600 text-white font-semibold'
@@ -305,7 +340,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
             <button
               id="nav-admissions"
-              onClick={() => onSelectSection('admissions')}
+              onClick={() => handleNav('admissions')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'admissions'
                   ? 'bg-indigo-600 text-white font-semibold'
@@ -318,7 +353,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
             <button
               id="nav-finance"
-              onClick={() => onSelectSection('finance')}
+              onClick={() => handleNav('finance')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'finance'
                   ? 'bg-emerald-700 text-white font-semibold'
@@ -331,7 +366,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
             <button
               id="nav-announcements"
-              onClick={() => onSelectSection('announcements')}
+              onClick={() => handleNav('announcements')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'announcements'
                   ? 'bg-amber-600 text-white font-semibold'
@@ -344,7 +379,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
             <button
               id="nav-campus-operations"
-              onClick={() => onSelectSection('campus_operations')}
+              onClick={() => handleNav('campus_operations')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'campus_operations'
                   ? 'bg-emerald-700 text-white font-semibold'
@@ -357,7 +392,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
             <button
               id="nav-firestore-desks"
-              onClick={() => onSelectSection('firestore_desks')}
+              onClick={() => handleNav('firestore_desks')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'firestore_desks'
                   ? 'bg-cyan-700 text-white font-semibold'
@@ -370,7 +405,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
             <button
               id="nav-document-center"
-              onClick={() => onSelectSection('document_center')}
+              onClick={() => handleNav('document_center')}
               className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                 currentSection === 'document_center'
                   ? 'bg-purple-600 text-white font-semibold'
@@ -400,7 +435,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
             <div className="mt-1 space-y-0.5 pl-2 border-l border-slate-800">
               <button
                 id="nav-security-rbac"
-                onClick={() => onSelectSection('security')}
+                onClick={() => handleNav('security')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'security'
                     ? 'bg-rose-700 text-white font-semibold'
@@ -413,7 +448,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-audit-logs"
-                onClick={() => onSelectSection('audit_logs')}
+                onClick={() => handleNav('audit_logs')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'audit_logs'
                     ? 'bg-rose-700 text-white font-semibold'
@@ -426,7 +461,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-system-settings"
-                onClick={() => onSelectSection('system_settings')}
+                onClick={() => handleNav('system_settings')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'system_settings'
                     ? 'bg-emerald-700 text-white font-semibold'
@@ -439,7 +474,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-institution-settings"
-                onClick={() => onSelectSection('institution_settings')}
+                onClick={() => handleNav('institution_settings')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'institution_settings'
                     ? 'bg-teal-700 text-white font-semibold'
@@ -452,7 +487,7 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
 
               <button
                 id="nav-database-tools"
-                onClick={() => onSelectSection('database_tools')}
+                onClick={() => handleNav('database_tools')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
                   currentSection === 'database_tools'
                     ? 'bg-red-800 text-white font-semibold'
@@ -461,6 +496,19 @@ export const CPanelSidebar: React.FC<CPanelSidebarProps> = ({
               >
                 <Database className="w-4 h-4 text-red-400" />
                 <span>Backups & Disaster Recovery</span>
+              </button>
+
+              <button
+                id="nav-system-health"
+                onClick={() => handleNav('system_health')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-all ${
+                  currentSection === 'system_health'
+                    ? 'bg-emerald-700 text-white font-semibold'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                }`}
+              >
+                <Activity className="w-4 h-4 text-emerald-400" />
+                <span>System Health, Integrations & QA</span>
               </button>
             </div>
           )}

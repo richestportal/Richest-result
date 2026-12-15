@@ -1,8 +1,9 @@
 import fs from 'fs';
-import express, { Request, Response } from 'express';
+import crypto from 'crypto';
+import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
-import { getDatabase, saveDatabase, resetDatabaseToDefault, addAuditLog } from './server/db';
+import { getDatabase, saveDatabase, resetDatabaseToDefault, addAuditLog, recordSecurityAlert } from './server/db';
 import { processAiAssistantQuery, generateCourseRecommendations, generateDegreeProgressAudit } from './server/geminiAssistant';
 import { registerCPanelRoutes } from './server/cpanel_routes';
 import { registerStudentAcademicRoutes } from './server/student_academic_routes';
@@ -16,14 +17,21 @@ import { registerBatch5ResultsRoutes } from './server/results_routes';
 import { registerBatch6DocumentRoutes, verifyIssuedDocument } from './server/documents_routes';
 import { registerBatch7SettingsRoutes } from './server/settings_routes';
 import { registerBatch8DatabaseRoutes } from './server/database_backup_routes';
+import { registerBatch9SecurityRoutes } from './server/batch9_security';
+import {
+  registerBatch10HealthRoutes,
+  registerBatch10TelemetryMiddleware
+} from './server/batch10_health';
 import {
   SESSION_TTL_MS,
   authenticateAdminAccount,
   authenticateSuperAdminCredentials,
+  checkIpRateLimit,
   createSuperAdminSession,
   getSuperAdminProvisioningStatus,
   hashPassword,
   listActiveSuperAdminSessions,
+  parseDeviceInfo,
   requireAnyAdminSession,
   requirePermission,
   requireSuperAdmin,
@@ -33,6 +41,7 @@ import {
   sanitizeUser,
   setSuperAdminSessionCookie,
   validateStrongPassword,
+  verifyAdminSessionRequest,
   verifySuperAdminRequest,
   verifyUserPasswordAgainstAccount
 } from './server/super_admin_auth';
@@ -46,6 +55,7 @@ import {
   getRoleMeta,
   hasGranularPermission,
   isAdministrativeUserRole,
+  isAssignableAdminAccountRole,
   isValidAdminRoleKey,
   validatePermissionsForRole,
   validateUserPermissionOverrides
@@ -81,7 +91,8 @@ async function startServer() {
   app.use(express.json({ limit: '25mb' }));
   app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-  // Request logger middleware
+  // Request logger middleware & live Batch 10 telemetry collector
+  registerBatch10TelemetryMiddleware(app);
   app.use((req, res, next) => {
     if (req.path.startsWith('/api/')) {
       console.log(`[API] ${req.method} ${req.path}`);
@@ -175,8 +186,10 @@ async function startServer() {
     });
   });
 
-  // Broadcast a new live institutional announcement
+  // Broadcast a new live institutional announcement (requires authenticated admin session or valid secret)
   app.post('/api/announcements/broadcast', (req: Request, res: Response) => {
+    const adminCheck = verifyAdminSessionRequest(req, false);
+    const configuredSecret = process.env.BROADCAST_SECRET?.trim();
     const {
       title,
       message,
@@ -189,7 +202,22 @@ async function startServer() {
       actionLabel,
       isPinned = false,
       broadcastSecret
-    } = req.body;
+    } = req.body || {};
+
+    const secretValid = Boolean(configuredSecret && typeof broadcastSecret === 'string' && broadcastSecret === configuredSecret);
+    if (!adminCheck.valid && !secretValid) {
+      addAuditLog(
+        'anonymous',
+        'Unauthenticated Client',
+        'guest',
+        'Blocked Unauthorized Broadcast',
+        'Security',
+        'Rejected unauthenticated attempt to broadcast an institutional announcement.',
+        req.ip || '127.0.0.1',
+        { result: 'Blocked', targetRecord: '/api/announcements/broadcast' }
+      );
+      return res.status(401).json({ error: 'Authorized administrator session required to broadcast announcements.' });
+    }
 
     if (!title || !message) {
       return res.status(400).json({ error: 'Title and message text are required for broadcasting.' });
@@ -354,8 +382,7 @@ async function startServer() {
     }
 
     const cbtButton = (db.websiteButtons || []).find((b) => b.buttonKey === 'cbt_portal');
-    const cbtPortalUrl =
-      cbtButton?.targetViewOrUrl || 'https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/';
+    const cbtPortalUrl = cbtButton?.targetViewOrUrl || null;
     const cbtEnabled =
       db.featureFlags?.cbtExaminations !== false && db.settings?.cbtActive !== false;
 
@@ -398,9 +425,9 @@ async function startServer() {
           checkedAt: new Date().toISOString()
         },
         cbtSystem: {
-          status: cbtEnabled ? 'External Portal Active' : 'Unavailable',
+          status: cbtEnabled ? 'Active' : 'Unavailable',
           portalUrl: cbtPortalUrl,
-          configured: Boolean(cbtPortalUrl),
+          configured: Boolean(cbtEnabled),
           localExamCount: Array.isArray(db.cbtExams) ? db.cbtExams.length : null
         }
       },
@@ -550,7 +577,7 @@ async function startServer() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanEmail.length > 160) {
       return res.status(400).json({ error: 'Please provide a valid institutional email address.' });
     }
-    if (!isValidAdminRoleKey(role)) {
+    if (!isAssignableAdminAccountRole(role)) {
       return res.status(400).json({ error: 'Select a valid institutional administrator role.' });
     }
 
@@ -727,7 +754,7 @@ async function startServer() {
     let roleChanged = false;
     const previousRole = target.role;
     if (role !== undefined && role !== target.role) {
-      if (!isValidAdminRoleKey(role)) {
+      if (!isAssignableAdminAccountRole(role)) {
         return res.status(400).json({ error: 'Invalid administrative role selected.' });
       }
       if (target.id === actor.id && role !== 'super_admin') {
@@ -861,8 +888,24 @@ async function startServer() {
       actionTitle,
       'Admin Management',
       `${actionTitle} for ${target.fullName} (${target.email}): ${changeNotes.join('; ') || 'saved profile'}${revokedCount > 0 ? `. Revoked ${revokedCount} active session(s).` : ''}`,
-      req.ip || '127.0.0.1'
+      req.ip || '127.0.0.1',
+      { result: 'Success', targetRecord: target.email }
     );
+
+    if (
+      (roleChanged || permsChanged || statusChangedTo === 'suspended') &&
+      db.securityPolicy?.notifySuperAdminOnPermissionChanges !== false
+    ) {
+      recordSecurityAlert({
+        type: statusChangedTo === 'suspended' ? 'suspicious_activity' : 'permission_change',
+        severity: role === 'super_admin' || statusChangedTo === 'suspended' ? 'high' : 'medium',
+        title: `${actionTitle}: ${target.email}`,
+        description: `${actor.email} performed "${actionTitle}" on ${target.email} (${changeNotes.join('; ')}).`,
+        accountIdentifier: target.email,
+        targetRecord: target.id,
+        ipAddress: req.ip || '127.0.0.1'
+      });
+    }
 
     const activeSessions = listActiveSuperAdminSessions((req as any).superAdmin.session.jti);
     res.json({
@@ -1020,8 +1063,21 @@ async function startServer() {
       'Updated Role Permissions',
       'Role & Permission Management',
       `Updated ${meta.displayName} (${role}) baseline permissions (${validation.normalized.length} permission grants)`,
-      req.ip || '127.0.0.1'
+      req.ip || '127.0.0.1',
+      { result: 'Success', targetRecord: role }
     );
+
+    if (db.securityPolicy?.notifySuperAdminOnPermissionChanges !== false) {
+      recordSecurityAlert({
+        type: 'permission_change',
+        severity: 'medium',
+        title: `Role Permission Matrix Modified: ${meta.displayName}`,
+        description: `${actor.email} updated baseline permissions for ${meta.displayName} (${validation.normalized.length} grants).`,
+        accountIdentifier: actor.email,
+        targetRecord: role,
+        ipAddress: req.ip || '127.0.0.1'
+      });
+    }
 
     res.json({
       success: true,
@@ -1094,7 +1150,8 @@ async function startServer() {
       resolvedId,
       password,
       req.ip || '127.0.0.1',
-      false
+      false,
+      req.headers['user-agent'] || 'Web Client'
     );
     if ('status' in result) {
       return res.status(result.status).json({
@@ -1210,7 +1267,12 @@ async function startServer() {
       return res.status(400).json({ error: 'Invalid Super Admin password.' });
     }
 
-    const result = authenticateSuperAdminCredentials(cleanId, password, req.ip || '127.0.0.1');
+    const result = authenticateSuperAdminCredentials(
+      cleanId,
+      password,
+      req.ip || '127.0.0.1',
+      req.headers['user-agent'] || 'Web Client'
+    );
     if ('status' in result) {
       return res.status(result.status).json({
         success: false,
@@ -1231,6 +1293,109 @@ async function startServer() {
     });
   });
 
+  // Dedicated Student Login Endpoint (by Matriculation/Registration Number)
+  app.post('/api/auth/student-login', (req: Request, res: Response) => {
+    const { registrationNumber, identifier } = req.body || {};
+    const query = (registrationNumber || identifier || '').trim().toLowerCase();
+    if (!query) {
+      return res.status(400).json({ error: 'Registration or Matriculation number is required.' });
+    }
+    const db = getDatabase();
+    const student = (db.students || []).find(
+      (s) =>
+        s.matricNumber.toLowerCase() === query ||
+        (s.applicationNumber && s.applicationNumber.toLowerCase() === query) ||
+        (s.email && s.email.toLowerCase() === query) ||
+        s.id.toLowerCase() === query
+    );
+    if (!student) {
+      return res.status(404).json({ error: 'Student registration number not found on the institutional roster.' });
+    }
+    if (student.status === 'suspended' || student.status === 'withdrawn') {
+      return res.status(403).json({ error: `Student account is currently ${student.status}. Please contact the Academic Registry.` });
+    }
+    res.json({
+      success: true,
+      user: {
+        id: student.userId || student.id,
+        email: student.email,
+        fullName: student.fullName,
+        role: 'student',
+        isActive: true,
+        createdAt: student.createdAt || new Date().toISOString()
+      },
+      student
+    });
+  });
+
+  // Dedicated Staff Login Endpoint (by Staff ID or Email)
+  app.post('/api/auth/staff-login', (req: Request, res: Response) => {
+    const { staffId, identifier } = req.body || {};
+    const query = (staffId || identifier || '').trim().toLowerCase();
+    if (!query) {
+      return res.status(400).json({ error: 'Staff ID or Email is required.' });
+    }
+    const db = getDatabase();
+    const staff = (db.staff || []).find(
+      (s) =>
+        (s.staffId && s.staffId.toLowerCase() === query) ||
+        (s.email && s.email.toLowerCase() === query) ||
+        s.id.toLowerCase() === query
+    );
+    if (!staff) {
+      return res.status(404).json({ error: 'Staff record not found in the institutional registry.' });
+    }
+    res.json({
+      success: true,
+      user: {
+        id: staff.userId || staff.id,
+        email: staff.email,
+        fullName: staff.fullName,
+        role: 'lecturer',
+        isActive: true,
+        createdAt: (staff as any).createdAt || new Date().toISOString()
+      },
+      staff
+    });
+  });
+
+  // Dedicated Applicant Login Endpoint (by Application Number)
+  app.post('/api/auth/applicant-login', (req: Request, res: Response) => {
+    const { applicationNumber } = req.body || {};
+    const query = (applicationNumber || '').trim().toLowerCase();
+    if (!query) {
+      return res.status(400).json({ error: 'Application number is required.' });
+    }
+    const db = getDatabase();
+    const applicant = (db.applicants || []).find(
+      (a) =>
+        (a.applicationNumber && a.applicationNumber.toLowerCase() === query) ||
+        (a.email && a.email.toLowerCase() === query) ||
+        a.id.toLowerCase() === query
+    );
+    if (!applicant) {
+      return res.status(404).json({ error: 'Application number not found. Please verify your admission slip.' });
+    }
+    res.json({
+      success: true,
+      user: {
+        id: applicant.id,
+        email: applicant.email,
+        fullName: applicant.fullName,
+        role: 'applicant',
+        isActive: true,
+        createdAt: applicant.createdAt || new Date().toISOString()
+      },
+      applicant
+    });
+  });
+
+  // Generic Logout Endpoint
+  app.post('/api/auth/logout', (_req: Request, res: Response) => {
+    res.clearCookie('super_admin_session', { path: '/' });
+    res.json({ success: true, message: 'Logged out successfully.' });
+  });
+
   // In-memory recovery store for password resets
   interface PasswordRecoverySession {
     email: string;
@@ -1239,6 +1404,7 @@ async function startServer() {
     code: string;
     expiresAt: number;
     verified: boolean;
+    failedAttempts?: number;
     resetToken?: string;
     initiatedBy?: string;
   }
@@ -1258,7 +1424,7 @@ async function startServer() {
         return res.status(404).json({ error: 'Administrator account not found.' });
       }
 
-      const recoveryCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const recoveryCode = crypto.randomInt(100000, 999999).toString();
       const expiresAt = Date.now() + 15 * 60 * 1000;
       const [localPart, domain] = target.email.split('@');
       const maskedEmail = `${localPart.slice(0, 2)}***@${domain}`;
@@ -1270,6 +1436,7 @@ async function startServer() {
         code: recoveryCode,
         expiresAt,
         verified: false,
+        failedAttempts: 0,
         initiatedBy: actor.email
       });
 
@@ -1286,7 +1453,8 @@ async function startServer() {
         'Password Recovery Initiated',
         'Admin Management',
         `Issued 15-minute recovery verification code for ${target.email}${revokedCount > 0 ? ` and revoked ${revokedCount} active session(s)` : ''}`,
-        req.ip || '127.0.0.1'
+        req.ip || '127.0.0.1',
+        { result: 'Success', targetRecord: target.email }
       );
 
       res.json({
@@ -1302,7 +1470,15 @@ async function startServer() {
 
   // 2A-1. REQUEST PASSWORD RESET (EMAIL / IDENTIFIER VERIFICATION)
   app.post('/api/auth/request-password-reset', (req: Request, res: Response) => {
-    const { identifier } = req.body;
+    const ip = req.ip || '127.0.0.1';
+    const ipLimit = checkIpRateLimit(ip, 15);
+    if (ipLimit.limited) {
+      return res.status(429).json({
+        error: `Too many recovery requests from this network. Retry after ${Math.ceil(ipLimit.retryAfterSeconds / 60)} minute(s).`
+      });
+    }
+
+    const { identifier } = req.body || {};
     if (!identifier || typeof identifier !== 'string' || !identifier.trim()) {
       return res.status(400).json({ error: 'Please provide a valid institutional email or Admin ID.' });
     }
@@ -1321,13 +1497,23 @@ async function startServer() {
     );
 
     if (!user) {
+      addAuditLog(
+        'unknown',
+        identifier,
+        'guest',
+        'Failed Password Reset Lookup',
+        'Security',
+        `Password recovery requested for unrecognized or inactive identifier (${identifier}).`,
+        ip,
+        { result: 'Failed', targetRecord: identifier }
+      );
       return res.status(404).json({
         error: 'No active administrator account found matching this identifier.'
       });
     }
 
     const targetEmail = user.email;
-    const recoveryCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const recoveryCode = crypto.randomInt(100000, 999999).toString();
     const expiresAt = Date.now() + 15 * 60 * 1000;
 
     const [localPart, domain] = targetEmail.split('@');
@@ -1343,7 +1529,8 @@ async function startServer() {
       fullName: user.fullName,
       code: recoveryCode,
       expiresAt,
-      verified: false
+      verified: false,
+      failedAttempts: 0
     };
 
     passwordRecoverySessions.set(targetEmail.toLowerCase(), session);
@@ -1354,7 +1541,9 @@ async function startServer() {
       user.role,
       'Administrator Password Recovery Requested',
       'Security',
-      `Initiated password reset recovery flow for ${targetEmail}. Code expires in 15 minutes.`
+      `Initiated password reset recovery flow for ${targetEmail}. Code expires in 15 minutes.`,
+      ip,
+      { result: 'Success', targetRecord: targetEmail }
     );
 
     res.json({
@@ -1368,13 +1557,14 @@ async function startServer() {
 
   // 2A-2. VERIFY PASSWORD RESET CODE
   app.post('/api/auth/verify-reset-code', (req: Request, res: Response) => {
-    const { email, code } = req.body;
+    const ip = req.ip || '127.0.0.1';
+    const { email, code } = req.body || {};
     if (!email || !code) {
       return res.status(400).json({ error: 'Email and 6-digit verification code are required.' });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanCode = code.toString().trim();
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanCode = String(code).trim();
     const session = passwordRecoverySessions.get(cleanEmail);
 
     if (!session) {
@@ -1387,11 +1577,37 @@ async function startServer() {
     }
 
     if (session.code !== cleanCode) {
+      session.failedAttempts = (session.failedAttempts || 0) + 1;
+      if (session.failedAttempts >= 5) {
+        passwordRecoverySessions.delete(cleanEmail);
+        addAuditLog(
+          session.userId,
+          session.fullName,
+          'admin',
+          'Blocked Password Reset Verification (Brute Force)',
+          'Security',
+          `Invalidated password recovery session for ${cleanEmail} after 5 incorrect verification code attempts.`,
+          ip,
+          { result: 'Blocked', targetRecord: cleanEmail }
+        );
+        recordSecurityAlert({
+          type: 'suspicious_activity',
+          severity: 'high',
+          title: `Password Reset Code Brute Force Blocked (${cleanEmail})`,
+          description: `Recovery session invalidated after 5 consecutive failed OTP guesses from ${ip}.`,
+          accountIdentifier: cleanEmail,
+          ipAddress: ip
+        });
+        return res.status(429).json({
+          error: 'Too many invalid verification attempts. Recovery session invalidated; request a new code.'
+        });
+      }
+      passwordRecoverySessions.set(cleanEmail, session);
       return res.status(400).json({ error: 'Invalid verification code. Please check your email and try again.' });
     }
 
     session.verified = true;
-    session.resetToken = `rst_${Math.random().toString(36).substring(2, 15)}_${Date.now()}`;
+    session.resetToken = `rst_${crypto.randomBytes(32).toString('hex')}`;
     passwordRecoverySessions.set(cleanEmail, session);
 
     res.json({
@@ -1403,7 +1619,8 @@ async function startServer() {
 
   // 2A-3. COMPLETE PASSWORD RESET
   app.post('/api/auth/reset-password', (req: Request, res: Response) => {
-    const { email, resetToken, newPassword } = req.body;
+    const ip = req.ip || '127.0.0.1';
+    const { email, resetToken, newPassword } = req.body || {};
     if (!email || !resetToken || !newPassword) {
       return res.status(400).json({ error: 'Email, reset token, and new password are required.' });
     }
@@ -1413,7 +1630,7 @@ async function startServer() {
       return res.status(400).json({ error: strengthError });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = String(email).trim().toLowerCase();
     const session = passwordRecoverySessions.get(cleanEmail);
 
     if (!session || !session.verified || session.resetToken !== resetToken) {
@@ -1429,6 +1646,8 @@ async function startServer() {
       user.passwordHash = hashPassword(newPassword);
       delete (user as any).password;
       user.passwordResetRequired = false;
+      user.failedLoginAttempts = 0;
+      user.lockedUntil = null;
       user.lastPasswordResetAt = now;
       user.updatedAt = now;
       saveDatabase();
@@ -1440,7 +1659,9 @@ async function startServer() {
         user.role,
         'Password Reset Completed',
         'Security',
-        `Administrator password for ${user.email} was updated via security recovery workflow.`
+        `Administrator password for ${user.email} was updated via security recovery workflow.`,
+        ip,
+        { result: 'Success', targetRecord: user.email }
       );
     }
 
@@ -2030,9 +2251,9 @@ async function startServer() {
     });
   });
 
-  // Change Password
+  // Change Password (requires currentPassword verification when passwordHash is present + strong scrypt hash)
   app.post('/api/admissions/change-password', (req: Request, res: Response) => {
-    const { userId, newPassword } = req.body;
+    const { userId, currentPassword, newPassword } = req.body || {};
     const db = getDatabase();
 
     const user = db.users.find(u => u.id === userId);
@@ -2040,11 +2261,33 @@ async function startServer() {
       return res.status(404).json({ error: 'User account not found.' });
     }
 
-    if (!newPassword || newPassword.length < 6) {
-      return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+    if (user.passwordHash && (!currentPassword || !verifyUserPasswordAgainstAccount(user, String(currentPassword)))) {
+      return res.status(401).json({ error: 'Current password verification failed.' });
     }
 
-    addAuditLog(user.id, user.fullName, user.role, 'Changed Password', 'Security', 'User updated account password successfully.');
+    const strengthError = validateStrongPassword(newPassword);
+    if (strengthError) {
+      return res.status(400).json({ error: strengthError });
+    }
+
+    user.passwordHash = hashPassword(newPassword);
+    delete (user as any).password;
+    user.passwordResetRequired = false;
+    user.lastPasswordResetAt = new Date().toISOString();
+    user.updatedAt = user.lastPasswordResetAt;
+    saveDatabase();
+    revokeAllSessionsForUser(user.id);
+
+    addAuditLog(
+      user.id,
+      user.fullName,
+      user.role,
+      'Changed Password',
+      'Security',
+      'User updated account password securely.',
+      req.ip || '127.0.0.1',
+      { result: 'Success', targetRecord: user.email }
+    );
     res.json({ success: true, message: 'Password updated successfully. Please use your new credentials on your next login.' });
   });
 
@@ -2465,11 +2708,12 @@ async function startServer() {
 
     saveDatabase();
 
+    const matchedUser = db.users.find(u => u.id === applicant.userId);
     res.json({
       success: true,
       message: 'Admission offer accepted! Student portal activated and session invoice generated.',
       student,
-      user: db.users.find(u => u.id === applicant.userId)
+      user: matchedUser ? sanitizeUser(matchedUser) : undefined
     });
   });
 
@@ -2480,7 +2724,7 @@ async function startServer() {
     const { userId } = req.params;
     const db = getDatabase();
 
-    const student = db.students.find(s => s.userId === userId || s.id === userId) || db.students[0];
+    const student = db.students.find(s => s.userId === userId || s.id === userId);
     if (!student) {
       return res.status(404).json({ error: 'Student record not found.' });
     }
@@ -3598,12 +3842,15 @@ async function startServer() {
     const { studentId } = req.params;
     const db = getDatabase();
 
-    const student = db.students.find(s => s.id === studentId || s.userId === studentId) || db.students[0];
-    const faculty = db.faculties.find(f => f.id === student?.facultyId);
-    const department = db.departments.find(d => d.id === student?.departmentId);
-    const programme = db.programmes.find(p => p.id === student?.programmeId);
-    const results = db.results.filter(r => r.studentId === student?.id && r.status === 'published');
-    const clinicalLogs = db.clinicalLogs.filter(cl => cl.studentId === student?.id);
+    const student = db.students.find(s => s.id === studentId || s.userId === studentId);
+    if (!student) {
+      return res.status(404).json({ error: 'Student record not found.' });
+    }
+    const faculty = db.faculties.find(f => f.id === student.facultyId);
+    const department = db.departments.find(d => d.id === student.departmentId);
+    const programme = db.programmes.find(p => p.id === student.programmeId);
+    const results = db.results.filter(r => r.studentId === student.id && r.status === 'published');
+    const clinicalLogs = db.clinicalLogs.filter(cl => cl.studentId === student.id);
 
     const verifiedBadges = [
       { id: 'b1', name: 'High GPA Semester Honors', issuer: 'Dean of Academic Affairs', date: 'Feb 2026', level: 'Distinction' },
@@ -3747,6 +3994,10 @@ async function startServer() {
     });
   });
 
+  // Register Batch 9 Security, RBAC & Audit Routes
+  registerBatch9SecurityRoutes(app);
+  registerBatch10HealthRoutes(app);
+
   // ==========================================
   // CAMPUS INTERACTIVE MAP LOCATIONS API
   // ==========================================
@@ -3859,6 +4110,28 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
+
+  // Safe global error boundary: never leak stack traces or internal secrets
+  app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+    console.error(`[API Error] ${req.method} ${req.path}:`, err?.message || err);
+    try {
+      recordSecurityAlert({
+        type: 'database_error',
+        severity: 'high',
+        title: `Internal Server Exception on ${req.method} ${req.path}`,
+        description: String(err?.message || 'Unhandled server exception occurred.').slice(0, 240),
+        ipAddress: req.ip || '127.0.0.1'
+      });
+    } catch {
+      // Ignore alert persistence error inside fallback boundary
+    }
+    if (!res.headersSent) {
+      res.status(err?.status && err.status >= 400 && err.status < 600 ? err.status : 500).json({
+        success: false,
+        error: 'An internal request processing error occurred.'
+      });
+    }
+  });
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[RGCHST Server] Running on http://0.0.0.0:${PORT}`);

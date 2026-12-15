@@ -592,14 +592,6 @@ export const DynamicStatsCounter: React.FC<DynamicStatsCounterProps> = ({
             <div className="flex items-center gap-4">
               <button
                 onClick={() => {
-                  if (onNavigate) onNavigate('level100_students');
-                }}
-                className="text-emerald-400 hover:text-emerald-300 font-bold transition-colors"
-              >
-                View 100L Cohort List →
-              </button>
-              <button
-                onClick={() => {
                   if (onNavigate) onNavigate('verify_portal');
                 }}
                 className="text-slate-300 hover:text-white transition-colors"

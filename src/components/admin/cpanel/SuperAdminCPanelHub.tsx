@@ -11,10 +11,13 @@ import { AdmissionsCPanelView } from './views/AdmissionsCPanelView';
 import { FinanceCPanelView } from './views/FinanceCPanelView';
 import { AnnouncementsCPanelView } from './views/AnnouncementsCPanelView';
 import { SecurityRBACView } from './views/SecurityRBACView';
+import { SecurityAuditCentreView } from './views/SecurityAuditCentreView';
 import { SystemSettingsCPanelView } from './views/SystemSettingsCPanelView';
 import { DocumentPrintCenterView } from './views/DocumentPrintCenterView';
 import { CampusOperationsCPanelView } from './views/CampusOperationsCPanelView';
 import { FirestoreDesksCPanelView } from './views/FirestoreDesksCPanelView';
+import { Level100StudentsView } from '../../public/Level100StudentsView';
+import { SystemHealthIntegrationsView } from '../../super-admin/SystemHealthIntegrationsView';
 import { RefreshCw, AlertCircle } from 'lucide-react';
 import { Student, Applicant } from '../../../types';
 
@@ -27,6 +30,7 @@ interface SuperAdminCPanelHubProps {
 export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavigate }) => {
   const { token, handleSessionExpired } = useAuth();
   const [currentSection, setCurrentSection] = useState<CPanelSection>('overview');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -102,15 +106,39 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
 
   return (
     <div className="flex h-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
-      {/* Left Navigation Sidebar */}
-      <CPanelSidebar
-        currentSection={currentSection}
-        onSelectSection={setCurrentSection}
-        onOpenPublicSite={handleOpenPublicSite}
-      />
+      {/* Left Navigation Sidebar (Desktop) */}
+      <div className="hidden lg:flex shrink-0 h-full">
+        <CPanelSidebar
+          currentSection={currentSection}
+          onSelectSection={setCurrentSection}
+          onOpenPublicSite={handleOpenPublicSite}
+        />
+      </div>
+
+      {/* Mobile Slide-over Sidebar Drawer */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-950/80 backdrop-blur-xs transition-opacity"
+            onClick={() => setMobileSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl">
+            <CPanelSidebar
+              currentSection={currentSection}
+              onSelectSection={(sec) => {
+                setCurrentSection(sec);
+                setMobileSidebarOpen(false);
+              }}
+              onOpenPublicSite={handleOpenPublicSite}
+              onCloseMobile={() => setMobileSidebarOpen(false)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Main Administrative Display Stage */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-950">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-950 min-w-0">
         {/* Universal Top Header */}
         <CPanelHeader
           currentSection={currentSection}
@@ -122,10 +150,11 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
           currentSession={data?.settings?.currentSession || '2025/2026'}
           currentSemester={data?.settings?.currentSemester || 1}
           maintenanceMode={data?.featureFlags?.maintenanceMode || false}
+          onToggleMobileSidebar={() => setMobileSidebarOpen(prev => !prev)}
         />
 
         {/* Dynamic Section Scrollable Area */}
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8 bg-slate-950">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 bg-slate-950 min-w-0">
           <div className="max-w-7xl mx-auto space-y-6">
             {error && (
               <div className="p-4 rounded-xl bg-rose-950 text-rose-200 border border-rose-800 text-xs font-semibold flex items-center gap-2">
@@ -270,6 +299,15 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
                 students={data?.students || []}
                 onRefresh={fetchCPanelData}
                 onOpenDocumentCenter={handleOpenDocCenter}
+                onOpenLevel100Roster={() => setCurrentSection('level100_roster')}
+              />
+            )}
+
+            {currentSection === 'level100_roster' && (
+              <Level100StudentsView
+                onNavigate={() => setCurrentSection('students')}
+                isCpanelMode={true}
+                backLabel="Back to Students Directory"
               />
             )}
 
@@ -324,21 +362,11 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
             )}
 
             {currentSection === 'security' && (
-              <SecurityRBACView
-                initialTab="rbac"
-                rolePermissions={data?.rolesAndPermissions || []}
-                auditLogs={data?.auditLogs || []}
-                onRefresh={fetchCPanelData}
-              />
+              <SecurityAuditCentreView initialTab="rbac_matrix" />
             )}
 
             {currentSection === 'audit_logs' && (
-              <SecurityRBACView
-                initialTab="audit_logs"
-                rolePermissions={data?.rolesAndPermissions || []}
-                auditLogs={data?.auditLogs || []}
-                onRefresh={fetchCPanelData}
-              />
+              <SecurityAuditCentreView initialTab="audit_trail" />
             )}
 
             {currentSection === 'system_settings' && (
@@ -375,6 +403,10 @@ export const SuperAdminCPanelHub: React.FC<SuperAdminCPanelHubProps> = ({ onNavi
                 selectedStudent={selectedStudentForDoc}
                 selectedApplicant={selectedApplicantForDoc}
               />
+            )}
+
+            {currentSection === 'system_health' && (
+              <SystemHealthIntegrationsView embeddedInDarkHub={true} />
             )}
           </div>
         </main>

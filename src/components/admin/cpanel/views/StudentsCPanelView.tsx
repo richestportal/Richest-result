@@ -20,12 +20,14 @@ interface StudentsCPanelViewProps {
   students: Student[];
   onRefresh: () => void;
   onOpenDocumentCenter?: (student: Student, docType: string) => void;
+  onOpenLevel100Roster?: () => void;
 }
 
 export const StudentsCPanelView: React.FC<StudentsCPanelViewProps> = ({
   students: propStudents = [],
   onRefresh,
-  onOpenDocumentCenter
+  onOpenDocumentCenter,
+  onOpenLevel100Roster
 }) => {
   const [students, setStudents] = useState<Student[]>(propStudents);
   const [search, setSearch] = useState('');
@@ -129,34 +131,46 @@ export const StudentsCPanelView: React.FC<StudentsCPanelViewProps> = ({
           <p className="text-xs text-slate-400">Total Enrolled Cohort: {students.length} students</p>
         </div>
 
-        <button
-          onClick={() => {
-            const nextMatric = `RC/ND/${new Date().getFullYear()}/${String(students.length + 1).padStart(3, '0')}`;
-            setEditingStudent({
-              id: `stu-${Date.now()}`,
-              userId: `usr-${Date.now()}`,
-              matricNumber: nextMatric,
-              fullName: '',
-              email: '',
-              phone: '',
-              programmeId: 'prog-chew',
-              department: 'Community Health',
-              level: 100,
-              currentSession: '2025/2026',
-              cgpa: 3.5,
-              totalCreditsEarned: 18,
-              status: 'Active',
-              gender: 'Female',
-              stateOfOrigin: 'Kano State',
-              admissionYear: 2025
-            });
-            setIsNew(true);
-          }}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-950"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Enroll New Student</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {onOpenLevel100Roster && (
+            <button
+              type="button"
+              onClick={onOpenLevel100Roster}
+              className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-950 cursor-pointer"
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>100 Level Students List (Matriculation Roster)</span>
+            </button>
+          )}
+          <button
+            onClick={() => {
+              const nextMatric = `RC/ND/${new Date().getFullYear()}/${String(students.length + 1).padStart(3, '0')}`;
+              setEditingStudent({
+                id: `stu-${Date.now()}`,
+                userId: `usr-${Date.now()}`,
+                matricNumber: nextMatric,
+                fullName: '',
+                email: '',
+                phone: '',
+                programmeId: 'prog-chew',
+                department: 'Community Health',
+                level: 100,
+                currentSession: '2025/2026',
+                cgpa: 3.5,
+                totalCreditsEarned: 18,
+                status: 'Active',
+                gender: 'Female',
+                stateOfOrigin: 'Kano State',
+                admissionYear: 2025
+              });
+              setIsNew(true);
+            }}
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-950 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Enroll New Student</span>
+          </button>
+        </div>
       </div>
 
       {/* Filters Row */}

@@ -18,14 +18,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Camera,
-  X
+  X,
+  GraduationCap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { EnrichedStudentRecord, StudentProfileDetailsPayload } from './types';
 import { StudentProfileViewer } from './StudentProfileViewer';
 import { StudentImportExportView } from './StudentImportExportView';
+import { Level100StudentsView } from '../public/Level100StudentsView';
 
-type StudentSubTab = 'registry' | 'registration_control' | 'import_export';
+type StudentSubTab = 'registry' | 'registration_control' | 'import_export' | 'level100_roster';
 
 interface StudentFiltersMeta {
   departments: Array<{ id: string; code: string; name: string }>;
@@ -909,7 +911,8 @@ export const StudentManagementView: React.FC = () => {
         {[
           { id: 'registry' as StudentSubTab, label: 'Students Registry', icon: Users },
           { id: 'registration_control' as StudentSubTab, label: 'Registration Control', icon: ClipboardCheck },
-          { id: 'import_export' as StudentSubTab, label: 'Import / Export Centre', icon: FileSpreadsheet }
+          { id: 'import_export' as StudentSubTab, label: 'Import / Export Centre', icon: FileSpreadsheet },
+          { id: 'level100_roster' as StudentSubTab, label: '100 Level Students List (Matriculation Roster)', icon: GraduationCap }
         ].map((t) => {
           const Icon = t.icon;
           const active = subTab === t.id;
@@ -1383,6 +1386,15 @@ export const StudentManagementView: React.FC = () => {
         <StudentImportExportView
           activeFiltersQuery={activeFiltersQuery}
           onImportCommitted={() => loadStudents(true)}
+        />
+      )}
+
+      {/* TAB 4: 100 LEVEL STUDENTS LIST (MATRICULATION ROSTER) */}
+      {subTab === 'level100_roster' && (
+        <Level100StudentsView
+          onNavigate={() => setSubTab('registry')}
+          isCpanelMode={true}
+          backLabel="Back to Students Registry"
         />
       )}
 

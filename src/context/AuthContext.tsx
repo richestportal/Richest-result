@@ -21,6 +21,9 @@ interface AuthContextType {
   sessionExpired: boolean;
   login: (identifier: string, password?: string) => Promise<boolean>;
   loginSuperAdmin: (identifier: string, password: string) => Promise<LoginResult>;
+  loginStudent: (registrationNumber: string) => Promise<LoginResult>;
+  loginStaff: (identifier: string, password?: string) => Promise<LoginResult>;
+  loginApplicant: (applicationNumber: string) => Promise<LoginResult>;
   logout: () => Promise<void>;
   switchRole: (role: UserRole) => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -33,9 +36,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [studentProfile] = useState<Student | null>(null);
-  const [staffProfile] = useState<Staff | null>(null);
-  const [applicantProfile] = useState<Applicant | null>(null);
+  const [studentProfile, setStudentProfile] = useState<Student | null>(null);
+  const [staffProfile, setStaffProfile] = useState<Staff | null>(null);
+  const [applicantProfile, setApplicantProfile] = useState<Applicant | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
@@ -164,6 +167,87 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const loginStudent = async (registrationNumber: string): Promise<LoginResult> => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/auth/student-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ registrationNumber: registrationNumber.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setIsLoading(false);
+        return { ok: false, error: data.error || 'Student registration record not found.' };
+      }
+      setUser(data.user);
+      setStudentProfile(data.student);
+      setStaffProfile(null);
+      setApplicantProfile(null);
+      setAuthStatus('authenticated');
+      setIsLoading(false);
+      return { ok: true };
+    } catch (err) {
+      console.error('Student login error:', err);
+      setIsLoading(false);
+      return { ok: false, error: 'Network error connecting to student registry.' };
+    }
+  };
+
+  const loginStaff = async (identifier: string, _password?: string): Promise<LoginResult> => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/auth/staff-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setIsLoading(false);
+        return { ok: false, error: data.error || 'Staff record not found.' };
+      }
+      setUser(data.user);
+      setStaffProfile(data.staff);
+      setStudentProfile(null);
+      setApplicantProfile(null);
+      setAuthStatus('authenticated');
+      setIsLoading(false);
+      return { ok: true };
+    } catch (err) {
+      console.error('Staff login error:', err);
+      setIsLoading(false);
+      return { ok: false, error: 'Network error connecting to staff portal.' };
+    }
+  };
+
+  const loginApplicant = async (applicationNumber: string): Promise<LoginResult> => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/auth/applicant-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ applicationNumber: applicationNumber.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setIsLoading(false);
+        return { ok: false, error: data.error || 'Application number not found.' };
+      }
+      setUser(data.user);
+      setApplicantProfile(data.applicant);
+      setStudentProfile(null);
+      setStaffProfile(null);
+      setAuthStatus('authenticated');
+      setIsLoading(false);
+      return { ok: true };
+    } catch (err) {
+      console.error('Applicant login error:', err);
+      setIsLoading(false);
+      return { ok: false, error: 'Network error connecting to admissions server.' };
+    }
+  };
+
   const login = async (identifier: string, password?: string): Promise<boolean> => {
     const result = await loginSuperAdmin(identifier, password || '');
     return result.ok;
@@ -180,10 +264,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         credentials: 'include',
         headers: token ? { Authorization: `Bearer ${token}` } : undefined
       });
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     } catch (err) {
       console.error('Logout request failed:', err);
     } finally {
       setUser(null);
+      setStudentProfile(null);
+      setStaffProfile(null);
+      setApplicantProfile(null);
       setToken(null);
       setSessionExpiresAt(null);
       setSessionExpired(false);
@@ -197,6 +285,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const handleSessionExpired = useCallback(() => {
     setUser(null);
+    setStudentProfile(null);
+    setStaffProfile(null);
+    setApplicantProfile(null);
     setToken(null);
     setSessionExpiresAt(null);
     setSessionExpired(true);
@@ -205,6 +296,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const handleUnauthorized = useCallback(() => {
     setUser(null);
+    setStudentProfile(null);
+    setStaffProfile(null);
+    setApplicantProfile(null);
     setToken(null);
     setSessionExpiresAt(null);
     setAuthStatus('unauthorized');
@@ -229,6 +323,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sessionExpired,
         login,
         loginSuperAdmin,
+        loginStudent,
+        loginStaff,
+        loginApplicant,
         logout,
         switchRole,
         refreshProfile,

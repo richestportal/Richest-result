@@ -385,7 +385,6 @@ INSTITUTIONAL KNOWLEDGE BASE:
 - Contact: Phone: ${db.settings.phone || '+234 803 123 4567'} | Email: ${db.settings.email || 'admissions@rgchst.edu.ng'}
 - Current Academic Session: ${db.settings.currentSession}, ${db.settings.currentSemester || 'First Semester'}. Admission is currently OPEN.
 - Principal Officers: Provost & CEO: ${db.settings.provostName} | School Director: ${db.settings.directorName || 'Eng. Nuhu Bala'} | Chief ICT Officer: ${db.settings.ictOfficerName || 'Abdullahi Saidu Yakasai'} | Registrar: ${db.settings.registrarName} | Bursar: ${db.settings.bursarName}
-- Official CBT Examination Portal: https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/
 
 ACCREDITED PROGRAMMES & ENTRY REQUIREMENTS:
 ${programmesList}

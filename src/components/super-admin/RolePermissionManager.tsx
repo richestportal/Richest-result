@@ -27,8 +27,12 @@ const ACTION_LABELS: Record<PermissionAction, string> = {
   view: 'View',
   create: 'Create',
   edit: 'Edit',
+  delete: 'Delete',
   approve: 'Approve',
-  delete: 'Delete'
+  publish: 'Publish',
+  export: 'Export',
+  print: 'Print',
+  manage: 'Manage'
 };
 
 export const RolePermissionManager: React.FC<RolePermissionManagerProps> = ({
@@ -203,7 +207,7 @@ export const RolePermissionManager: React.FC<RolePermissionManagerProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {!selectedRole.isSystemProtected && (
+            {!selectedRole.isSystemProtected && selectedRole.role !== 'student' && (
               <>
                 <button
                   type="button"
@@ -260,6 +264,15 @@ export const RolePermissionManager: React.FC<RolePermissionManagerProps> = ({
             <Lock className="w-4 h-4 text-emerald-800 shrink-0" />
             <span>
               Super Admin retains full governance authority across all 16 institutional categories to prevent administrative lockout.
+            </span>
+          </div>
+        )}
+
+        {selectedRole.role === 'student' && (
+          <div className="mx-5 mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-red-700 shrink-0" />
+            <span>
+              Student Isolation Guard: Students are strictly prohibited from accessing administrative or staff functions. Zero admin permissions can be assigned to this role.
             </span>
           </div>
         )}

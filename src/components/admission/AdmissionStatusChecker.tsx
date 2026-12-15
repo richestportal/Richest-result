@@ -235,14 +235,6 @@ export const AdmissionStatusChecker: React.FC<AdmissionStatusCheckerProps> = ({
                       <Printer className="w-4 h-4" />
                       <span>View & Print Official Admission Letter</span>
                     </button>
-
-                    <button
-                      onClick={() => onNavigate('level100_students')}
-                      className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <span>View 100L Matriculation Roster</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
                   </div>
                 </div>
               </div>

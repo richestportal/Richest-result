@@ -17,8 +17,7 @@ import {
   Sparkles,
   Database,
   Calendar,
-  FileCheck,
-  MonitorCheck
+  FileCheck
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { saveNewsletterSubscription } from '../../lib/firebase';
@@ -340,13 +339,6 @@ export const Footer: React.FC<FooterProps> = ({
               Portal Access
             </h4>
             <ul className="space-y-2 text-sm text-slate-400">
-              {isEnabled('level100StudentsList') && (
-                <li>
-                  <button onClick={() => onNavigate('level100_students')} className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors flex items-center gap-1.5">
-                    <ChevronRight className="w-3.5 h-3.5 text-emerald-400" /> 100 Level Students List
-                  </button>
-                </li>
-              )}
               {isEnabled('admissionsPortal') && (
                 <>
                   <li>
@@ -394,16 +386,6 @@ export const Footer: React.FC<FooterProps> = ({
                   <button onClick={() => onNavigate('ict_department')} className="text-cyan-400 font-bold hover:text-cyan-300 transition-colors flex items-center gap-1.5 cursor-pointer">
                     <ChevronRight className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> ICT & CBT Department
                   </button>
-                </li>
-              )}
-              {isEnabled('cbtExaminations') && (
-                <li>
-                  <a
-                    href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-                    className="text-amber-300 font-bold hover:text-amber-200 transition-colors flex items-center gap-1.5"
-                  >
-                    <MonitorCheck className="w-3.5 h-3.5 text-amber-400 shrink-0" /> CBT EXAMINATION PORTAL
-                  </a>
                 </li>
               )}
               {isEnabled('digitalLibrary') && (

@@ -5,7 +5,6 @@ import {
   Award,
   ShieldCheck,
   Building2,
-  Users,
   ChevronRight,
   Calendar,
   CheckCircle2,
@@ -17,8 +16,7 @@ import {
   FileCheck,
   MapPin,
   Clock,
-  Sparkles,
-  MonitorCheck
+  Sparkles
 } from 'lucide-react';
 import { Programme, NewsArticle, EventItem, AnnouncementItem } from '../../types';
 import { InteractiveFAQ } from './InteractiveFAQ';
@@ -146,28 +144,6 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
                   </button>
                 )}
 
-                {isFlagOn('cbtExaminations') && (
-                  <a
-                    id="btn-hero-cbt-portal"
-                    href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold px-5 py-3.5 rounded-xl shadow-lg shadow-amber-950/30 border border-amber-300 flex items-center gap-2 text-sm transition-all transform hover:-translate-y-0.5 whitespace-nowrap"
-                  >
-                    <MonitorCheck className="w-5 h-5 text-slate-950 shrink-0" />
-                    <span>CBT EXAMINATION PORTAL</span>
-                  </a>
-                )}
-
-                {isFlagOn('level100StudentsList') && (
-                  <button
-                    id="btn-hero-100l"
-                    onClick={() => onNavigate('level100_students')}
-                    className="bg-emerald-800/90 hover:bg-emerald-700/90 text-emerald-100 font-bold px-4 py-3.5 rounded-xl border border-emerald-500/40 backdrop-blur-xs flex items-center gap-2 text-sm transition-all"
-                  >
-                    <Users className="w-5 h-5 text-emerald-300" />
-                    <span>100L Students List</span>
-                  </button>
-                )}
-
                 {isFlagOn('programmesDirectory') && (
                   <button
                     onClick={() => onNavigate('programmes')}
@@ -278,40 +254,6 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onNavigate, onOpen
             </div>
           </div>
         </div>
-
-        {/* Dedicated RICHEST CBT Examination Portal Gateway */}
-        {isFlagOn('cbtExaminations') && (
-          <div
-            id="home-cbt-gateway-banner"
-            className="mt-6 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 border border-emerald-700/50 p-5 sm:p-6 shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-          >
-            <div className="flex items-start sm:items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-amber-400 shrink-0">
-                <MonitorCheck className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-900/60 border border-emerald-600/40 px-2.5 py-0.5 rounded-full">
-                  Official Computer-Based Assessment Gateway
-                </span>
-                <h3 className="text-base sm:text-lg font-black text-white leading-snug">
-                  Richest Gerawa College Computer-Based Test (CBT) System
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                  Launch the official RICHEST CBT Examination Portal for scheduled semester tests, continuous assessments, and entrance examinations.
-                </p>
-              </div>
-            </div>
-            <a
-              id="btn-home-cbt-portal"
-              href="https://kasuwarkanawa.github.io/RICHEST-CBT-EXAM-SYSTEM/"
-              className="w-full md:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm border border-emerald-400/60 shadow-md flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0"
-            >
-              <MonitorCheck className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>CBT EXAMINATION PORTAL</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </a>
-          </div>
-        )}
       </section>
 
       {/* Quick Links Grid Section for Direct Access */}

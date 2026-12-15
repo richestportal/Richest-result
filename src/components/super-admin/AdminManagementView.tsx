@@ -73,8 +73,12 @@ export const AdminManagementView: React.FC = () => {
     'view',
     'create',
     'edit',
+    'delete',
     'approve',
-    'delete'
+    'publish',
+    'export',
+    'print',
+    'manage'
   ]);
   const [departments, setDepartments] = useState<DepartmentSummary[]>([]);
   const [currentAdminId, setCurrentAdminId] = useState<string>('');
@@ -1349,11 +1353,13 @@ export const AdminManagementView: React.FC = () => {
                     onChange={(e) => setCreateRole(e.target.value as AdminRoleKey)}
                     className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-800"
                   >
-                    {rolesMeta.map((r) => (
-                      <option key={r.role} value={r.role}>
-                        {r.displayName}
-                      </option>
-                    ))}
+                    {rolesMeta
+                      .filter((r) => r.role !== 'student')
+                      .map((r) => (
+                        <option key={r.role} value={r.role}>
+                          {r.displayName}
+                        </option>
+                      ))}
                   </select>
                 </div>
                 <div>
@@ -1556,11 +1562,13 @@ export const AdminManagementView: React.FC = () => {
                   onChange={(e) => setEditRole(e.target.value)}
                   className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white disabled:bg-slate-100 disabled:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-800"
                 >
-                  {rolesMeta.map((r) => (
-                    <option key={r.role} value={r.role}>
-                      {r.displayName}
-                    </option>
-                  ))}
+                  {rolesMeta
+                    .filter((r) => r.role !== 'student')
+                    .map((r) => (
+                      <option key={r.role} value={r.role}>
+                        {r.displayName}
+                      </option>
+                    ))}
                 </select>
                 {editTarget.id === currentAdminId && (
                   <p className="text-[11px] text-slate-500 mt-1">
