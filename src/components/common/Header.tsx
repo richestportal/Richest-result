@@ -268,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({
                 className={`px-2.5 py-2 rounded-md transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${currentView === 'ict_department' || currentView === 'ict-department' ? 'text-blue-700 dark:text-cyan-400 bg-blue-50 dark:bg-blue-950/80 font-extrabold' : 'hover:text-blue-700 dark:hover:text-cyan-400 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
               >
                 <Cpu className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400" />
-                <span>ICT & CBT</span>
+                <span>ICT Department & ICT Officer</span>
               </button>
             )}
 
